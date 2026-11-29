@@ -8,7 +8,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument('--smoke', action='store_true')
 parser.add_argument('--stats', action='store_true', help='Open the character stats panel')
 parser.add_argument('--smoke-seconds', type=float, default=6)
-parser.add_argument('--map', type=int, choices=(1, 2, 3, 4), default=1)
+parser.add_argument('--map', type=int, choices=(1, 2, 3, 4, 5), default=1)
 args = parser.parse_args()
 if args.smoke:
     os.environ['SDL_VIDEODRIVER'] = 'dummy'
@@ -33,8 +33,12 @@ MUTED = (121, 143, 166)
 TEAMS = ((70, 223, 222), (255, 140, 99))
 OFFSET = pg.Vector2(28, 110)
 CLOSE_BUTTON = pg.Rect(1364, 30, 40, 29)
+PLAY_BUTTON = pg.Rect(1128, 785, 270, 20)
+SLOW_BUTTON = pg.Rect(1280, 101, 40, 24)
+FAST_BUTTON = pg.Rect(1330, 101, 40, 24)
 settings = Settings()
 world = World(settings=settings, map_index=args.map-1)
+arena_surface = pg.Surface((world.width, world.height))
 visual_rng = random.Random(8)
 particles = []
 rings = []
@@ -43,10 +47,36 @@ paused = False
 trails = True
 debug = False
 show_stats = args.stats
-speeds = [.25, 1, 2, 4]
-speed_index = 1
+speeds = [.1, .25, .5, .75, 1, 2, 4]
+speed_index = 4
 accumulator = 0
 dragging = None
+fire_held = False
+focused = True
+
+
+def controlled():
+    return next((f for f in world.fighters if f.human and f.alive), None)
+
+
+def toggle_control():
+    global fire_held, speed_index
+    current = controlled()
+    world.take_control(None if current is world.fighters[selected] else selected)
+    fire_held = False
+    speed_index = min(speed_index, speeds.index(1))
+
+
+def mouse_canvas(pos):
+    return pg.Vector2(pos[0]*SIZE[0]/screen.get_width(), pos[1]*SIZE[1]/screen.get_height())
+
+
+def to_world(point):
+    return pg.Vector2((point[0]-28)*world.width/WIDTH, (point[1]-110)*world.height/HEIGHT)
+
+
+def to_screen(point):
+    return pg.Vector2(28+point[0]*WIDTH/world.width, 110+point[1]*HEIGHT/world.height)
 
 
 def text(value, pos, size=16, color=INK):
@@ -70,10 +100,12 @@ def consume_events():
 
 
 def restart(new_seed=False, map_index=None):
-    global world, accumulator
+    global world, accumulator, fire_held, arena_surface
     world = World(world.seed+1 if new_seed else world.seed, settings,
                   world.map_index if map_index is None else map_index)
     accumulator = 0
+    arena_surface = pg.Surface((world.width, world.height))
+    fire_held = False
     particles.clear()
     rings.clear()
 
@@ -85,23 +117,27 @@ sliders = [('Launch power', 'power', 140, 480, 'Speed of each surface push-off')
 
 
 def draw():
+    global canvas, OFFSET
     canvas.fill(BG)
     text('GRAVITY / RIFLE LAB', (28, 23), 28)
     text('180-DEGREE FRONT AIM / S: CHARACTER STATS / M: NEXT MAP', (30, 60), 14, MUTED)
     for i, (name, _) in enumerate(MAPS):
-        rect = pg.Rect(28+i*265, 82, 255, 23)
+        rect = pg.Rect(28+i*212, 82, 202, 23)
         pg.draw.rect(canvas, (40, 72, 86) if i == world.map_index else (24, 35, 50), rect, border_radius=4)
         text(f'{i+1}  {name}', (rect.x+10, rect.y+4), 14, INK if i == world.map_index else MUTED)
     text(f'CYAN  {sum(f.alive and f.team == 0 for f in world.fighters)}', (790, 36), 20, TEAMS[0])
     text(f'CORAL  {sum(f.alive and f.team == 1 for f in world.fighters)}', (940, 36), 20, TEAMS[1])
-    arena = pg.Rect(*OFFSET, WIDTH, HEIGHT)
+    ui_canvas, ui_offset = canvas, OFFSET
+    canvas, OFFSET = arena_surface, pg.Vector2()
+    canvas.fill(BG)
+    arena = pg.Rect(0, 0, world.width, world.height)
     pg.draw.rect(canvas, (15, 24, 37), arena, border_radius=12)
     canvas.set_clip(arena)
-    for x in range(0, WIDTH, 40):
-        for y in range(0, HEIGHT, 40):
+    for x in range(0, world.width, 40):
+        for y in range(0, world.height, 40):
             pg.draw.circle(canvas, (31, 45, 61), OFFSET+(x, y), 1)
-    for side, color in ((0, TEAMS[0]), (WIDTH-4, TEAMS[1])):
-        pg.draw.rect(canvas, color, (OFFSET.x+side, OFFSET.y+18, 4, HEIGHT-36))
+    for side, color in ((0, TEAMS[0]), (world.width-4, TEAMS[1])):
+        pg.draw.rect(canvas, color, (OFFSET.x+side, OFFSET.y+18, 4, world.height-36))
     for center, radius in world.islands:
         p = OFFSET+center
         pg.draw.circle(canvas, (7, 12, 21), p+(5, 7), radius+4)
@@ -144,6 +180,8 @@ def draw():
                 line(color, p, p+f.vel*.16)
         if idx == selected:
             pg.draw.circle(canvas, (227, 239, 248), p, 20, 1)
+        if f.human:
+            pg.draw.circle(canvas, (255, 221, 114), p, 25, 2)
         if idx == selected or debug:
             # The front semicircle shows the actual mechanical firing envelope.
             arc_points = [p+facing(f).rotate(a)*34 for a in range(-90, 91, 6)]
@@ -171,15 +209,38 @@ def draw():
             ratio = 1-f.reload/f.reload_duration if f.reload else f.ammo/30
             line((255, 205, 113) if f.reload else color,
                  p+(-12, 18), p+(-12+24*ratio, 18), 3)
-            if f.reload:
-                text(f'{f.reload:.1f}s', p+(-14, 24), 12, (255, 205, 113))
         line((60, 35, 42), p+(-13, -17), p+(13, -17), 3)
         line((100, 226, 154) if f.health > f.max_health*.35 else (255, 100, 100),
              p+(-13, -17), p+(-13+26*f.health/f.max_health, -17), 3)
-        text(f.short_name, p+(-10, -34), 12, color)
+    canvas.set_clip(None)
+    canvas, OFFSET = ui_canvas, ui_offset
+    arena = pg.Rect(*OFFSET, WIDTH, HEIGHT)
+    canvas.blit(pg.transform.smoothscale(arena_surface, (WIDTH, HEIGHT)), OFFSET)
+    canvas.set_clip(arena)
+    for f in world.fighters:
+        if not f.alive:
+            continue
+        p = to_screen(f.pos)
+        # Screen-sized labels remain readable in the zoomed-out Expanse.
+        lx = max(arena.left+2, min(p.x-13, arena.right-57))
+        text(f.short_name, (lx, max(arena.top+2, p.y-32)), 12, TEAMS[f.team])
+        if f.human:
+            text('YOU', (lx, max(arena.top+2, p.y-46)), 12, (255, 221, 114))
+        ammo = f'R {f.reload:.1f}s' if f.reload else f'{f.ammo}/30'
+        text(ammo, (lx, min(arena.bottom-15, p.y+21)), 12,
+             (255, 205, 113) if f.reload else INK)
     canvas.set_clip(None)
     pg.draw.rect(canvas, (67, 88, 109), arena, 1, border_radius=12)
-    text('CLICK inspect / S stats / T trails / D routes + aim arcs / R rematch / N new roster', (30, 826), 14, MUTED)
+    player = controlled()
+    help_line = ('PLAY: mouse aim / LMB fire / RMB push off / arrows thrust / Q reload / P release'
+                 if player else 'Click fighter or row, then P to PLAY / S stats / T trails / D arcs / R rematch')
+    text(help_line, (30, 826), 14, (255, 221, 114) if player else MUTED)
+    if player and not show_stats:
+        pointer = to_screen(player.aim_point)
+        if arena.collidepoint(pointer):
+            pg.draw.circle(canvas, (255, 221, 114), pointer, 7, 1)
+            line((255, 221, 114), pointer+(-11, 0), pointer+(11, 0))
+            line((255, 221, 114), pointer+(0, -11), pointer+(0, 11))
     pg.draw.rect(canvas, (19, 28, 42), (1110, 20, 310, 820), border_radius=14)
     x = 1130
     text('ARENA DESK', (x, 39), 20)
@@ -187,7 +248,10 @@ def draw():
     text('X', (CLOSE_BUTTON.x+14, CLOSE_BUTTON.y+5), 20, (255, 222, 224))
     status = 'FINISHED' if world.round_over else ('PAUSED' if paused else 'LIVE')
     text(f'{status}  {speeds[speed_index]:g}x  {world.time:05.1f}s', (x, 73), 16, TEAMS[0])
-    text('SPACE pause   TAB speed', (x, 107), 14, MUTED)
+    text('SPACE pause', (x, 107), 14, MUTED)
+    for rect, label in ((SLOW_BUTTON, '-'), (FAST_BUTTON, '+')):
+        pg.draw.rect(canvas, (42, 64, 83), rect, border_radius=4)
+        text(label, (rect.x+15, rect.y+3), 16)
     text('R replay      N new seed', (x, 130), 14, MUTED)
     text(f'F rifles: {"ON" if settings.shooting else "OFF"}', (x, 151), 14, TEAMS[0])
     for i, (label, attr, low, high, desc) in enumerate(sliders):
@@ -220,7 +284,10 @@ def draw():
     if not f.alive: weapon = 'OUT'
     text(f'{weapon}  Aim {f.ratings["aim"]:.0f}/99', (x, 741), 14, TEAMS[0])
     text(f'Kills {f.kills} / Damage {f.damage:.0f}', (x, 766), 14)
-    text(f'v{VERSION} / Seed {world.seed} / 120 Hz', (x, 804), 12, MUTED)
+    pg.draw.rect(canvas, (68, 62, 37), PLAY_BUTTON, border_radius=3)
+    play_label = 'P / Release to AI' if f.human and f.alive else ('P / Play selected fighter' if f.alive else 'Select a living fighter to play')
+    text(play_label, (1134, 789), 12, (255, 221, 114))
+    text(f'v{VERSION} / Seed {world.seed} / 120 Hz', (x, 817), 12, MUTED)
     if world.round_over:
         pg.draw.rect(canvas, (10, 16, 26), (240, 340, 650, 120), border_radius=12)
         text(world.result, (265, 360), 20, INK)
@@ -260,17 +327,34 @@ while running:
     for event in pg.event.get():
         if event.type == pg.QUIT:
             running = False
+        elif event.type == pg.WINDOWFOCUSLOST:
+            focused = False
+            fire_held = False
+            if controlled():
+                paused = True
+                controlled().launch_requested = controlled().reload_requested = False
+        elif event.type == pg.WINDOWFOCUSGAINED:
+            focused = True
         elif event.type == pg.KEYDOWN:
             if event.key == pg.K_ESCAPE: running = False
-            elif event.key == pg.K_SPACE: paused = not paused
+            elif event.key == pg.K_SPACE:
+                paused = not paused
+                fire_held = False
+            elif event.key == pg.K_p: toggle_control()
+            elif event.key == pg.K_q and controlled() and not paused and not show_stats:
+                controlled().reload_requested = True
             elif event.key == pg.K_TAB: speed_index = (speed_index+1) % len(speeds)
+            elif event.key in (pg.K_MINUS, pg.K_KP_MINUS): speed_index = max(0, speed_index-1)
+            elif event.key in (pg.K_EQUALS, pg.K_PLUS, pg.K_KP_PLUS): speed_index = min(len(speeds)-1, speed_index+1)
             elif event.key == pg.K_r: restart()
             elif event.key == pg.K_n: restart(True)
             elif event.key == pg.K_t: trails = not trails
             elif event.key == pg.K_d: debug = not debug
-            elif event.key == pg.K_s: show_stats = not show_stats
+            elif event.key == pg.K_s:
+                show_stats = not show_stats
+                fire_held = False
             elif event.key == pg.K_m: restart(map_index=(world.map_index+1) % len(MAPS))
-            elif event.key in (pg.K_1, pg.K_2, pg.K_3, pg.K_4):
+            elif event.key in (pg.K_1, pg.K_2, pg.K_3, pg.K_4, pg.K_5):
                 restart(map_index=event.key-pg.K_1)
             elif event.key == pg.K_f:
                 settings.shooting = not settings.shooting
@@ -278,25 +362,55 @@ while running:
                     world.bullets.clear()
                     for fighter in world.fighters:
                         fighter.muzzle = 0
+        elif event.type == pg.MOUSEBUTTONDOWN and event.button == 3:
+            mouse = mouse_canvas(event.pos)
+            if controlled() and focused and not paused and not show_stats and pg.Rect(*OFFSET, WIDTH, HEIGHT).collidepoint(mouse):
+                controlled().aim_point = to_world(mouse)
+                controlled().launch_requested = True
         elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
-            mouse = pg.Vector2(event.pos[0]*SIZE[0]/screen.get_width(), event.pos[1]*SIZE[1]/screen.get_height())
+            mouse = mouse_canvas(event.pos)
             if CLOSE_BUTTON.collidepoint(mouse):
                 running = False
                 break
+            if PLAY_BUTTON.collidepoint(mouse):
+                toggle_control()
+                continue
+            if SLOW_BUTTON.collidepoint(mouse) or FAST_BUTTON.collidepoint(mouse):
+                speed_index = max(0, min(len(speeds)-1, speed_index+(-1 if SLOW_BUTTON.collidepoint(mouse) else 1)))
+                fire_held = False
+                continue
             for i in range(len(sliders)):
                 if pg.Rect(1120, 196+i*49, 284, 24).collidepoint(mouse): dragging = i
             if 28 <= mouse.x < 1088 and 82 <= mouse.y < 105:
-                restart(map_index=int((mouse.x-28)//265))
+                restart(map_index=int((mouse.x-28)//212))
             elif 1123 <= mouse.x < 1404 and 429 <= mouse.y < 659:
                 selected = int((mouse.y-429)//23)
             elif show_stats and 45 <= mouse.x <= 1075 and 269 <= mouse.y < 569:
                 selected = int((mouse.y-269)//30)
             elif 110 <= mouse.y <= 810 and mouse.x < 1100 and not show_stats:
-                selected = min(range(10), key=lambda i: (world.fighters[i].pos+OFFSET-mouse).length_squared())
+                if controlled():
+                    fire_held = focused and not paused and pg.Rect(*OFFSET, WIDTH, HEIGHT).collidepoint(mouse)
+                else:
+                    selected = min(range(10), key=lambda i: (to_screen(world.fighters[i].pos)-mouse).length_squared())
         elif event.type == pg.MOUSEBUTTONUP:
             dragging = None
+            if event.button == 1:
+                fire_held = False
     if not running:
         break
+    player = controlled()
+    if player:
+        mouse = mouse_canvas(pg.mouse.get_pos())
+        active = focused and not paused and not show_stats and not world.round_over
+        keys = pg.key.get_pressed()
+        player.move_input.update(int(keys[pg.K_RIGHT])-int(keys[pg.K_LEFT]),
+                                 int(keys[pg.K_DOWN])-int(keys[pg.K_UP]))
+        if not active:
+            player.move_input.update(0, 0)
+            player.launch_requested = player.reload_requested = False
+        if active and pg.Rect(*OFFSET, WIDTH, HEIGHT).collidepoint(mouse):
+            player.aim_point = to_world(mouse)
+        player.trigger = active and fire_held and pg.Rect(*OFFSET, WIDTH, HEIGHT).collidepoint(mouse)
     if dragging is not None:
         mx = pg.mouse.get_pos()[0]*SIZE[0]/screen.get_width()
         _, attr, low, high, _ = sliders[dragging]

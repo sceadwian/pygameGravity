@@ -1,6 +1,6 @@
 # Character stats and elimination — first tuning pass
 
-The canonical sources are `universal_characters_master.csv` and `universal_character_schema.md`. The game reads the CSV with UTF-8 BOM support and preserves immutable character IDs. It never writes health, deaths, equipment, team assignments, or match results back to the master. The current file contains 123 unique characters.
+The canonical sources are `lbs_references/universal_characters_master.csv` and `lbs_references/universal_character_schema.md`. The game reads the CSV with UTF-8 BOM support and preserves immutable character IDs. It never writes health, deaths, equipment, team assignments, or match results back to the master. The current file contains 123 unique characters.
 
 ## Match and weapon rules
 

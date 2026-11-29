@@ -3,7 +3,7 @@ import csv
 from dataclasses import dataclass
 from pathlib import Path
 
-ROSTER_PATH = Path(__file__).with_name('universal_characters_master.csv')
+ROSTER_PATH = Path(__file__).resolve().parent / 'lbs_references' / 'universal_characters_master.csv'
 # Weighted scores remain 1..99, not success probabilities.
 WEIGHTS = {
     'durability': {'resilience': .55, 'stamina': .30, 'strength': .15},

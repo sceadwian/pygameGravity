@@ -1,2 +1,2 @@
 """Application version; record user-visible changes in DEVELOPMENT_LOG.md."""
-VERSION = '0.5.0'
+VERSION = '0.7.0'

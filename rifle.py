@@ -95,8 +95,15 @@ def update_rifles(world, dt):
                       visible[0] if visible else None)
         direction = aim_direction(f, target) if target else (
             f.vel.normalize() if f.vel.length_squared() > 1 else facing(f))
+        if f.human:
+            delta = f.aim_point-f.pos
+            direction = delta.normalize() if delta.length_squared() else facing(f)
         turn_toward(f, direction, dt)
         f.aim = clamp_aim(f, direction)
+        if f.human and f.reload_requested and f.ammo < MAGAZINE and f.reload <= 0:
+            f.reload = f.reload_duration
+            f.burst = 0
+        f.reload_requested = False
         if f.reload > 0:
             f.reload = max(0, f.reload-dt)
             if f.reload == 0:
@@ -109,14 +116,16 @@ def update_rifles(world, dt):
             f.reload = f.reload_duration
             f.burst = 0
             continue
-        if target is None:
+        if f.human and not f.trigger:
+            continue
+        if not f.human and target is None:
             f.burst = 0
             continue
         if f.gun_timer > 0 or not front_arc(f, direction):
             continue
         # Hold fire if a teammate is in the intended immediate firing lane.
-        end = f.pos+direction*(target.pos-f.pos).length()
-        if any(p is not f and p.alive and p.team == f.team and
+        end = f.pos+direction*((target.pos-f.pos).length() if target else 760)
+        if not f.human and any(p is not f and p.alive and p.team == f.team and
                segment_circle(f.pos, end, p.pos, 15) is not None for p in world.fighters):
             continue
         spread = .6+(1-f.accuracy)*5+(1.6 if f.state == 'drifting' else 0)
@@ -170,6 +179,6 @@ def update_bullets(world, dt, previous_positions):
             continue
         bullet.pos = end
         bullet.life -= dt
-        if bullet.life > 0 and 0 <= end.x <= 1060 and 0 <= end.y <= 700:
+        if bullet.life > 0 and 0 <= end.x <= world.width and 0 <= end.y <= world.height:
             live.append(bullet)
     world.bullets = live

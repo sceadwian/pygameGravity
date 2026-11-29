@@ -30,6 +30,8 @@ Build a small, playable desktop sandbox for creating and evaluating autonomous f
 
 **Facing and arena variety:** rifles aim only in the front 180 degrees relative to visible body orientation, with gradual turning to acquire rear targets. Keep an always-visible ten-fighter table of health, shots, and actual hit rate. Offer the original Crossroads plus Twin Moons, Slalom, and Debris Field; map changes restart the same seeded matchup for comparison.
 
+**Interactive play and larger arenas:** allow takeover of one living fighter with manual aiming, firing, surface launch, and limited thruster correction under the same physics/combat rules. Add screen-readable ammunition counts and adjustable slow motion down to 0.1x. Arena 5, Expanse, doubles both dimensions without increasing movement speed or weapon range; the whole map fits into the viewport and mouse controls account for that scale.
+
 ### What we will build
 
 1. **Arena:** one readable map with boundary walls and several fixed obstacles, leaving clear routes and risky crossings.

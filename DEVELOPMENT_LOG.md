@@ -1,8 +1,30 @@
 # Development log
 
-Current version: **0.5.0**. Application version lives in `version.py` and appears in the window title and sidebar.
+Current version: **0.7.0**. Application version lives in `version.py` and appears in the window title and sidebar.
 
 Record each user-visible development increment here, newest first, with its version, date, changes, and validation. Keep `version.py` synchronized. Earlier version numbers below were assigned retrospectively from this project's development history; they do not represent Git tags or published releases.
+
+## 0.7.0 — 2026-11-29
+
+- Added readable ammo counts beside every living fighter; counts become amber reload countdowns during reloads.
+- Added clickable minus/plus playback buttons and keyboard -/+, with 0.1x, 0.25x, 0.5x, 0.75x, 1x, 2x, and 4x speeds. Tab still cycles. Takeover retains slow motion, reducing speeds above 1x to 1x.
+- Added arena 5, Expanse: 2120 × 1400 simulation units, twice the width and height and four times the area. Speeds and weapon ranges stay unchanged, making travel longer.
+- Made terrain, spawns, projectiles, world boundaries, and mouse targeting respect map dimensions. The full arena scales into the existing viewport; text labels stay screen-sized.
+- Validation: manual-control checks, expanded-world movement/projectile checks, regression tests, and an offscreen manual-play preview on Expanse.
+
+## 0.6.0 — 2026-11-29
+
+- Added P / Play Selected takeover of one living fighter, with a gold YOU marker and mouse crosshair. P returns the same fighter to AI; selecting another row and pressing P transfers control.
+- Mouse aim, left-button firing, right-button surface launches, arrow-key correction thrust, and Q manual reload. Existing physics, aim arc, spread, recoil, burst cadence, grip, damage, and reload costs apply.
+- Human fighters wait on anchors for input and do not use AI recovery thrust or automatic targeting. Midair arrow thrust accelerates at 90 px/s²; releasing controls preserves momentum. No instant braking or teleporting.
+- Takeover returns playback to 1x. Reset/map changes return to spectator mode. Focus loss pauses manual play and clears firing; UI interaction and stats overlays suppress firing. Death does not grant respawn or auto-transfer.
+- Validation: manual-control regression checks plus existing physics/combat tests and offscreen UI checks.
+
+## 0.5.1 — 2026-11-29
+
+- Updated the read-only roster loader for the CSV's new location in `lbs_references/`.
+- Resolve the path relative to the application rather than the terminal's working directory.
+- Updated source-location documentation. Validated roster loading and character tests.
 
 ## 0.5.0 — 2026-11-29
 

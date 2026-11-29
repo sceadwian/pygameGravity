@@ -5,7 +5,7 @@ import random
 from pygame import Vector2 as V
 from rifle import update_rifles, update_bullets
 from characters import load_roster, apply_character
-from arena_maps import make_map
+from arena_maps import make_map, MAP_SIZES
 
 WIDTH, HEIGHT = 1060, 700
 STEP = 1 / 120
@@ -68,6 +68,12 @@ class Fighter:
     launch_multiplier: float = 1
     judgment: float = .5
     aggression: float = .5
+    human: bool = False
+    move_input: V = field(default_factory=V)
+    aim_point: V = field(default_factory=V)
+    trigger: bool = False
+    launch_requested: bool = False
+    reload_requested: bool = False
 
 
 class World:
@@ -88,11 +94,12 @@ class World:
         self.slips = 0
         self.events = []
         self.map_index = map_index
+        self.width, self.height = MAP_SIZES[map_index]
         self.map_name, self.islands = make_map(map_index)
         self.fighters = []
         for team in range(2):
             for i in range(5):
-                f = Fighter(i+1, team, V(RADIUS if team == 0 else WIDTH-RADIUS, 125+i*112))
+                f = Fighter(i+1, team, V(RADIUS if team == 0 else self.width-RADIUS, (125+i*112)*self.height/HEIGHT))
                 f.normal = V(1 if team == 0 else -1, 0)
                 f.direction = 1 if team == 0 else -1
                 f.wait = 0.25+i*.19+team*.12
@@ -110,10 +117,20 @@ class World:
     def emit(self, kind, pos, strength=1):
         self.events.append((kind, tuple(pos), strength))
 
+    def take_control(self, index=None):
+        for f in self.fighters:
+            f.human = False
+            f.move_input.update(0, 0)
+            f.trigger = f.launch_requested = f.reload_requested = False
+        if index is not None and not self.round_over and self.fighters[index].alive:
+            f = self.fighters[index]
+            f.human = True
+            f.aim_point = f.pos+V(1, 0).rotate(f.angle)*150
+
     def ray_surface(self, origin, direction):
         """First contact of the fighter center with expanded solid geometry."""
-        best = 2000.0
-        for axis, limit in ((0, WIDTH), (1, HEIGHT)):
+        best = math.hypot(self.width, self.height)+1
+        for axis, limit in ((0, self.width), (1, self.height)):
             if abs(direction[axis]) > 1e-8:
                 edge = limit-RADIUS if direction[axis] > 0 else RADIUS
                 t = (edge-origin[axis])/direction[axis]
@@ -130,26 +147,30 @@ class World:
                     best = min(best, t)
         return origin+direction*best, best
 
-    def launch(self, f):
+    def launch(self, f, manual_heading=None):
+        if manual_heading is not None:
+            if manual_heading.length_squared() < 1 or manual_heading.normalize().dot(f.normal) < .1:
+                f.last = 'Aim away from the surface to launch'
+                return
         if f.pos.x < 45 and f.direction == -1:
             f.direction = 1
             f.laps += 1
-        elif f.pos.x > WIDTH-45 and f.direction == 1:
+        elif f.pos.x > self.width-45 and f.direction == 1:
             f.direction = -1
             f.laps += 1
         best = None
-        for i in range(60):
+        for i in range(60 if manual_heading is None else 0):
             heading = V(1, 0).rotate(i*6+self.rng.uniform(-3, 3))
             if heading.dot(f.normal) < .23:
                 continue
             target, distance = self.ray_surface(f.pos+f.normal*.3, heading)
             progress = (target.x-f.pos.x)*f.direction
-            lane = abs(target.y-HEIGHT/2)
+            lane = abs(target.y-self.height/2)
             score = progress*.9+min(distance, 450)*.15-lane*self.settings.traffic*(.15+.6*f.aggression)
             score += self.rng.uniform(-1, 1)*(160-100*f.judgment)
             if best is None or score > best[0]:
                 best = score, heading, target
-        heading = best[1] if best else f.normal.copy()
+        heading = manual_heading.normalize() if manual_heading is not None else (best[1] if best else f.normal.copy())
         heading = heading.rotate(self.rng.uniform(-1, 1)*(1-f.precision)*16)
         if heading.dot(f.normal) < .1:
             heading = f.normal.copy()
@@ -193,7 +214,7 @@ class World:
 
     def constrain(self, f, respond=True):
         contacts = []
-        for axis, bound in ((0, WIDTH), (1, HEIGHT)):
+        for axis, bound in ((0, self.width), (1, self.height)):
             if f.pos[axis] < RADIUS:
                 f.pos[axis] = RADIUS
                 n = V(); n[axis] = 1
@@ -276,18 +297,27 @@ class World:
                 continue
             f.cooldown = max(0, f.cooldown-dt)
             f.flash = max(0, f.flash-dt)
+            if f.human:
+                if f.launch_requested and f.state in ('anchored', 'sliding'):
+                    self.launch(f, f.aim_point-f.pos)
+                f.launch_requested = False
+                if f.state == 'drifting' and f.move_input.length_squared():
+                    thrust = f.move_input.normalize()*90*dt
+                    # A small correction thruster, not instant velocity steering.
+                    if f.vel.length() < 600 or thrust.dot(f.vel) < 0:
+                        f.vel += thrust
             if f.state == 'anchored':
                 f.wait -= dt
-                if f.wait <= 0:
+                if f.wait <= 0 and not f.human:
                     self.launch(f)
             elif f.state == 'sliding':
                 self.slide(f, dt)
             else:
                 f.pos += f.vel*dt
                 self.constrain(f)
-                if f.state == 'drifting' and f.vel.length() < 65 and f.cooldown <= 0:
+                if not f.human and f.state == 'drifting' and f.vel.length() < 65 and f.cooldown <= 0:
                     # Small explicit recovery pulse prevents endless low-energy drifts.
-                    heading = V(f.direction, (HEIGHT/2-f.pos.y)/HEIGHT).normalize()
+                    heading = V(f.direction, (self.height/2-f.pos.y)/self.height).normalize()
                     f.vel += heading*75
                     f.cooldown = 1.8
                     f.last = 'Small recovery thruster pulse'

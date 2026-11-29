@@ -1,6 +1,8 @@
 # Gravity Arena — Movement and Rifle Lab
 
-Current version: **0.5.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
+Current version: **0.7.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
+
+Character data and its schema live in `lbs_references/`. The roster path is resolved relative to the application, so launching from a different working directory works too.
 
 A zero-gravity prototype: two squads of five cross an arena of fixed circular islands while firing rifles. Fighters now have derived character stats, health, and round-long deaths. Both teammates and opponents collide while alive. See `CHARACTER_STATS.md` for exact formulas and balance measurements.
 
@@ -26,11 +28,12 @@ py -m venv .venv
 | Control | Action |
 | --- | --- |
 | Space | Pause / resume |
-| Tab | Cycle 1x, 2x, 4x, and 0.25x speed |
+| Tab | Cycle 0.1x, 0.25x, 0.5x, 0.75x, 1x, 2x, and 4x speed |
+| - / + or sidebar buttons | Slower / faster playback, including during manual play |
 | R | Restart the same seed with the current slider settings |
 | N | Draft ten new characters from the master CSV with a new seed |
 | S | Toggle character ratings and live match statistics; click a row to inspect |
-| 1 / 2 / 3 / 4 | Switch arena and restart with the same lineup and seed |
+| 1 / 2 / 3 / 4 / 5 | Switch arena and restart with the same lineup and seed |
 | M | Cycle to the next arena |
 | Click a map tab | Select the arena; starts a fresh round |
 | Click a fighter | Inspect health, state, last action, rifle, kills, and damage |
@@ -45,9 +48,24 @@ The window can be resized. The whole interface scales to fit.
 
 The always-visible **Live Squads** table lists all ten fighters, current/max HP, shots fired, and actual hit percentage. `--` means no shots fired yet. Click a table row to inspect that fighter; eliminated fighters stay listed with 0 HP and their final statistics. S still opens the detailed ratings panel.
 
-## Maps
+## Play a character
 
-The top tabs and keys 1–4 select **Crossroads** (the original five-island layout), **Twin Moons** (two large obstacles), **Slalom** (staggered islands and long crossing lanes), and **Debris Field** (many small anchors and interrupted sightlines). Switching maps resets health, time, ammunition, and results, but retains the same ten characters, seed, and physics sliders. R and N retain the selected map. For a specific startup map, use `python main.py --map 2`.
+Select a living fighter in the arena or sidebar, then press **P** or click **Play selected fighter**. A gold ring and YOU label mark your character. Takeover keeps slow-motion settings and reduces faster playback to 1x; the other nine fighters remain autonomous. Use -/+ or the sidebar buttons to change speed at any time. Ammo counts appear beside each fighter and become amber countdowns during reloading.
+
+- **Mouse:** aim and gradually turn your body. You must lead moving targets yourself; the forward-only firing arc still applies.
+- **Hold left mouse:** fire with the normal burst cadence. Only clicks inside the arena fire.
+- **Right mouse:** push off toward the cursor when anchored or sliding. Aim away from the surface. Launch precision still affects departure angle.
+- **Arrow keys:** small directional thruster corrections while drifting. Releasing them preserves momentum; thrust opposite your travel to slow down. Catches remain automatic and depend on grip and approach angle.
+- **Q:** start a full-length reload early; empty magazines reload automatically.
+- **P:** return your current fighter to AI. To switch fighters, select another sidebar row and press P.
+
+Space still pauses. R remains rematch (not reload). S opens detailed stats and suppresses player input while open. UI clicks cannot fire. Switching away from the window pauses manual play; return and press Space to resume. Death stops your control; select another living fighter or restart. Restarting or changing maps clears takeover. Arrow movement is world-relative, not relative to facing.
+
+## Arena layouts
+
+The top tabs and keys 1–5 select **Crossroads** (the original five-island layout), **Twin Moons** (two large obstacles), **Slalom** (staggered islands and long crossing lanes), **Debris Field** (many small anchors and interrupted sightlines), and **Expanse** (2120 × 1400 units: twice the width and height, four times the area). Expanse keeps launch speed, projectile speed, range, and fighter sizes in world units unchanged, so travel takes longer. The view zooms out to show the whole arena, while labels remain readable. Mouse aiming and selection account for the zoom.
+
+Switching maps resets health, time, ammunition, and results, but retains the same ten characters, seed, playback speed, and physics sliders. R and N retain the selected map. For a specific startup map, use `python main.py --map 5`.
 
 ## What to watch
 
