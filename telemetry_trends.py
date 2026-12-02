@@ -28,6 +28,7 @@ def metrics(rows):
     return dict(runs=len({r['run'] for r in rows}), observations=len(rows),
                 characters=len({r['character_id'] for r in rows}), shots=shots,
                 hit_rate=100*sum(r['hits'] for r in rows)/shots if shots else None,
+                shots_min=60*shots/seconds if seconds else None,
                 damage_min=60*sum(r['damage'] for r in rows)/seconds if seconds else None,
                 kills_min=60*sum(r['kills'] for r in rows)/seconds if seconds else None,
                 death_rate=100*sum(r['died'] for r in rows)/len(rows) if rows else None,
@@ -35,11 +36,11 @@ def metrics(rows):
 
 
 def table(groups):
-    lines = ['Group                           Runs Obs  Chars Shots  Hit%  Dmg/min K/min Death%']
+    lines = ['Group                           Runs Obs  Chars Shots/m Hit%  Dmg/min K/min Death%']
     def fmt(x): return '--' if x is None else f'{x:.1f}'
     for label, rows in groups:
         m = metrics(rows)
-        lines.append(f'{label[:30]:30} {m["runs"]:4} {m["observations"]:4} {m["characters"]:5} {m["shots"]:5} '
+        lines.append(f'{label[:30]:30} {m["runs"]:4} {m["observations"]:4} {m["characters"]:5} {fmt(m["shots_min"]):>7} '
                      f'{fmt(m["hit_rate"]):>5} {fmt(m["damage_min"]):>8} {fmt(m["kills_min"]):>5} {fmt(m["death_rate"]):>6}')
     return lines
 
@@ -87,6 +88,7 @@ def compilation_report(path, version=None, arena=None, include_partial=False, in
         up = sum(r['context'].get('shield_time', 0) for r in tanks)
         lines += [f'Shields (v0.19+): {len(tanks)} tank observations blocked {blocked:.0f} damage '
                   f'({blocked/len(tanks):.0f} per tank-run); {breaks} breaks; shield up {up/len(tanks):.1f}s per tank-run.']
+    lines += ['']+class_performance(rows)
     lines += ['', 'TIME TREND: CHRONOLOGICAL BLOCKS OF UP TO 10 RUNS (UTC filename order)']
     ordered = sorted(runs)
     blocks = []
@@ -113,3 +115,40 @@ def compilation_report(path, version=None, arena=None, include_partial=False, in
               'Human-involved runs are excluded in full by default, including AI opponents in those runs.',
               'No significance tests, causal claims, or automatic deduplication are applied.']
     return '\n'.join(lines)
+
+
+def class_performance(rows):
+    """Per-class contribution table from the v0.20 class telemetry (older records are skipped)."""
+    measured = [r for r in rows if 'damage_taken' in r['context']]
+    lines = ['CLASS PERFORMANCE (v0.20+; rates per minute alive, events per run)']
+    if not measured: return lines+['No v0.20 class telemetry in these records yet.']
+    lines.append('Class      Obs  Min  Dmg/m Taken/m  K/m Death% Heal/m Self/m Block/m Saves Breaks Blocked-shots')
+    by_class = group_by(measured, lambda r: r['context'].get('fighter_class', 'Assault'))
+    for cls, data in by_class:
+        seconds = sum(r['seconds'] for r in data)
+        ctx = [r['context'] for r in data]
+        def per_min(key): return f'{60*sum(c.get(key, 0) for c in ctx)/seconds:.1f}' if seconds else '--'
+        def per_run(key): return f'{sum(c.get(key, 0) for c in ctx)/len(data):.2f}'
+        lines.append(f'{cls:9} {len(data):4} {seconds/60:4.0f} {60*sum(r["damage"] for r in data)/max(seconds, 1):6.1f} '
+                     f'{per_min("damage_taken"):>7} {60*sum(r["kills"] for r in data)/max(seconds, 1):4.2f} '
+                     f'{100*sum(r["died"] for r in data)/len(data):5.0f}% {per_min("healing_done"):>6} '
+                     f'{per_min("healing_self"):>6} {per_min("damage_blocked"):>7} {per_run("heal_saves"):>5} '
+                     f'{per_run("shield_breaks"):>6} {per_run("shots_blocked"):>6}')
+    lines.append('Time per intention (share of alive time):')
+    for cls, data in by_class:
+        totals = defaultdict(float)
+        for r in data:
+            for name, t in r['context'].get('intention_time', {}).items(): totals[name] += t
+        whole = sum(totals.values())
+        if whole:
+            lines.append(f'  {cls:9} '+', '.join(f'{k} {100*v/whole:.0f}%' for k, v in
+                                                   sorted(totals.items(), key=lambda kv: -kv[1])[:5]))
+    lines.append('Kills by victim class (per run):')
+    for cls, data in by_class:
+        totals = defaultdict(int)
+        for r in data:
+            for victim, n in r['context'].get('kills_by_class', {}).items(): totals[victim] += n
+        lines.append(f'  {cls:9} '+(', '.join(f'{k} {v/len(data):.2f}' for k, v in sorted(totals.items())) or 'none'))
+    lines.append('Heal/m = teammates healed; Self/m = Healer self-heal; Saves = teammates beamed below 35% '
+                 'who were alive 10 s later; Blocked-shots = own rounds stopped by enemy shields.')
+    return lines

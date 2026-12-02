@@ -1,6 +1,6 @@
 # Gravity Arena — Movement and Rifle Lab
 
-Current version: **0.19.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
+Current version: **0.20.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
 
 The game now starts at a **main menu** with previews of all ten arenas. Select a map, then **Start match**, or draft a new roster and start. During play, click **Menu** or press **Esc** to pause the simulation and return here; **Resume match** continues the current match. **Quit** closes the application. Choosing a different map resets the match with the same seed and roster. Browsing maps does not create telemetry runs; recording begins when play starts.
 
@@ -161,10 +161,19 @@ Rifle and character checks also cover cover obstruction, teammate blocking, movi
 
 `simulation.py` contains physics and round state; `rifle.py` contains weapons, facing control, and projectile collisions; `arena_maps.py` defines the four layouts; `characters.py` adapts the read-only CSV; `main.py` contains rendering and controls. The wider roadmap is in `PROJECT_SPEC.md`.
 
+## Class polish, statistics and performance readout (v0.20.0)
+
+- **Tank shield** lowered to **130–270 HP** (about 200 for an average Tank), so it can actually break.
+- **Healer medkit regen and self-heal:** an unused medkit refills at 3–5 HP/s (by healer fit) once it hasn't been used for 3 s, up to its maximum. A Healer who isn't beaming a teammate heals itself at half its beam rate, paid from the same medkit.
+- **Thinner walls:** Bastion and Harbour wall strips are now **11 units** thick (were 22). Two hits on the same spot open a hole; in real fire, spread makes it take longer. Harbour's square islands are unchanged.
+- **Career statistics per minute:** Shots/m, K/min, Dmg/min and Launch/m use minutes alive (matches vary in length); Death% is deaths per run; Catch% is catches per launch. Team statistics show per-minute combat too, and the team builder shows Kills/min and Dmg/min.
+- **Class telemetry:** every match now saves damage taken, time per intention, kills by victim class, own shots stopped by shields; Healer self-heal, medkit regenerated, beam time, saves (a teammate beamed below 35% who is alive 10 s later) and medkit left; Tank lockout time, damage blocked while shielding a teammate, and braced bumps. The compilation report has a **CLASS PERFORMANCE** table (per-minute rates, intention shares, kills by victim class).
+- **Performance readout:** small grey numbers under the arena: frames per second, process CPU (100% = one core), milliseconds for simulation, drawing and scaling, simulation steps per frame, and render size vs window size. **F3** hides or shows it. The game draws a 1440×860 picture and stretches it to the window, so a maximised window (scale above 1.0) looks softer; drawing at the window's own resolution is planned for the UI makeover.
+
 ## Tank (v0.19.0)
 
 - **Shield:** a Tank can raise a front shield, an arc a little wider than its body, so one teammate tucked in behind is covered too. Enemy bullets stop on it; teammates shoot straight through. It takes 0.3 s to raise or lower, and while it is up (or moving) the Tank can't fire and turns more slowly. It can still drift, catch surfaces and reload.
-- **Shield HP:** 300–600 from the character's tank fit. Blocked rounds cost shield HP instead of health. A shield that has been down for 2 s recharges at 50 HP/s. At zero it breaks and can't be raised again for 5 s. Fire from the side or behind goes around it.
+- **Shield HP:** 130–270 from the character's tank fit (300–600 in v0.19.0). Blocked rounds cost shield HP instead of health. A shield that has been down for 2 s recharges at 50 HP/s. At zero it breaks and can't be raised again for 5 s. Fire from the side or behind goes around it.
 - **Heavier body:** mass 1.6–2.0 from strength (everyone else is 1). In collisions a Tank pushes light fighters further and is pushed less, bullet knockback and recoil move it less, and it launches 15% slower. A braced Tank (anchored or sliding) shrugs off weak bumps; only a hard hit (closing speed 250+) knocks it loose. No extra health.
 - **AI:** new **Shield teammate** intention. The Tank picks a teammate who is reloading, badly hurt or healing under threat, moves in front of them on the threats' side, faces the threats and raises the shield. It also raises it under heavy fire and while reloading with enemies in sight; otherwise it lowers it and uses the rifle. Wounded and reloading teammates prefer cover just behind a Tank with a ready shield.
 - **Display:** an amber arc in front of the Tank opens as the shield rises, dims as its HP drops and flashes when hit; a burst marks a break. The inspector shows shield HP, UP/down/BROKEN and damage blocked.
@@ -173,7 +182,7 @@ Rifle and character checks also cover cover obstruction, teammate blocking, movi
 ## Healer (v0.18.0)
 
 - **Healing beam:** a Healer heals an injured teammate up to 280 units away, with a clear line of sight and the patient in front of them. A green beam shows it working. The Healer turns toward the patient and doesn't shoot while beaming, but the beam keeps working during a reload. No overhealing, no reviving.
-- **Medkit:** each Healer has a medkit pool for the round, 200–400 HP (about 300 for an average healer), and heals 16–32 HP per second. Both come from the character's healer fit. The inspector shows medkit left and HP healed; a faint circle around a selected Healer shows beam range.
+- **Medkit:** each Healer has a medkit pool, 200–400 HP (about 300 for an average healer), and heals 16–32 HP per second. Since v0.20.0 it slowly refills when unused and the Healer can heal itself. Both come from the character's healer fit. The inspector shows medkit left and HP healed; a faint circle around a selected Healer shows beam range.
 - **Sidearm:** Healers carry a weak 12-round sidearm (single shots, 7 damage, shorter range, quick reload) instead of the rifle.
 - **AI:** Healers pick the most hurt teammate nearby, move into beam range while staying out of enemy sight, and hold position while healing. Wounded teammates fall back toward a Healer.
 - **Play a Healer:** hold **E** to beam the injured teammate in range nearest your mouse pointer.

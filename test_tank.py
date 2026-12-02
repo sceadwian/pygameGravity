@@ -162,6 +162,34 @@ class TankTests(unittest.TestCase):
         self.assertNotEqual(t.intention, 'Shield teammate')
         self.assertFalse(t.shield_wanted)
 
+    def test_shield_telemetry_counts_blocks_for_ward_lockout_and_bumps(self):
+        w, t, enemy, ally = self.scene()
+        raise_shield(w, t)
+        t.intention, t.support_target = 'Shield teammate', ally
+        fire(w, enemy, enemy.pos, t.pos)
+        self.assertEqual(enemy.shots_blocked, 1)
+        self.assertEqual(t.blocked_for_ward, enemy.hit_damage)
+        t.shield_hp = 1
+        fire(w, enemy, enemy.pos, t.pos)
+        for _ in range(int(2/STEP)): update_shields(w, STEP)
+        self.assertAlmostEqual(t.shield_lockout_time, 2, delta=.02)
+        t.state, t.pos, t.vel = 'anchored', V(500, 350), V()
+        ally.pos, ally.vel, ally.state = V(521, 350), V(-150, 0), 'drifting'
+        w.collide_players()
+        self.assertEqual(t.braced_bumps, 1)
+
+    def test_tank_shields_itself_only_when_badly_hurt(self):
+        w, t, enemy, ally = self.scene()
+        w.fighters = [t, enemy]
+        t.last_hit_time, t.last_hit_by = 0, enemy
+        t.health = .6*t.max_health
+        assess(w, t, .4)
+        self.assertFalse(t.shield_wanted)      # healthy enough to keep shooting
+        t.health, t.think_timer = .3*t.max_health, 0
+        assess(w, t, .4)
+        self.assertTrue(t.shield_wanted)
+        self.assertIn('under heavy fire', t.reason)
+
     def test_wounded_teammates_value_cover_behind_a_tank(self):
         w, t, enemy, ally = self.scene()
         ally.health = 60

@@ -2,7 +2,7 @@
 import unittest
 from pygame import Vector2 as V
 from simulation import World, Fighter, STEP
-from fighter_classes import apply_class, HEAL_RANGE, HEAL_POOL, WEAPONS
+from fighter_classes import apply_class, HEAL_RANGE, HEAL_POOL, WEAPONS, HEAL_SELF, HEAL_REGEN_DELAY, SAVE_SECONDS
 from abilities import update_healing
 from rifle import update_rifles
 from tactics import assess, observe_all, destination_score, healer_bonus
@@ -112,6 +112,60 @@ class HealerTests(unittest.TestCase):
         self.assertEqual(healer_bonus(w, patient, V(1000, 600)), 0)
         h.heal_pool = 0
         self.assertEqual(healer_bonus(w, patient, V(330, 360)), 0)
+
+    def test_healer_self_heals_from_medkit_and_medkit_regenerates(self):
+        w, h, patient, enemy = self.scene()
+        patient.health = patient.max_health  # nobody else needs healing
+        h.health = 100
+        pool = h.heal_pool
+        for _ in range(120): update_healing(w, STEP)
+        gained = h.health-100
+        self.assertAlmostEqual(gained, h.heal_rate*HEAL_SELF, delta=.5)   # half the beam rate
+        self.assertAlmostEqual(h.healing_self, gained, places=6)
+        self.assertAlmostEqual(h.heal_pool, pool-gained, places=6)
+        self.assertEqual(h.healing_done, 0)  # self-healing is not counted as healing teammates
+        # Just shot: no self-healing until two calm seconds have passed.
+        w.time, h.last_damage_time, h.health = 50, 49.5, 100
+        for _ in range(60): update_healing(w, STEP)
+        self.assertEqual(h.health, 100)
+        w.time = 52
+        for _ in range(60): update_healing(w, STEP)
+        self.assertGreater(h.health, 100)
+        h.healing_self = 0
+        # Full health and idle: the medkit refills slowly after the delay, never above its maximum.
+        h.health = h.max_health
+        spent = h.heal_pool
+        for _ in range(int((HEAL_REGEN_DELAY-.1)/STEP)): update_healing(w, STEP)
+        self.assertEqual(h.heal_pool, spent)
+        for _ in range(240): update_healing(w, STEP)
+        self.assertGreater(h.heal_pool, spent)
+        self.assertAlmostEqual(h.medkit_regenerated, h.heal_pool-spent, places=6)
+        h.heal_pool = h.heal_pool_max-.01
+        for _ in range(240): update_healing(w, STEP)
+        self.assertEqual(h.heal_pool, h.heal_pool_max)
+
+    def test_save_counts_a_teammate_beamed_in_danger_who_survives(self):
+        w, h, patient, enemy = self.scene()
+        patient.health = 40  # below 35% of 200
+        h.heal_target = patient
+        for _ in range(120):
+            update_healing(w, STEP); update_rifles(w, STEP)
+        self.assertIs(patient.rescue_by, h)
+        h.heal_target = None
+        w.time = patient.rescue_since+SAVE_SECONDS+.1
+        update_healing(w, STEP)
+        self.assertEqual(h.heal_saves, 1)
+        self.assertIsNone(patient.rescue_by)
+        # A beamed teammate who dies first is not a save.
+        patient.health = 40
+        h.heal_target = patient
+        for _ in range(10): update_healing(w, STEP); update_rifles(w, STEP)
+        w.damage_fighter(patient, enemy, 500)
+        w.time += SAVE_SECONDS+1
+        update_healing(w, STEP)
+        self.assertEqual(h.heal_saves, 1)
+        self.assertEqual(enemy.kills_by_class, {'Assault': 1})
+        self.assertGreater(patient.damage_taken, 0)
 
     def test_assault_only_teams_have_no_healing(self):
         w = World(42)

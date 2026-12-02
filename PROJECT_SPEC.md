@@ -37,7 +37,7 @@ This sequence supersedes the original phase ordering retained below. The existin
 | Stage | Deliverable | Acceptance checkpoint |
 | --- | --- | --- |
 | 1. Situational awareness and intentions — done (v0.16.0) | Engage, reposition, reload safely, withdraw; assess health, ammo, exposure, nearby support, and reachable anchors. Add team mentality controls and explanations. | A low-ammo, exposed fighter tries to reach cover and reload. Decisions remain stable long enough to read; failed execution remains possible. |
-| 2. Three complementary classes — active (2a v0.17.0, 2b v0.18.0, 2c v0.19.0 done; 2d next) | Assault, Tank, Healer, initially one defining capability each: rifle pressure, shielding (extraction deferred), healing. | The abilities create meaningful support and rescue choices without replacing the physics. |
+| 2. Three complementary classes — active (2a v0.17.0, 2b v0.18.0, 2c v0.19.0, 2d v0.20.0 done) | Assault, Tank, Healer, initially one defining capability each: rifle pressure, shielding (extraction deferred), healing. | The abilities create meaningful support and rescue choices without replacing the physics. |
 | 3. Team responsibilities | Assign holding, advancing, flanking, escorting, and supporting responsibilities. Add formation/spacing preferences and shared advance/withdraw signals. | Teammates preserve useful relationships instead of making five unrelated decisions. |
 | 4. Personality and audition workshop | Tune aggression, patience, discipline, loyalty, risk judgment, and execution skills; save characters and repeat scenarios. | Distinct styles are recognizable in comparable auditions, including mistakes and tradeoffs. |
 | 5. Objectives and management | Movement-driving objectives, lineup selection, five substitutes, tactical instructions, substitutions, and match reports. | Different compositions and styles reward different management; passive hiding cannot win indefinitely. |
@@ -67,7 +67,11 @@ Increments: **2a** class setup (v0.17.0, done) → **2b** Healer (v0.18.0, done:
 | Stats and abilities | Ability strength comes from the character's attributes, so some characters make good Assaults, some good Healers, some good Tanks. Class fit ratings (v0.17.0): Assault = dexterity, perception, composure, agility, courage, aggression; Healer = empathy, technical aptitude, focus, composure; Tank = strength, resilience, courage, loyalty. |
 | Random drafts | **User's choice** in the team builder: All Assault (comparable with older history, default) or Mixed by fit (best healer fit → Healer, best remaining tank fit → Tank, rest Assault). |
 
+| v0.20.0 adjustments (agreed 2026-12-01) | Shield average 200 HP (130–270). Healer option A: medkit regenerates 3–5 HP/s after 3 s unused; Healer self-heals at half beam rate from the medkit. Bastion/Harbour walls halved to 11 units. Career statistics per minute. Expanded class telemetry. Performance readout (F3). |
+
 Class fit is advisory only: any player can take any class, duplicates allowed, no quotas.
+
+**Next after Stage 2 (user's priority, 2026-12-01):** a **UI makeover** (more colours, better layout, drawing at the window's native resolution so a maximised window stays sharp), then a **tournament mode** built on saved presets and class choices.
 
 ### Relationships and practiced plays — future consideration
 

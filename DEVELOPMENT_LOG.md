@@ -1,8 +1,35 @@
 # Development log
 
-Current version: **0.19.0**. Application version lives in `version.py` and appears in the window title and sidebar.
+Current version: **0.20.0**. Application version lives in `version.py` and appears in the window title and sidebar.
 
 Record each user-visible development increment here, newest first, with its version, date, changes, and validation. Keep `version.py` synchronized. Earlier version numbers below were assigned retrospectively from this project's development history; they do not represent Git tags or published releases.
+
+## 0.20.0 — 2026-12-01
+
+Stage 2d plus class polish, per-minute statistics, class telemetry and a performance readout. Choices agreed with the user: shield average 200 HP, Healer option A (regen + self-heal), halve Bastion/Harbour walls, per-minute career statistics, expanded class telemetry, UI makeover and tournament mode come after Stage 2.
+
+- **Tank shield** 130–270 HP by tank fit (was 300–600).
+- **Healer:** medkit refills 3–5 HP/s (by healer fit) after 3 s unused, up to its maximum; a Healer not beaming a teammate heals itself at half beam rate, paid from the medkit. Self-healing is counted separately from healing teammates.
+- **Walls:** Bastion L walls and centre bar, and Harbour back walls, 22 → 11 units. Two impacts on one spot breach them. Harbour's square islands unchanged.
+- **Career statistics per minute** (`career_stats.career_report`): Shots/m, K/min, Dmg/min, Launch/m over minutes alive; Death% per run; Catch% per launch. Compilation tables show Shots/m. Team history shows per-minute combat and deaths per match; the team builder shows Kills/min and Dmg/min.
+- **Class telemetry** (saved per fighter in career history; key values also in telemetry snapshots): damage taken, seconds per intention, kills by victim class, own rounds stopped by shields; Healer self-heal, medkit regenerated, beam time, saves (teammate beamed below 35% health and alive 10 s later), medkit left; Tank lockout time, damage blocked while shielding a teammate, braced bumps. New **CLASS PERFORMANCE** section in the compilation report.
+- **Performance readout** (`perf_overlay.py`, F3 toggles): fps, process CPU, sim/draw/scale ms per frame, steps per frame, render size vs window size and scale factor, drawn at window resolution under the arena. A maximised window looks softer because the 1440×860 canvas is upscaled; native-resolution drawing belongs to the UI makeover.
+- Validation: 96 tests passed (new: Healer self-heal/regen, saves, Tank telemetry, class report, per-minute career columns, perf overlay; map tests updated for 11-unit walls). Before the wall change the all-Assault outcome hash was still the v0.16 value; the wall change alters Bastion/Harbour matches, so the new reference hash is `09ce3672…f7c9c4`. Headless render of the readout reviewed.
+- **Step 2d class-mix round robin** (810 matches: six compositions, every pair on 9 maps × 3 seeds, sides swapped; Expanse left out; Healers by best healer fit, Tanks by best remaining tank fit):
+
+  | Composition | Win% | Loss% | Survivors | Length |
+  | --- | --- | --- | --- | --- |
+  | 3A+2H | 77.4 | 17.8 | 3.17 | 73.5 s |
+  | 4A+H | 61.5 | 36.3 | 2.15 | 70.6 s |
+  | 3A+H+T | 55.6 | 38.5 | 1.97 | 75.3 s |
+  | 5A | 33.0 | 64.1 | 0.97 | 65.3 s |
+  | 3A+2T | 31.1 | 65.6 | 0.96 | 73.0 s |
+  | 4A+T | 30.7 | 67.0 | 0.82 | 70.9 s |
+
+  - Per class (per minute alive): Assault 323 damage, 0.89 kills, dies 72%. Healer 147 damage, heals teammates 192 and itself 134, 0.78 saves per match, dies 39% (72% in v0.18). Tank 203 damage, blocks 210, takes 195 (Assault 290), dies 66%; shield up 32% of life, breaks 0.16 per match, 22% of blocking done while shielding a teammate.
+  - **Healers are now too strong** (self-heal is the big change); **Tanks make a team slightly worse** than a fifth Assault (4A+T vs 5A: 22–32). Fit matters most for Healers: higher-fit Healers die 29% vs 50%.
+  - Cyan 289 / Coral 492 wins, but the draft depends only on the seed, so there are just three roster pairs; this is team strength, not evidence of a side bias.
+  - Tuning proposed to the user, not applied.
 
 ## 0.19.0 — 2026-12-01
 

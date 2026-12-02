@@ -79,6 +79,14 @@ class Fighter:
     beam_wanted: bool = False
     healing_done: float = 0
     healing_received: float = 0
+    heal_regen: float = 0
+    heal_idle: float = 0
+    healing_self: float = 0
+    medkit_regenerated: float = 0
+    beam_time: float = 0
+    heal_saves: int = 0
+    rescue_by: object = None       # Healer whose beam reached this fighter while in danger
+    rescue_since: float = 0
     mass: float = 1.0
     shield_hp: float = 0
     shield_max: float = 0
@@ -92,6 +100,14 @@ class Fighter:
     damage_blocked: float = 0
     shield_breaks: int = 0
     shield_time: float = 0
+    shield_lockout_time: float = 0
+    blocked_for_ward: float = 0    # blocked while shielding a teammate
+    braced_bumps: int = 0
+    shots_blocked: int = 0         # this fighter's rounds stopped by enemy shields
+    damage_taken: float = 0
+    last_damage_time: float = -10
+    intention_time: dict = field(default_factory=dict)
+    kills_by_class: dict = field(default_factory=dict)
     ratings: dict = field(default_factory=dict)
     source_attributes: dict = field(default_factory=dict)
     max_health: float = 200
@@ -422,6 +438,7 @@ class World:
                     f.flash = .24
                     if not inv:
                         f.last = 'Braced against a body collision'
+                        f.braced_bumps += 1
                         continue
                     f.state = 'drifting'
                     f.cooldown = .16
@@ -511,8 +528,12 @@ class World:
         register_hit(self, victim, attacker)
         if victim.reload > 0: victim.tactical['reload_damage'] += applied
         victim.health -= applied
+        victim.damage_taken += applied
+        victim.last_damage_time = self.time
         attacker.damage += applied
         if victim.health <= 0:
+            victim.rescue_by = None
+            attacker.kills_by_class[victim.fighter_class] = attacker.kills_by_class.get(victim.fighter_class, 0)+1
             if not nearby_allies(self, victim): victim.tactical['isolated_deaths'] += 1
             victim.alive = False
             victim.state = 'dead'

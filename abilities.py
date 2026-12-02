@@ -1,7 +1,8 @@
 """Class abilities: the Healer's healing beam (v0.18) and the Tank's shield (v0.19)."""
 from rifle import clear_line, front_arc
 from fighter_classes import (HEAL_RANGE, SHIELD_RAISE_TIME, SHIELD_RECHARGE, SHIELD_RECHARGE_DELAY,
-                             SHIELD_MIN_RAISE)
+                             SHIELD_MIN_RAISE, HEAL_REGEN_DELAY, HEAL_SELF, SELF_HEAL_CALM, SAVE_BELOW,
+                             SAVE_SECONDS)
 
 
 def shield_ready(f):
@@ -15,6 +16,7 @@ def update_shields(world, dt):
     for f in world.fighters:
         if f.fighter_class != 'Tank': continue
         f.shield_flash = max(0, f.shield_flash-dt)
+        if f.shield_lockout > 0 and f.alive: f.shield_lockout_time += min(dt, f.shield_lockout)
         f.shield_lockout = max(0, f.shield_lockout-dt)
         if not f.alive or not world.settings.shooting:
             f.shield_wanted, f.shield_raise, f.shield_up = False, 0, False
@@ -47,15 +49,35 @@ def update_healing(world, dt):
     for f in world.fighters:
         f.beam_target = None
         f.beam_wanted = False
-        if f.fighter_class != 'Healer' or not world.settings.shooting: continue
+        if f.rescue_by is not None and f.alive and world.time-f.rescue_since >= SAVE_SECONDS:
+            f.rescue_by.heal_saves += 1  # beamed while in danger and still alive ten seconds later
+            f.rescue_by = None
+        if f.fighter_class != 'Healer' or not world.settings.shooting or not f.alive: continue
+        f.heal_idle += dt
         patient = f.heal_target
-        if not can_heal(world, f, patient): continue
-        f.beam_wanted = True  # read by update_rifles: turn toward the patient, hold fire
-        offset = patient.pos-f.pos
-        if offset.length_squared() and not front_arc(f, offset.normalize()): continue
-        f.beam_target = patient
-        amount = min(f.heal_rate*dt, patient.max_health-patient.health, f.heal_pool)
-        patient.health += amount
-        patient.healing_received += amount
-        f.heal_pool -= amount
-        f.healing_done += amount
+        if can_heal(world, f, patient):
+            f.beam_wanted = True  # read by update_rifles: turn toward the patient, hold fire
+            offset = patient.pos-f.pos
+            if not offset.length_squared() or front_arc(f, offset.normalize()):
+                f.beam_target = patient
+                if patient.health < SAVE_BELOW*patient.max_health and patient.rescue_by is None:
+                    patient.rescue_by, patient.rescue_since = f, world.time
+                amount = min(f.heal_rate*dt, patient.max_health-patient.health, f.heal_pool)
+                patient.health += amount
+                patient.healing_received += amount
+                f.heal_pool -= amount
+                f.healing_done += amount
+                f.beam_time += dt
+                f.heal_idle = 0
+        elif f.health < f.max_health and f.heal_pool > 0 and world.time-f.last_damage_time >= SELF_HEAL_CALM:
+            # Not beaming anyone and out of fire for a moment: patch itself up slowly from the medkit.
+            amount = min(f.heal_rate*HEAL_SELF*dt, f.max_health-f.health, f.heal_pool)
+            f.health += amount
+            f.heal_pool -= amount
+            f.healing_self += amount
+            f.heal_idle = 0
+        if f.heal_idle >= HEAL_REGEN_DELAY and f.heal_pool < f.heal_pool_max:
+            # An unused medkit slowly refills.
+            amount = min(f.heal_regen*dt, f.heal_pool_max-f.heal_pool)
+            f.heal_pool += amount
+            f.medkit_regenerated += amount

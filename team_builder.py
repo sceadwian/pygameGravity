@@ -216,7 +216,9 @@ class TeamBuilder:
             m = metrics(rows)
             rate = f'{m["hit_rate"]:.1f}%' if m['hit_rate'] is not None else '--'
             text(c.name[:30]+f'  / best fit {best_fit(c)}', (994, 625), 14)
-            text(f'Career: {m["runs"]} matches / Hit {rate} / Kills {sum(r["kills"] for r in rows)} (completed AI only)', (994, 649), 12, muted)
+            kpm = f'{m["kills_min"]:.2f}' if m['kills_min'] is not None else '--'
+            dpm = f'{m["damage_min"]:.0f}' if m['damage_min'] is not None else '--'
+            text(f'Career: {m["runs"]} matches / Hit {rate} / Kills/min {kpm} / Dmg/min {dpm} (completed AI)', (994, 649), 12, muted)
             text('Fit  '+'   '.join(f'{cls} {fit(c, cls):.0f}' for cls in CLASSES)+'  (advisory)', (994, 673), 12,
                  CLASS_COLORS[best_fit(c)])
         labels = dict(new='New preset', save='Save team', clear='Clear lineup', cyan='Assign to Cyan', coral='Assign to Coral',

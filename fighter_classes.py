@@ -31,9 +31,15 @@ CLASS_WEAPON = {'Assault': 'Rifle', 'Healer': 'Sidearm', 'Tank': 'Rifle'}
 HEAL_RANGE = 280
 HEAL_RATE = (16, 32)     # HP per second at healer fit 1 and 99
 HEAL_POOL = (200, 400)   # medkit HP per round at healer fit 1 and 99 (about 300 at fit 50)
+HEAL_REGEN = (3, 5)      # medkit HP per second refilled at healer fit 1 and 99 (v0.20) ...
+HEAL_REGEN_DELAY = 3.0   # ... once the medkit has not been used for this long
+HEAL_SELF = .25          # a Healer heals itself at this fraction of its beam rate, from the medkit ...
+SELF_HEAL_CALM = 2.0     # ... but only after this long without taking damage (v0.20.1)
+SAVE_BELOW = .35         # beaming a teammate under this health fraction starts a possible "save"
+SAVE_SECONDS = 10.0      # the save counts if that teammate is still alive this long afterwards
 
 # Tank shield: a one-way arc in front of the Tank. Enemy bullets stop on it; allies shoot through.
-SHIELD_HP = (300, 600)        # shield HP at tank fit 1 and 99
+SHIELD_HP = (130, 270)        # shield HP at tank fit 1 and 99 (about 200 at fit 50)
 SHIELD_RADIUS = 30            # arc distance from the Tank's centre (covers one teammate tucked behind)
 SHIELD_HALF_ANGLE = 60        # degrees either side of facing
 SHIELD_RAISE_TIME = .3        # seconds to raise or lower; no firing until fully lowered
@@ -67,8 +73,9 @@ def apply_class(f, cls):
         rating = f.ratings.get('healer_fit', 50)
         f.heal_rate = scaled(HEAL_RATE, rating)
         f.heal_pool = f.heal_pool_max = scaled(HEAL_POOL, rating)
+        f.heal_regen = scaled(HEAL_REGEN, rating)
     else:
-        f.heal_rate = f.heal_pool = f.heal_pool_max = 0
+        f.heal_rate = f.heal_pool = f.heal_pool_max = f.heal_regen = 0
     if cls == 'Tank':
         f.shield_hp = f.shield_max = scaled(SHIELD_HP, f.ratings.get('tank_fit', 50))
         f.mass = scaled(TANK_MASS, f.source_attributes.get('strength', 50))

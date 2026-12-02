@@ -286,6 +286,9 @@ def absorb_shot(world, tank, bullet, impact):
     absorbed = min(tank.shield_hp, bullet.owner.hit_damage)
     tank.shield_hp -= absorbed
     tank.damage_blocked += absorbed
+    bullet.owner.shots_blocked += 1
+    if tank.intention == 'Shield teammate' and tank.support_target is not None:
+        tank.blocked_for_ward += absorbed
     tank.shield_flash = .12
     tank.shield_hit_time = world.time
     # Rounds on the shield still give the shooter away, as hits do.

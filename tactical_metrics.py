@@ -12,6 +12,7 @@ def accumulate(world, dt):
     for f in world.fighters:
         if not f.alive: continue
         m = f.tactical
+        f.intention_time[f.intention] = f.intention_time.get(f.intention, 0)+dt
         m['sampled_seconds'] += dt
         m['exposed_seconds'] += dt*bool(f.exposed)
         m['isolated_seconds'] += dt*bool(f.isolated)

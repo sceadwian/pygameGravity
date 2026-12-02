@@ -290,14 +290,15 @@ def assess(world, f, dt, observed=False):
 
 
 def tank_shield(world, f, enemies, ward, health, danger, under_fire):
-    """Raise the shield to protect a teammate, survive heavy fire, or reload in the open; otherwise
-    lower it so the rifle can work. The rifle code turns a raised shield toward the threat."""
-    threatened = bool(enemies) or any(world.time-seen <= NOTICE_MEMORY for _, seen in f.threat_memory.values())
+    """Raise the shield mainly to protect a teammate; for itself only when badly hurt under fire,
+    or while reloading (the rifle is idle then anyway). Otherwise lower it so the rifle can work.
+    v0.20.1: the shield drops as soon as no enemy is in sight (remembered threats no longer keep
+    it up), and self-protection needs low health, so Tanks spend more time shooting."""
     pressed = under_fire or world.time-f.shield_hit_time <= UNDER_FIRE
     in_place = ward is not None and (ward.pos-f.pos).length() <= SHIELD_REACH
     reasons = []
-    if f.intention == 'Shield teammate' and in_place and threatened: reasons.append('covering '+ward.short_name)
-    if pressed and (health < .5 or danger >= 2): reasons.append('under heavy fire')
+    if f.intention == 'Shield teammate' and in_place and enemies: reasons.append('covering '+ward.short_name)
+    if pressed and enemies and health < .35: reasons.append('under heavy fire')
     if f.reload and enemies: reasons.append('reloading behind it')
     f.shield_wanted = bool(reasons) and (f.shield_raise > 0 or shield_ready(f))
     if f.intention == 'Shield teammate':

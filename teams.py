@@ -169,8 +169,10 @@ def team_report(path, team, include_partial=False, include_manual=False):
     if not rows:
         return '\n'.join(lines+['No matching team history yet. Assign this preset and play a match.',
                                 'Earlier random matches are not retroactively attributed to saved teams.'])
-    lines += [f'Combat totals: shots {sum(r["shots"] for r in rows)} / hits {sum(r["hits"] for r in rows)} / '
-              f'kills {sum(r["kills"] for r in rows)} / deaths {sum(r["died"] for r in rows)} / damage {sum(r["damage"] for r in rows):.0f}', '']
+    alive_min = sum(r['seconds'] for r in rows)/60
+    def rate(key): return f'{sum(r[key] for r in rows)/alive_min:.2f}' if alive_min else '--'
+    lines += [f'Combat per minute alive: shots {rate("shots")} / hits {rate("hits")} / kills {rate("kills")} / '
+              f'damage {rate("damage")} | deaths per match: {sum(r["died"] for r in rows)/max(1, len(runs)):.2f}', '']
     lines += table([('THIS TEAM / ALL REVISIONS', rows)])
     lines += ['', 'PLAYERS WHILE REPRESENTING THIS TEAM']+table(group_by(rows, lambda r: r['character_id']+' '+r['name']))
     lines += ['', 'LINEUP REVISIONS']+table(group_by(rows, lambda r: 'Revision '+str(r['context']['team_revision'])))

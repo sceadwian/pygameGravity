@@ -41,6 +41,13 @@ class CareerStore:
                              'healing_received': f.healing_received, 'heal_pool_max': f.heal_pool_max,
                              'damage_blocked': f.damage_blocked, 'shield_breaks': f.shield_breaks,
                              'shield_time': f.shield_time, 'shield_max': f.shield_max, 'mass': f.mass,
+                             # v0.20 class telemetry
+                             'damage_taken': f.damage_taken, 'intention_time': f.intention_time,
+                             'kills_by_class': f.kills_by_class, 'shots_blocked': f.shots_blocked,
+                             'healing_self': f.healing_self, 'medkit_regenerated': f.medkit_regenerated,
+                             'beam_time': f.beam_time, 'heal_saves': f.heal_saves, 'heal_pool_end': f.heal_pool,
+                             'shield_lockout_time': f.shield_lockout_time, 'blocked_for_ward': f.blocked_for_ward,
+                             'braced_bumps': f.braced_bumps,
                              **team_context(world, f.team),
                              'source_attributes': f.source_attributes})) for f in world.fighters]
         with database(self.path) as db:
@@ -73,11 +80,13 @@ def career_report(path, version=None, arena=None, include_partial=False, include
     lines = ['CHARACTER HISTORY — '+('all runs' if include_partial else 'completed rounds only')+
              (' / includes manual play' if include_manual else ' / AI-only observations'),
              f'Engine: {version or "all versions"} | Map: {arena or "all maps"}',
-             'ID        Name                   Runs  Minutes Shots Hit%  Kills Deaths Dmg/min Launch Catch']
+             'ID        Name                   Runs  Minutes Shots/m Hit%  K/min Death% Dmg/min Launch/m Catch%']
     for cid, name, runs, seconds, shots, hits, kills, damage, deaths, launches, catches in rows:
         rate = f'{hits/shots*100:.0f}%' if shots else '--'
-        dpm = damage*60/seconds if seconds else 0
-        lines.append(f'{cid:9} {name[:22]:22} {runs:4} {seconds/60:7.1f} {shots:5} {rate:>4} {kills:5} {deaths:6} {dpm:7.1f} {launches:6} {catches:5}')
+        per_min = lambda x: f'{x*60/seconds:.2f}' if seconds else '--'
+        catch = f'{100*catches/launches:.0f}%' if launches else '--'
+        lines.append(f'{cid:9} {name[:22]:22} {runs:4} {seconds/60:7.1f} {per_min(shots):>7} {rate:>4} {per_min(kills):>6} '
+                     f'{100*deaths/runs:5.0f}% {per_min(damage):>7} {per_min(launches):>8} {catch:>6}')
     if not rows: lines.append('No observations match these filters.')
     if character_id:
         with database(path) as db:
@@ -91,7 +100,8 @@ def career_report(path, version=None, arena=None, include_partial=False, include
     from tactical_metrics import summary
     measured = load_observations(path, version, arena, include_partial, include_manual, character_id)
     lines += ['', 'TACTICAL MEASUREMENTS']+summary(measured)
-    lines += ['', 'Weighted hit rate = total hits / total shots. Minutes are alive simulated time.',
+    lines += ['', 'Per-minute rates use alive simulated time, since match lengths vary. Death% = deaths per run.',
+              'Catch% = catches per launch. Weighted hit rate = total hits / total shots.',
               'Same-seed rematches count as separate observations, not independent experiments.',
               'These are descriptive statistics, not causal attribute effects. Control map, version, team, and opponents.',
               'Per-run derived and source ratings are preserved in the database for later analysis.']

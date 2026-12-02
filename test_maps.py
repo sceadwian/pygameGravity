@@ -17,7 +17,7 @@ class MapTests(unittest.TestCase):
                 w.bullets = [Bullet(start.copy(), V(1000, 0), shooter)]
                 update_bullets(w, .1, {})
                 if first_hit(w, start, end)[0] is None: break
-            self.assertLess(shots, 11)
+            self.assertLess(shots, 3)  # v0.20: 11-unit walls breach in about two impacts
             w.bullets = [Bullet(start.copy(), V(1000, 0), shooter)]
             update_bullets(w, .1, {})
             self.assertEqual(len(w.bullets), 1)
@@ -84,7 +84,7 @@ class MapTests(unittest.TestCase):
         original = rock.mask.count()
         w.chip_terrain(index, impact)
         self.assertLess(rock.mask.count(), original)
-        self.assertTrue(rock.overlap(V(250, 250)))
+        self.assertTrue(rock.overlap(V(240, 250)))  # rest of the 11-unit back wall (x 235-246) intact
 
     def test_polygon_surface_stops_a_body_without_blocking_empty_bounds(self):
         w = World(map_index=5)

@@ -28,6 +28,7 @@ from tactics import MENTALITIES
 from telemetry import Recorder, DIRECTORY
 from terrain import key
 from menu import MainMenu
+from perf_overlay import PerfMeter
 
 pg.init()
 SIZE = (1440, 860)
@@ -36,6 +37,8 @@ pg.display.set_caption(f'Gravity Arena v{VERSION} | Rifle Lab')
 canvas = pg.Surface(SIZE)
 clock = pg.time.Clock()
 fonts = {s: pg.font.SysFont('consolas', s) for s in (12, 14, 16, 20, 28)}
+perf = PerfMeter()
+perf_font = pg.font.SysFont('consolas', 12)
 BG = (10, 15, 25)
 INK = (220, 231, 241)
 MUTED = (121, 143, 166)
@@ -335,7 +338,7 @@ def draw():
     help_line = ('PLAY: mouse aim / LMB fire / RMB push off / arrows thrust / Q reload / P release'
                  +(' / hold E heal' if player and player.fighter_class == 'Healer' else '')
                  +(' / hold E shield' if player and player.fighter_class == 'Tank' else '')
-                 if player else 'Click fighter or row, then P to PLAY / S stats / T trails / D arcs / R rematch')
+                 if player else 'Click fighter or row, then P to PLAY / S stats / T trails / D arcs / R rematch / F3 perf')
     text(help_line, (30, 826), 14, (255, 221, 114) if player else MUTED)
     if player and not show_stats:
         pointer = to_screen(player.aim_point)
@@ -438,6 +441,7 @@ running = True
 frames = 0
 while running:
     elapsed = min(clock.tick(60)/1000, .1) if not args.smoke else 1/60
+    steps_this_frame = 0
     for event in pg.event.get():
         if menu.page and event.type not in (pg.QUIT, pg.WINDOWFOCUSLOST, pg.WINDOWFOCUSGAINED):
             mouse = mouse_canvas(event.pos) if hasattr(event, 'pos') else (mouse_canvas(pg.mouse.get_pos()) if event.type == pg.MOUSEWHEEL else None)
@@ -490,7 +494,9 @@ while running:
         elif event.type == pg.WINDOWFOCUSGAINED:
             focused = True
         elif event.type == pg.KEYDOWN:
-            if event.key == pg.K_ESCAPE:
+            if event.key == pg.K_F3:
+                perf.visible = not perf.visible
+            elif event.key == pg.K_ESCAPE:
                 menu.page = 'home'
                 fire_held = False
                 dragging = None
@@ -606,11 +612,14 @@ while running:
         if telemetry.world is not world:
             telemetry.start(world)
         accumulator += elapsed*speeds[speed_index]
+        perf.start('sim')
         while accumulator >= STEP:
             world.step()
             telemetry.record(world, speeds[speed_index])
             consume_events()
             accumulator -= STEP
+            steps_this_frame += 1
+        perf.stop('sim')
         effect_dt = elapsed*speeds[speed_index]
         for shard in shards:
             shard[0] += shard[1]*effect_dt
@@ -623,11 +632,18 @@ while running:
         particles[:] = [p for p in particles if p[2] > 0][-600:]
         for r in rings: r[1] += effect_dt
         rings[:] = [r for r in rings if r[1] < r[2]][-100:]
+    perf.start('draw')
     if menu.page:
         menu.draw(canvas, fonts, world)
     else:
         draw()
+    perf.stop('draw')
+    perf.start('scale')
     screen.blit(pg.transform.smoothscale(canvas, screen.get_size()), (0, 0))
+    perf.stop('scale')
+    # Drawn after scaling, at window resolution, so the readout stays sharp and small.
+    perf.frame(steps_this_frame)
+    perf.draw(screen, perf_font, SIZE)
     pg.display.flip()
     frames += 1
     if args.smoke and frames >= max(1, int(args.smoke_seconds*60)):
