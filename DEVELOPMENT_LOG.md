@@ -1,8 +1,128 @@
 # Development log
 
-Current version: **0.7.0**. Application version lives in `version.py` and appears in the window title and sidebar.
+Current version: **0.19.0**. Application version lives in `version.py` and appears in the window title and sidebar.
 
 Record each user-visible development increment here, newest first, with its version, date, changes, and validation. Keep `version.py` synchronized. Earlier version numbers below were assigned retrospectively from this project's development history; they do not represent Git tags or published releases.
+
+## 0.19.0 — 2026-12-01
+
+Stage 2c: the Tank. Choices agreed with the user: one-way shield, covers one teammate tucked behind, 300–600 HP with recharge and a 5 s break lockout, reloading allowed behind it, heavier body, no extra health, hold E, rifle kept (weapon may be revisited later).
+
+- **Shield** (`abilities.update_shields`, `rifle.shield_block`/`absorb_shot`): an arc at 30 units, ±60° around facing. Only enemy bullets stop on it; teammates' rounds pass. Raising or lowering takes 0.3 s; no firing until fully lowered, turning at half speed while up; reloading continues. Shield HP 300–600 from tank fit; blocked damage is paid from shield HP. Recharges at 50 HP/s after 2 s fully lowered. At zero it breaks: 5 s lockout. It needs at least 40 HP to raise. Rounds on the shield reveal the shooter like hits do.
+- **Heavier body:** `Fighter.mass` 1.6–2.0 from strength (1.0 for everyone else). Collisions use an inverse-mass split for impulse and overlap correction (equal masses give exactly the old result). Bullet knockback and recoil divide by mass. Tank launches ×0.85. A braced Tank (anchored or sliding) is immovable against bumps closing slower than 250 px/s and stays anchored.
+- **Tank AI** (`tactics.py`): **Shield teammate** intention (2 s commitment, released at once when no ward is left). The ward is a teammate reloading, below 50% health, or beaming as a Healer, with threats known; one Tank per ward. The Tank heads for a spot 45 units in front of the ward on the threats' side, holds there, and raises the shield facing the threat nearest the ward. It also raises it under heavy fire (hit or shield struck within 1.5 s, and below 50% health or 2+ threats) and while reloading with enemies in sight; otherwise lowers it to shoot. Withdraw is 15 less attractive while the shield is ready. Withdrawing/reloading teammates value anchors within 90 units behind a ready Tank (+70).
+- **Manual play:** hold **E** to raise the shield toward the mouse pointer. Releasing control lowers it.
+- **Display:** amber arc that opens while rising, dims with shield HP and flashes white when struck; burst on break. Inspector line: shield HP, UP/down/BROKEN countdown, damage blocked.
+- **Records:** shield HP, shield up, damage blocked and breaks in telemetry (shield up/break as change events); damage blocked, breaks, shield time, shield size and mass in career history; a Shields line in the compilation report.
+- Validation: 90 tests passed (9 new in `test_tank.py`; the v0.18 Tanks-only replay test now checks that an all-Assault preset replays like a pre-class preset and that Tanks change play). All-Assault matches still give the v0.16 outcome hash. Headless render shows the shield arc in a match. Paired experiment, 64 matches per condition (seeds 42–49, Crossroads/Bastion/Harbour/Shatterbelt, each side in turn, same lineups and seeds as an all-Assault baseline):
+  - **+Tank** (best tank fit): won 50.0% vs 48.4% baseline, lost 48.4% vs 48.4%; survivors 1.38 vs 1.30. About neutral on its own.
+  - **+Tank +Healer** (best healer fit heals, best remaining tank fit tanks): won 57.8% vs 48.4%, lost 37.5% vs 48.4%; survivors 1.86 vs 1.30; 189 HP healed per match.
+  - Shields: about 190 damage blocked per match, up for 28% of the Tank's life, **no breaks in 128 matches**. Tanks died in 56% (alone) / 44% (with Healer) of matches, 0.8–1.0 kills each. Tank intentions: Shield teammate 32–38%. Matches ran about 8–12 s longer (64–68 s vs 56 s).
+  - All-Assault baseline by side: Cyan won 34.4%, Coral 62.5% (32 matches each), a stronger hint of a Coral-side bias than v0.16's sample. Step 2d should check it.
+  - Small samples: suggestive, not proof. Native window and the E key not manually tested.
+
+## 0.18.0 — 2026-12-01
+
+Stage 2b: the Healer.
+
+- **Sidearm** (`fighter_classes.WEAPONS`): Healers carry a 12-round sidearm firing single shots of 7 damage (about 60% of rifle damage per second), reaching 560 units instead of 760, with a reload of 0.45× their rifle time. Weapons are now per-fighter (`magazine`, `hit_damage`, `burst_*`, `weapon_range`); the rifle keeps the old constants.
+- **Healing beam** (`abilities.py`): heals a living, injured teammate within 280 units with a clear line of sight and inside the healer's front 180°. The healer turns toward the patient and holds fire while beaming; the beam also works while the sidearm reloads. It never overheals, revives or heals enemies.
+- **Medkit and rate from attributes:** pool 200–400 HP per round (about 300 at healer fit 50) and 16–32 HP/s, both scaled by healer fit.
+- **Healer AI:** new **Heal teammate** intention (2 s commitment, released at once when the patient is topped up). The healer picks the most hurt, reachable, under-fire nearby teammate (one healer per patient), moves to an anchor in beam range out of enemy sight, holds while beaming, and reloads during healing. It also beams opportunistically during other intentions, except when withdrawing or engaging at point-blank range. Engage is less attractive for Healers. Wounded teammates (below 70%) prefer cover within reach of a Healer with medkit left.
+- **Manual play:** a human-controlled Healer holds **E** to beam the injured teammate in range nearest the mouse pointer.
+- **Display:** pulsing green beam, faint beam-range circle around a selected Healer, sidearm ammo (x/12), and medkit/healed totals in the inspector.
+- **Records:** weapon, medkit, healing done/received and beam target in telemetry (beam start/stop as change events); healing done/received and medkit size in career history; a healing line in the compilation report.
+- Validation: 81 tests passed (7 new in `test_healer.py`; the v0.17 "classes don't change play" test now checks Tanks only). All-Assault matches still give the v0.16 outcome hash. Paired experiment, 64 matches per condition (seeds 42–49, Crossroads/Bastion/Harbour/Shatterbelt, healer on each side; the side's best healer fit plays Healer, otherwise the same lineup and seed): healer side won 59.4% vs 48.4% without; losses 37.5% vs 48.4%; survivors at the end 2.03 vs 1.30; 186 HP healed and 6.8 s of beam per match; 54% of medkits used; healers died in 72% of matches and got 0.28 kills per match. Mean match length 60.1 s vs 55.8 s. Small sample: suggestive, not proof. Two renders showed top-healer-fit characters dying before 10 s, partly because high healer fit can come with low durability (e.g. Gamma: healer fit 94, durability 51). Native window and the E key not manually tested.
+
+## 0.17.0 — 2026-12-01
+
+Stage 2a: fighter classes (Assault, Healer, Tank). No abilities yet: every class still fights with the standard rifle until the Healer (2b) and Tank (2c) increments. Stage 2 decisions are recorded in `PROJECT_SPEC.md`.
+
+- New `fighter_classes.py`: class list, colours, advisory fit, the seeded "Mixed by fit" assignment, and the rule for which classes a side gets.
+- Class fit ratings derived from roster attributes (`characters.py`): Assault fit, Healer fit, Tank fit (1–99). Across the 123-character roster, best fits are Tank 49, Assault 47, Healer 27.
+- Team builder: Asl/Heal/Tank fit columns (best fit in class colour), a class chip on each lineup row (click to cycle), best fit and all three fits for the inspected player, and a **Random-side classes** toggle (All Assault / Mixed by fit) saved in `team_presets.json`.
+- Presets store an optional `classes` list beside `members`. The file stays schema 1, so older builds still read it. Presets without classes load as all Assault. Changing a class creates a new lineup revision, like changing a player; renaming alone does not.
+- Match display: class badge beside the name (cross = Healer, square = Tank, none = Assault), class letter in Live Squads, class in the inspector and S panel.
+- Records: fighter class in telemetry snapshots and header roster, random-class mode in the header, class and team classes in career history context, CLASS BREAKDOWN in the compilation report, classes in team-statistics match lines.
+- Validation: 74 tests passed (6 new in `test_classes.py`). The same 12 full matches (seeds 42–44 on Crossroads, Bastion, Harbour, Shatterbelt) give an identical outcome hash on v0.16.0 and v0.17.0, so all-Assault play is unchanged; a mixed-class match also replays identically, because classes are labels until abilities arrive. Headless renders of the team builder and a mixed-class match reviewed, using a temporary presets file. Native window interaction not manually tested.
+
+## 0.16.0 — 2026-12-01
+
+Stage 1 completion pass: steadier decisions and real situational awareness.
+
+- **Steadier intentions:** minimum hold of 2.5 s for Engage/Reposition and 2.0 s for Withdraw/Regroup (others 0.9 s). Emergencies (empty magazine, critical health, reloading, surprise hit) still interrupt. Withdraw stays valid while a threat is remembered (two seconds), so breaking line of sight no longer cancels a withdrawal at once.
+- **Hits reveal the shooter:** `register_hit` (tactics.py), called from `World.damage_fighter`, marks the shooter as noticed, stores its position, adds it to known threats when in line of sight, and forces reassessment on the next step. A hit from an unnoticed shooter counts as a surprise (`surprise_hits`), may break commitment, and shows "Hit by unseen …" in the reason. Under fire (1.5 s) adds +15 to Withdraw, and +25 to Reposition when the shooter is out of sight.
+- **View cone:** 110° either side of facing, plus 220-unit all-round near sense; line of sight still required. Noticed enemies stay known for two seconds. AI rifle targeting uses only known enemies (in view, recently noticed, or teammate-reported). Exposure metrics still count every enemy in line of sight. Selected fighters and D mode show the cone edges.
+- Validation: 68 tests passed (2 new: view cone + memory expiry, surprise hit reveal/interrupt; 2 updated for the new rules). Smoke render passed. Same 24 seeded matches (seeds 42–47 on Crossroads, Bastion, Harbour, Shatterbelt) before → after: intention switches 26.7 → 16.9 per fighter-minute; quick flip-backs (A→B→A within 2 s) 30.9% → 6.9%; median hold 1.4 → 2.6 s; surprise hits 0 → 6.1 per match; covered reloads 87.9% → 77.9% (unnoticed enemies now catch some reloads); deaths 7.5 → 7.4 per match; mean length 58.8 → 56.0 s. Cyan/Coral wins went 10/13 → 7/16; the sample is too small to say whether that is a side bias.
+
+## 0.15.0 — 2026-12-01
+
+- Added spacing/support instructions, covering fire, regrouping, bounded reload staggering, short-lived sighting reports, and two-leg anchor planning with visual overlays. Instructions persist through match resets; physical momentum and manual overrides remain intact.
+- Added tactical counters to saved history, team statistics, compilations, and single-run telemetry, including legacy exclusions and mixed-instruction grouping.
+- Halved Harbour/Bastion wall strips from 45 to about 22 units. Repeated rifle impacts can breach a firing channel.
+- Initial 65 tests passed; reviewed instructions and Harbour renders. Two 30-second diagnostics exercised support/regroup/route behavior under different instructions. Final suite: all 66 tests passed, including repeated rifle breaches and subsequent projectile passage on both thinner maps. Updated Harbour headless startup/render also passed.
+
+## 0.14.0 — 2026-11-30
+
+- Added Teams & presets to the main menu: search competitors, compare derived ratings, pick five active players, name/save/edit a preset, and assign saved lineups or random drafts to either side. Presets and next-match assignments persist locally in `team_presets.json` with atomic replacement; malformed files are preserved and reported.
+- Saved presets have stable team IDs and lineup revisions. Match rosters are immutable snapshots; edits cannot rewrite a running or historical match. Shared competitors across opposing presets are rejected, and random drafts exclude selected players. Rematches/maps/new seeds retain saved lineups; Apply matchup explicitly resets the current round.
+- Added team statistics with completed wins/draws/losses, win rate, combat totals/rates, per-player team performance, revision/map/version breakdowns, and recent lineups. Partial and human-involved filters remain explicit. Builder also shows average lineup ratings and the inspected player's completed AI career summary.
+- Extended JSONL headers and existing SQLite context JSON with team identity, lineup revision, roster, opponent, and winner. Existing history is retained; random historical matches do not acquire preset credit. No benches, substitutions, roles, or relationship bonuses added yet.
+- Validation: 55 regression tests passed. Tests cover persistence, revision updates, failed-write/file preservation, missing roster IDs, opponent conflicts, deterministic drafts, immutable snapshots, result counting/filtering, telemetry, and the actual menu build/save/assign/apply/rematch flow. Reviewed headless builder and team-statistics renders; native window interaction was not manually exercised.
+
+## 0.13.1 — 2026-11-30
+
+- Investigated a startup failure report. The user confirmed double-clicking failed while VS Code worked. The project environment renders the menu successfully; the system Python 3.11 interpreter raises `ModuleNotFoundError: No module named 'pygame'`.
+- Added `run_gravity.bat` to select the project environment regardless of shell activation or current directory, and retain error output if startup fails.
+- Added a VS Code project-interpreter default and explicit Run/Debug configuration; documented interpreter selection for existing workspaces.
+- Validation: ran the new batch launcher from the parent directory with a headless menu preview; it selected pygame-ce 2.5.8 from the project environment and exited successfully. The user confirmed the normal VS Code launch works.
+
+## 0.13.0 — 2026-11-30
+
+- Added five arenas: Bastion (L walls), Switchback (staggered corridors), Harbour (open sheltered bays), Crossfire (broken partitions), and Shatterbelt (angular islands). Original five maps remain available.
+- Added initial polygon masks using the existing localized destruction system. Body collision, bullets, cover, launch planning, and rendering use actual solid material; enclosing circles only provide bounds. Telemetry headers preserve initial polygon outlines.
+- Added a main menu with ten map previews, start/resume, new roster, quit, and career statistics. Statistics reuse multi-run compilations with partial-round/human-play toggles and scrolling. Esc or the in-match Menu button opens the menu and freezes simulation; menu-only browsing creates no new telemetry runs.
+- Extended map keys/tabs and CLI selection to all ten maps (0 selects map 10). Updated the project plan and controls documentation. Local AI navigation remains unchanged; coordinated corridor tactics are future work.
+- Validation: all 48 regression tests passed, including movement/collision checks on every arena, open-bay cover and wall chipping, polygon telemetry, menu input isolation/pause/resume, and saved-statistics filtering. Headless rendering exercised the menu and a 15-second Harbour match; native-window interaction was not manually tested.
+
+## 0.12.0 — 2026-11-29
+
+- Replaced tangent-circle erosion with localized pixel-mask craters. Original obstacle centers/radii remain fixed; repeated shots make uneven holes and channels.
+- Disconnected pieces detach from the largest remaining body and appear as cosmetic floating shards. Updated projectile/cover queries, body collision and sliding, launch planning, support checks, and rendering to use damaged geometry.
+- Added crater histories to telemetry snapshots and a larger-radius carving interface for later explosive abilities.
+- Added the Tank ram ability candidate to the project plan, including momentum, counterplay, terrain interaction, and the decision about its ability slot. No ram implemented yet.
+- Validation: 43 regression tests passed, including notch collision, untouched far-side material, repeat impacts, and detached fragments; reviewed a 20-second rendered match.
+
+## 0.11.0 — 2026-11-29
+
+- Made multi-run Compilation the telemetry reader's default view: overall/character/map/version totals, chronological ten-run blocks, and historical attribute bands.
+- Added GUI version/map/character filters and CLI --trends. Excludes incomplete and whole human-involved runs by default; exposes sample counts and repeated seed combinations.
+- Uses weighted hit rates and alive-time-normalized damage/kills; labels low-sample characters and missing denominators. No causal or significance claims.
+- Validated weighted calculations, filtering, complete/manual run handling, fixture compilations, and live database CLI output. Desktop widgets not interactively tested.
+
+## 0.10.0 — 2026-11-29
+
+- Added checkpointed SQLite character history keyed by run and immutable ID, preserving per-run ratings and context without modifying the source roster.
+- Added aggregate and individual-history views in the telemetry reader, with partial/manual exclusions and CLI map/version filters.
+- Rifle impacts chip circular islands from the impact side, emit visual material debris, alter collision/cover geometry, and release unsupported fighters. Small remnants disappear. This is tangent-circle erosion, not irregular craters; explosive deformation remains later work.
+- Added terrain geometry/counts to telemetry, persistence and erosion tests, and fixed explicit SQLite connection closure for Windows.
+
+## 0.9.0 — 2026-11-29
+
+- Planning follow-up: reserved Stage 5b for persistent relationships, pair chemistry, and practiced set plays, with coordination hooks considered during Stage 3. Documentation only; no relationship bonuses are active yet.
+
+- Added opt-out local JSONL telemetry with per-run metadata, settings changes, fighter transitions, half-second snapshots, and final summaries. Rotation on resets; no network transmission.
+- Added standalone `telemetry_reader.py` with a Tkinter viewer, newest-run following, archived-file selection, and a CLI report mode.
+- Reports combat/movement totals, intentions, and approximate reload downtime. Generated run files excluded from Git.
+- Validated round trips, incomplete-line tolerance, file rotation, no-write mode, unchanged simulation positions/RNG, and real offscreen game-to-CLI output. Desktop viewer not interactively tested.
+
+## 0.8.0 — 2026-11-29
+
+- Updated the project plan with six stages: intentions, initial classes, team responsibilities, personalities/auditions, management/objectives, and roster/presentation expansion. Defined player-chosen class composition and separate responsibilities without mandatory quotas.
+- Added local assessment, persistent Engage/Reposition/Reload safely/Withdraw intentions, tactical anchor scoring, safe holding, early reloads, and limited ammunition conservation.
+- Added independent Defensive/Balanced/Aggressive team controls, preserved across resets; selected-fighter intention/reason overlay.
+- Manual play overrides decisions; movement-only mode retains the original traversal. Team roles and coordinated actions remain future work.
+- Validation: decision scenarios, existing regression checks, and offscreen UI review.
 
 ## 0.7.0 — 2026-11-29
 

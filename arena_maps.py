@@ -13,7 +13,56 @@ MAPS = (
                  (1300, 750, 120), (1700, 280, 100), (1700, 1120, 100))),
 )
 
-MAP_SIZES = ((1060, 700),)*4 + ((2120, 1400),)
+def rect(x, y, w, h):
+    return ((x, y), (x+w, y), (x+w, y+h), (x, y+h))
+
+
+# Each polygon is one connected, destructible piece. The open spaces are wide
+# enough for body collisions, imperfect landings, and routes around either end.
+POLYGONS = {
+    5: (
+        ((250, 180), (470, 180), (470, 202), (272, 202), (272, 410), (250, 410)),
+        ((810, 520), (590, 520), (590, 498), (788, 498), (788, 290), (810, 290)),
+        rect(490, 340, 80, 22)),
+    6: (rect(230, 90, 50, 340), rect(505, 270, 50, 340), rect(780, 90, 50, 340)),
+    7: (
+        ((235, 180), (425, 180), (425, 202), (257, 202), (257, 498),
+         (425, 498), (425, 520), (235, 520)),
+        ((825, 180), (635, 180), (635, 202), (803, 202), (803, 498),
+         (635, 498), (635, 520), (825, 520)),
+        rect(495, 110, 70, 80), rect(495, 510, 70, 80)),
+    8: (rect(240, 160, 160, 45), rect(550, 160, 270, 45),
+        rect(240, 495, 270, 45), rect(660, 495, 160, 45),
+        rect(505, 295, 50, 110)),
+    9: (
+        ((260, 190), (390, 130), (480, 195), (450, 280), (350, 300), (270, 260)),
+        ((800, 510), (670, 570), (580, 505), (610, 420), (710, 400), (790, 440)),
+        ((270, 510), (320, 395), (410, 420), (440, 530), (360, 565)),
+        ((790, 190), (740, 305), (650, 280), (620, 170), (700, 135))),
+}
+
+
+def bounds(points):
+    import math
+    center = V((min(p[0] for p in points)+max(p[0] for p in points))/2,
+               (min(p[1] for p in points)+max(p[1] for p in points))/2)
+    radius = math.ceil(max((V(p)-center).length() for p in points))+2
+    return center.x, center.y, radius
+
+
+MAPS += tuple((name, tuple(bounds(p) for p in POLYGONS[i])) for i, name in
+              enumerate(('Bastion', 'Switchback', 'Harbour', 'Crossfire', 'Shatterbelt'), 5))
+MAP_SIZES = ((1060, 700),)*4 + ((2120, 1400),) + ((1060, 700),)*5
+MAP_DESCRIPTIONS = (
+    'Balanced islands and open crossings.', 'Two large moons; long arcs around cover.',
+    'Staggered islands reward accurate landings.', 'Small anchors and exposed transitions.',
+    'Double dimensions; longer travel and commitments.',
+    'Opposing L walls with sheltered inner corners.',
+    'Broad staggered corridors; choose a way around.',
+    'Roomy open bays for regrouping and reloads.',
+    'Broken partitions, firing gaps, two long lanes.',
+    'Angular islands with uneven faces and open flanks.',
+)
 
 
 def make_map(index):

@@ -33,7 +33,7 @@ Actual shooting spread is `±[0.6 + (1 - aim_control) × 5 + drift_penalty]` deg
 
 Rifle direction, including spread, is limited to ±90 degrees from body facing. A rear target requires a gradual body turn before firing. Controlled turn rate is `80 + 80 × launch_precision` degrees/second (the converted precision parameter), multiplied by 1.2 when anchored. Collision-induced spin remains physical and is damped by attitude control. Front targets are preferred over rear targets. The visor, muzzle, and firing-arc overlay use the same facing state.
 
-Aggression is a tendency with tradeoffs, not a damage bonus. Judgment currently affects route consistency, not intelligent flanking or taking cover. All characters use equal-mass circular bodies for now; physical measurements, species, age, and identity fields do not alter combat. Identity fields provide names and IDs only.
+Aggression is a tendency with tradeoffs, not a damage bonus; it also biases engagement scores. Judgment affects route consistency. The shared intention evaluator scores cover and firing opportunities, while team mentality biases risk and preferred engagement range. Intelligent flanking and team coordination remain future work. All characters use equal-mass circular bodies for now; physical measurements, species, age, and identity fields do not alter combat. Identity fields provide names and IDs only.
 
 Empathy, loyalty, recovery, stamina depletion, and other unused ratings are reserved for future teammate rescue, healing, fatigue, and role systems. They do not have hidden effects. Blank used ratings default to neutral 50; missing required columns, duplicate IDs, and out-of-range ratings fail validation. Restarting reloads the roster, so intentional edits made externally are picked up.
 

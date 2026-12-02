@@ -1,5 +1,6 @@
 """Movement lab. Use --smoke to render a preview without opening a window."""
 import argparse
+import math
 import os
 import random
 from pathlib import Path
@@ -7,8 +8,10 @@ from pathlib import Path
 parser = argparse.ArgumentParser()
 parser.add_argument('--smoke', action='store_true')
 parser.add_argument('--stats', action='store_true', help='Open the character stats panel')
+parser.add_argument('--menu', action='store_true', help='Show the menu in headless previews too')
+parser.add_argument('--no-telemetry', action='store_true')
 parser.add_argument('--smoke-seconds', type=float, default=6)
-parser.add_argument('--map', type=int, choices=(1, 2, 3, 4, 5), default=1)
+parser.add_argument('--map', type=int, choices=range(1, 11), default=1)
 args = parser.parse_args()
 if args.smoke:
     os.environ['SDL_VIDEODRIVER'] = 'dummy'
@@ -17,8 +20,14 @@ if args.smoke:
 import pygame as pg
 from simulation import World, Settings, WIDTH, HEIGHT, STEP
 from arena_maps import MAPS
-from rifle import facing
+from rifle import facing, VIEW_HALF_ANGLE
+from fighter_classes import (SHORT as CLASS_SHORT, COLORS as CLASS_COLORS, HEAL_RANGE,
+                             SHIELD_RADIUS, SHIELD_HALF_ANGLE)
 from version import VERSION
+from tactics import MENTALITIES
+from telemetry import Recorder, DIRECTORY
+from terrain import key
+from menu import MainMenu
 
 pg.init()
 SIZE = (1440, 860)
@@ -36,11 +45,24 @@ CLOSE_BUTTON = pg.Rect(1364, 30, 40, 29)
 PLAY_BUTTON = pg.Rect(1128, 785, 270, 20)
 SLOW_BUTTON = pg.Rect(1280, 101, 40, 24)
 FAST_BUTTON = pg.Rect(1330, 101, 40, 24)
+MENU_BUTTON = pg.Rect(640, 23, 110, 29)
+ORDERS_BUTTON = pg.Rect(440, 23, 180, 29)
 settings = Settings()
-world = World(settings=settings, map_index=args.map-1)
+telemetry = Recorder(enabled=not args.no_telemetry)
+menu = MainMenu(DIRECTORY / 'character_history.sqlite3', opened=args.menu or (not args.smoke and not args.stats),
+                team_path=Path(__file__).with_name('team_presets.json'))
+try:
+    initial_teams = menu.builder.store.matchup()
+except ValueError as exc:
+    initial_teams = [None, None]
+    menu.builder.message = str(exc)
+    menu.page = 'teams'
+world = World(settings=settings, map_index=args.map-1, teams=initial_teams,
+              random_classes=menu.builder.store.random_classes)
 arena_surface = pg.Surface((world.width, world.height))
 visual_rng = random.Random(8)
 particles = []
+shards = []
 rings = []
 selected = 0
 paused = False
@@ -89,24 +111,37 @@ def line(color, start, end, width=1):
 
 def consume_events():
     for kind, pos, strength in world.events:
+        if kind == 'flake':
+            shards.append([pg.Vector2(pos), pg.Vector2(55, 0).rotate(visual_rng.uniform(0, 360)),
+                           2.5, strength, visual_rng.uniform(0, 360)])
+            continue
         color = {'launch': (104, 168, 227), 'catch': (98, 240, 182),
                  'slip': (255, 193, 103), 'collision': (255, 235, 196),
                  'hit': (255, 90, 105), 'spark': (244, 207, 134),
-                 'death': (255, 75, 94)}[kind]
+                 'death': (255, 75, 94), 'terrain': (173, 153, 121),
+                 'shield': (240, 196, 110), 'shield_break': (255, 226, 160)}[kind]
         rings.append([pg.Vector2(pos), 0, .4, color, strength])
         for _ in range(int(7*strength)):
             vel = pg.Vector2(1, 0).rotate(visual_rng.uniform(0, 360))*visual_rng.uniform(25, 130)
             particles.append([pg.Vector2(pos), vel, .35, color])
 
 
-def restart(new_seed=False, map_index=None):
+def restart(new_seed=False, map_index=None, teams=None):
     global world, accumulator, fire_held, arena_surface
+    mentalities = world.mentalities[:]
+    spacing, support = world.spacing[:], world.support[:]
     world = World(world.seed+1 if new_seed else world.seed, settings,
-                  world.map_index if map_index is None else map_index)
+                  world.map_index if map_index is None else map_index,
+                  world.team_presets if teams is None else teams,
+                  random_classes=menu.builder.store.random_classes)
+    world.mentalities = mentalities
+    world.spacing, world.support = spacing, support
+    telemetry.close('restart')
     accumulator = 0
     arena_surface = pg.Surface((world.width, world.height))
     fire_held = False
     particles.clear()
+    shards.clear()
     rings.clear()
 
 
@@ -120,11 +155,21 @@ def draw():
     global canvas, OFFSET
     canvas.fill(BG)
     text('GRAVITY / RIFLE LAB', (28, 23), 28)
-    text('180-DEGREE FRONT AIM / S: CHARACTER STATS / M: NEXT MAP', (30, 60), 14, MUTED)
+    pg.draw.rect(canvas, (27, 45, 61), MENU_BUTTON, border_radius=5)
+    text('Esc / Menu', (650, 30), 14)
+    pg.draw.rect(canvas, (27, 45, 61), ORDERS_BUTTON, border_radius=5)
+    text('G / Team orders', (450, 30), 14)
+    for team in range(2):
+        start = 28+team*530
+        text('CYAN' if team == 0 else 'CORAL', (start, 61), 12, TEAMS[team])
+        for j, name in enumerate(MENTALITIES):
+            rect = pg.Rect(start+60+j*144, 56, 136, 22)
+            pg.draw.rect(canvas, (42, 72, 84) if world.mentalities[team] == j-1 else (24, 35, 50), rect, border_radius=3)
+            text(name, (rect.x+10, rect.y+5), 12)
     for i, (name, _) in enumerate(MAPS):
-        rect = pg.Rect(28+i*212, 82, 202, 23)
+        rect = pg.Rect(28+i*106, 82, 102, 23)
         pg.draw.rect(canvas, (40, 72, 86) if i == world.map_index else (24, 35, 50), rect, border_radius=4)
-        text(f'{i+1}  {name}', (rect.x+10, rect.y+4), 14, INK if i == world.map_index else MUTED)
+        text(f'{i+1} {name[:11]}', (rect.x+4, rect.y+5), 12, INK if i == world.map_index else MUTED)
     text(f'CYAN  {sum(f.alive and f.team == 0 for f in world.fighters)}', (790, 36), 20, TEAMS[0])
     text(f'CORAL  {sum(f.alive and f.team == 1 for f in world.fighters)}', (940, 36), 20, TEAMS[1])
     ui_canvas, ui_offset = canvas, OFFSET
@@ -139,11 +184,15 @@ def draw():
     for side, color in ((0, TEAMS[0]), (world.width-4, TEAMS[1])):
         pg.draw.rect(canvas, color, (OFFSET.x+side, OFFSET.y+18, 4, world.height-36))
     for center, radius in world.islands:
+        rock = world.damaged_terrain.get(key(center, radius))
+        if rock:
+            canvas.blit(rock.draw_surface(), OFFSET+rock.origin)
+            continue
         p = OFFSET+center
         pg.draw.circle(canvas, (7, 12, 21), p+(5, 7), radius+4)
         pg.draw.circle(canvas, (32, 46, 62), p, radius)
         pg.draw.circle(canvas, (77, 100, 120), p, radius, 2)
-        pg.draw.circle(canvas, (46, 65, 83), p, radius-9, 1)
+        pg.draw.circle(canvas, (46, 65, 83), p, max(1, radius-9), 1)
         line((65, 84, 103), p+(-9, 0), p+(9, 0))
         line((65, 84, 103), p+(0, -9), p+(0, 9))
     for p, age, lifetime, color, strength in rings:
@@ -151,7 +200,14 @@ def draw():
         pg.draw.circle(canvas, tuple(int(c*fade) for c in color), OFFSET+p,
                        max(1, int(8+age*65*strength)), 1)
     for p, v, life, color in particles:
-        line(color, OFFSET+p, OFFSET+p-v*.025, 2)
+        if color == (173, 153, 121):
+            pg.draw.rect(canvas, color, (* (OFFSET+p), 4, 3))
+        else:
+            line(color, OFFSET+p, OFFSET+p-v*.025, 2)
+    for p, velocity, life, size, angle in shards:
+        points = [OFFSET+p+pg.Vector2(x*size, y*size).rotate(angle)
+                  for x, y in ((-1, -.5), (.3, -1), (1, .4), (-.4, .8))]
+        pg.draw.polygon(canvas, (100, 112, 122), points)
     for bullet in world.bullets:
         p = OFFSET+bullet.pos
         tail = p-bullet.vel.normalize()*22
@@ -174,10 +230,38 @@ def draw():
                 dim = .12+.40*j/len(f.trail)
                 line(tuple(int(c*dim) for c in color), OFFSET+f.trail[j-1], OFFSET+f.trail[j], 2)
         if debug or idx == selected:
+            partner = f.support_target or f.regroup_target
+            if partner and partner.alive:
+                line((103, 197, 146), p, OFFSET+partner.pos, 1)
+                pg.draw.circle(canvas, (103, 197, 146), OFFSET+partner.pos, 29, 1)
+            if debug and len(f.planned_route) > 1:
+                for a, b in zip(f.planned_route, f.planned_route[1:]):
+                    for k in range(0, 20, 2):
+                        line((200, 174, 108), OFFSET+a.lerp(b, k/20), OFFSET+a.lerp(b, (k+1)/20))
+                pg.draw.circle(canvas, (200, 174, 108), OFFSET+f.planned_route[-1], 8, 1)
             if f.state == 'drifting':
                 line((60, 88, 109), p, OFFSET+f.goal)
                 pg.draw.circle(canvas, (93, 125, 147), OFFSET+f.goal, 5, 1)
                 line(color, p, p+f.vel*.16)
+        if f.beam_target is not None:
+            # Healing beam: a soft green band with a bright core and a slow pulse.
+            end = OFFSET+f.beam_target.pos
+            pulse = 2+int(2*(1+math.sin(world.time*9)))
+            line((46, 120, 78), p, end, 4+pulse)
+            line((120, 235, 160), p, end, 2)
+            pg.draw.circle(canvas, (120, 235, 160), end, 15+pulse, 1)
+        if f.fighter_class == 'Healer' and (idx == selected or debug) and f.heal_pool > 0:
+            pg.draw.circle(canvas, (38, 74, 56), p, HEAL_RANGE, 1)
+        if f.shield_raise > 0:
+            # Shield arc: opens as it rises, dims as its HP drops, flashes white when struck.
+            spread = SHIELD_HALF_ANGLE*f.shield_raise
+            steps = max(2, int(spread/6))
+            arc = [p+facing(f).rotate(-spread+2*spread*k/steps)*SHIELD_RADIUS for k in range(steps+1)]
+            level = .35+.65*(f.shield_hp/f.shield_max if f.shield_max else 0)
+            glow = tuple(int(c*level*.45) for c in CLASS_COLORS['Tank'])
+            edge = (255, 248, 230) if f.shield_flash else tuple(int(c*level) for c in CLASS_COLORS['Tank'])
+            pg.draw.lines(canvas, glow, False, arc, 7)
+            pg.draw.lines(canvas, edge, False, arc, 3 if f.shield_up else 2)
         if idx == selected:
             pg.draw.circle(canvas, (227, 239, 248), p, 20, 1)
         if f.human:
@@ -188,6 +272,9 @@ def draw():
             pg.draw.lines(canvas, (75, 105, 120), False, arc_points, 1)
             line((75, 105, 120), p, arc_points[0])
             line((75, 105, 120), p, arc_points[-1])
+            # Fainter, wider lines mark the edges of the view cone (what the fighter can notice).
+            for edge in (-VIEW_HALF_ANGLE, VIEW_HALF_ANGLE):
+                line((52, 72, 86), p+facing(f).rotate(edge)*20, p+facing(f).rotate(edge)*58, 1)
         if f.state != 'drifting':
             line((109, 244, 181), p-f.normal*10, p-f.normal*17, 4)
         orientation = pg.Vector2(1, 0).rotate(f.angle)
@@ -206,7 +293,7 @@ def draw():
                 pg.draw.polygon(canvas, (255, 231, 145),
                                 [muzzle-side_aim*4, muzzle+f.aim*13, muzzle+side_aim*4])
             line((46, 59, 76), p+(-12, 18), p+(12, 18), 3)
-            ratio = 1-f.reload/f.reload_duration if f.reload else f.ammo/30
+            ratio = 1-f.reload/f.reload_duration if f.reload else f.ammo/f.magazine
             line((255, 205, 113) if f.reload else color,
                  p+(-12, 18), p+(-12+24*ratio, 18), 3)
         line((60, 35, 42), p+(-13, -17), p+(13, -17), 3)
@@ -224,15 +311,30 @@ def draw():
         # Screen-sized labels remain readable in the zoomed-out Expanse.
         lx = max(arena.left+2, min(p.x-13, arena.right-57))
         text(f.short_name, (lx, max(arena.top+2, p.y-32)), 12, TEAMS[f.team])
+        # Class badge beside the name: a cross for Healers, a square for Tanks, none for Assault.
+        if f.fighter_class != 'Assault':
+            bx, by = lx+33, max(arena.top+2, p.y-32)+7
+            badge = CLASS_COLORS[f.fighter_class]
+            if f.fighter_class == 'Healer':
+                pg.draw.rect(canvas, badge, (bx-4, by-1, 9, 3))
+                pg.draw.rect(canvas, badge, (bx-1, by-4, 3, 9))
+            else:
+                pg.draw.rect(canvas, badge, (bx-4, by-4, 9, 9), 2)
         if f.human:
             text('YOU', (lx, max(arena.top+2, p.y-46)), 12, (255, 221, 114))
-        ammo = f'R {f.reload:.1f}s' if f.reload else f'{f.ammo}/30'
+        ammo = f'R {f.reload:.1f}s' if f.reload else f'{f.ammo}/{f.magazine}'
         text(ammo, (lx, min(arena.bottom-15, p.y+21)), 12,
              (255, 205, 113) if f.reload else INK)
     canvas.set_clip(None)
     pg.draw.rect(canvas, (67, 88, 109), arena, 1, border_radius=12)
+    f = world.fighters[selected]
+    pg.draw.rect(canvas, (10, 18, 29), (38, 116, 610, 48), border_radius=5)
+    text(f'{f.short_name}: {f.intention.upper()}' if f.alive else f'{f.short_name}: ELIMINATED', (48, 123), 14, TEAMS[f.team])
+    text((f.reason if f.alive else f.last)[:96], (48, 144), 12, MUTED)
     player = controlled()
     help_line = ('PLAY: mouse aim / LMB fire / RMB push off / arrows thrust / Q reload / P release'
+                 +(' / hold E heal' if player and player.fighter_class == 'Healer' else '')
+                 +(' / hold E shield' if player and player.fighter_class == 'Tank' else '')
                  if player else 'Click fighter or row, then P to PLAY / S stats / T trails / D arcs / R rematch')
     text(help_line, (30, 826), 14, (255, 221, 114) if player else MUTED)
     if player and not show_stats:
@@ -252,7 +354,7 @@ def draw():
     for rect, label in ((SLOW_BUTTON, '-'), (FAST_BUTTON, '+')):
         pg.draw.rect(canvas, (42, 64, 83), rect, border_radius=4)
         text(label, (rect.x+15, rect.y+3), 16)
-    text('R replay      N new seed', (x, 130), 14, MUTED)
+    text('R replay / N seed / Esc menu', (x, 130), 14, MUTED)
     text(f'F rifles: {"ON" if settings.shooting else "OFF"}', (x, 151), 14, TEAMS[0])
     for i, (label, attr, low, high, desc) in enumerate(sliders):
         y = 180+i*49
@@ -276,14 +378,25 @@ def draw():
         rate = f'{100*player.hits/player.shots:.0f}%' if player.shots else '--'
         for value, tx in [(name, x), (hp, 1192), (player.shots, 1271), (rate, 1341)]:
             text(value, (tx, y), 12, color)
+        text(CLASS_SHORT[player.fighter_class], (1176, y), 12,
+             CLASS_COLORS[player.fighter_class] if player.alive else MUTED)
     f = world.fighters[selected]
     line((47, 63, 82), (x, 675), (1394, 675))
-    text(f.name[:27], (x, 690), 16, TEAMS[f.team])
+    text(f.name[:18], (x, 690), 16, TEAMS[f.team])
+    text(f.fighter_class.upper(), (1320, 693), 12, CLASS_COLORS[f.fighter_class])
     text(f'{f.health:.0f}/{f.max_health:.0f} HP / {f.state.upper()}', (x, 716), 14)
-    weapon = f'RELOADING {f.reload:.1f}s' if f.reload else f'Rifle {f.ammo}/30'
+    weapon = f'RELOADING {f.reload:.1f}s' if f.reload else f'{f.weapon} {f.ammo}/{f.magazine}'
     if not f.alive: weapon = 'OUT'
     text(f'{weapon}  Aim {f.ratings["aim"]:.0f}/99', (x, 741), 14, TEAMS[0])
-    text(f'Kills {f.kills} / Damage {f.damage:.0f}', (x, 766), 14)
+    if f.fighter_class == 'Healer':
+        text(f'Medkit {f.heal_pool:.0f}/{f.heal_pool_max:.0f}  Healed {f.healing_done:.0f}', (x, 766), 14,
+             CLASS_COLORS['Healer'])
+    elif f.fighter_class == 'Tank':
+        state = f'BROKEN {f.shield_lockout:.1f}s' if f.shield_lockout else ('UP' if f.shield_up else 'down')
+        text(f'Shield {f.shield_hp:.0f}/{f.shield_max:.0f} {state}  Blocked {f.damage_blocked:.0f}', (x, 766), 14,
+             CLASS_COLORS['Tank'])
+    else:
+        text(f'Kills {f.kills} / Damage {f.damage:.0f}', (x, 766), 14)
     pg.draw.rect(canvas, (68, 62, 37), PLAY_BUTTON, border_radius=3)
     play_label = 'P / Release to AI' if f.human and f.alive else ('P / Play selected fighter' if f.alive else 'Select a living fighter to play')
     text(play_label, (1134, 789), 12, (255, 221, 114))
@@ -292,7 +405,7 @@ def draw():
         pg.draw.rect(canvas, (10, 16, 26), (240, 340, 650, 120), border_radius=12)
         text(world.result, (265, 360), 20, INK)
         text(f'Round lasted {world.time:.1f}s / S: inspect results', (265, 398), 16, MUTED)
-        text('R rematch same characters / N draft new characters', (265, 425), 16, TEAMS[0])
+        text('R rematch / N new seed (saved lineups stay selected)', (265, 425), 16, TEAMS[0])
     if show_stats:
         draw_stats()
 
@@ -308,7 +421,8 @@ def draw_stats():
     for i, f in enumerate(world.fighters):
         y = 269+i*30
         color = TEAMS[f.team] if f.alive else MUTED
-        values = [('C ' if f.team == 0 else 'R ')+f.name[:23], f'{f.health:.0f}/{f.max_health:.0f}', f.kills, f'{f.damage:.0f}',
+        values = [('C ' if f.team == 0 else 'R ')+f.name[:19]+f' ({CLASS_SHORT[f.fighter_class]})',
+                  f'{f.health:.0f}/{f.max_health:.0f}', f.kills, f'{f.damage:.0f}',
                   f'{100*f.hits/f.shots:.0f}' if f.shots else '-',
                   f'{f.ratings["aim"]:.0f}', f'{f.ratings["grip"]:.0f}',
                   f'{f.ratings["launch"]:.0f}', f'{f.ratings["mobility"]:.0f}',
@@ -317,7 +431,7 @@ def draw_stats():
     text('HP: resilience + stamina + strength. Aim: dexterity + perception + focus + composure.', (65, 596), 14, MUTED)
     text('Grip: strength + coordination + balance + composure. Jump: coordination + agility + balance + focus.', (65, 623), 14, MUTED)
     text('Aggression changes launch timing and traffic preference; judgment reduces route-choice noise.', (65, 650), 14, MUTED)
-    text('No respawns during a round. 120-second limit draws. R rematch / N new seeded roster.', (65, 692), 14, TEAMS[0])
+    text('No respawns. 120-second limit draws. R rematch / N new seed; saved lineups persist.', (65, 692), 14, TEAMS[0])
 
 
 running = True
@@ -325,6 +439,46 @@ frames = 0
 while running:
     elapsed = min(clock.tick(60)/1000, .1) if not args.smoke else 1/60
     for event in pg.event.get():
+        if menu.page and event.type not in (pg.QUIT, pg.WINDOWFOCUSLOST, pg.WINDOWFOCUSGAINED):
+            mouse = mouse_canvas(event.pos) if hasattr(event, 'pos') else (mouse_canvas(pg.mouse.get_pos()) if event.type == pg.MOUSEWHEEL else None)
+            action = menu.handle(event, mouse)
+            if action:
+                name, value = action
+                if name == 'quit': running = False
+                elif name == 'map':
+                    if value != world.map_index: restart(map_index=value)
+                elif name == 'stats':
+                    if telemetry.world is world: telemetry.save_history()
+                    menu.stats_team = None
+                    menu.page = 'stats'
+                    menu.refresh()
+                elif name == 'teams':
+                    if telemetry.world is world: telemetry.save_history()
+                    menu.builder.refresh_history()
+                    menu.page = 'teams'
+                    pg.key.start_text_input()
+                elif name == 'teams_back':
+                    menu.page = 'home'
+                    pg.key.stop_text_input()
+                elif name == 'orders': menu.page = 'orders'
+                elif name == 'orders_back': menu.page = 'home'
+                elif name == 'order': world.set_order(*value)
+                elif name == 'team_history':
+                    if telemetry.world is world: telemetry.save_history()
+                    menu.stats_team = value
+                    menu.page = 'stats'
+                    menu.refresh()
+                elif name == 'lineups':
+                    restart(teams=value)
+                    menu.page = 'home'
+                    pg.key.stop_text_input()
+                elif name in ('play', 'new'):
+                    if name == 'new': restart(True)
+                    menu.page = None
+                    paused = False
+                    fire_held = False
+                    pg.key.stop_text_input()
+            continue
         if event.type == pg.QUIT:
             running = False
         elif event.type == pg.WINDOWFOCUSLOST:
@@ -336,7 +490,14 @@ while running:
         elif event.type == pg.WINDOWFOCUSGAINED:
             focused = True
         elif event.type == pg.KEYDOWN:
-            if event.key == pg.K_ESCAPE: running = False
+            if event.key == pg.K_ESCAPE:
+                menu.page = 'home'
+                fire_held = False
+                dragging = None
+            elif event.key == pg.K_g:
+                menu.page = 'orders'
+                fire_held = False
+                dragging = None
             elif event.key == pg.K_SPACE:
                 paused = not paused
                 fire_held = False
@@ -354,8 +515,8 @@ while running:
                 show_stats = not show_stats
                 fire_held = False
             elif event.key == pg.K_m: restart(map_index=(world.map_index+1) % len(MAPS))
-            elif event.key in (pg.K_1, pg.K_2, pg.K_3, pg.K_4, pg.K_5):
-                restart(map_index=event.key-pg.K_1)
+            elif pg.K_0 <= event.key <= pg.K_9:
+                restart(map_index=(event.key-pg.K_1) % 10)
             elif event.key == pg.K_f:
                 settings.shooting = not settings.shooting
                 if not settings.shooting:
@@ -372,8 +533,25 @@ while running:
             if CLOSE_BUTTON.collidepoint(mouse):
                 running = False
                 break
+            if MENU_BUTTON.collidepoint(mouse):
+                menu.page = 'home'
+                fire_held = False
+                dragging = None
+                continue
+            if ORDERS_BUTTON.collidepoint(mouse):
+                menu.page = 'orders'
+                fire_held = False
+                dragging = None
+                continue
             if PLAY_BUTTON.collidepoint(mouse):
                 toggle_control()
+                continue
+            if 56 <= mouse.y < 78 and 28 <= mouse.x < 1088:
+                team = int((mouse.x-28)//530)
+                choice = int((mouse.x-(28+team*530)-60)//144)
+                if 0 <= choice < 3:
+                    world.set_order(team, 'mentalities', choice-1)
+                fire_held = False
                 continue
             if SLOW_BUTTON.collidepoint(mouse) or FAST_BUTTON.collidepoint(mouse):
                 speed_index = max(0, min(len(speeds)-1, speed_index+(-1 if SLOW_BUTTON.collidepoint(mouse) else 1)))
@@ -382,7 +560,7 @@ while running:
             for i in range(len(sliders)):
                 if pg.Rect(1120, 196+i*49, 284, 24).collidepoint(mouse): dragging = i
             if 28 <= mouse.x < 1088 and 82 <= mouse.y < 105:
-                restart(map_index=int((mouse.x-28)//212))
+                restart(map_index=int((mouse.x-28)//106))
             elif 1123 <= mouse.x < 1404 and 429 <= mouse.y < 659:
                 selected = int((mouse.y-429)//23)
             elif show_stats and 45 <= mouse.x <= 1075 and 269 <= mouse.y < 569:
@@ -401,7 +579,7 @@ while running:
     player = controlled()
     if player:
         mouse = mouse_canvas(pg.mouse.get_pos())
-        active = focused and not paused and not show_stats and not world.round_over
+        active = focused and not paused and not menu.page and not show_stats and not world.round_over
         keys = pg.key.get_pressed()
         player.move_input.update(int(keys[pg.K_RIGHT])-int(keys[pg.K_LEFT]),
                                  int(keys[pg.K_DOWN])-int(keys[pg.K_UP]))
@@ -411,28 +589,49 @@ while running:
         if active and pg.Rect(*OFFSET, WIDTH, HEIGHT).collidepoint(mouse):
             player.aim_point = to_world(mouse)
         player.trigger = active and fire_held and pg.Rect(*OFFSET, WIDTH, HEIGHT).collidepoint(mouse)
+        if player.fighter_class == 'Healer':
+            # Hold E: beam the injured teammate in range nearest the mouse pointer.
+            injured = [p for p in world.fighters if p.alive and p is not player and p.team == player.team
+                       and p.health < p.max_health and (p.pos-player.pos).length() <= HEAL_RANGE]
+            player.heal_target = (min(injured, key=lambda p: (p.pos-player.aim_point).length_squared(), default=None)
+                                  if active and keys[pg.K_e] else None)
+        if player.fighter_class == 'Tank':
+            # Hold E: raise the shield toward the mouse pointer (no firing while it is up).
+            player.shield_wanted = active and keys[pg.K_e]
     if dragging is not None:
         mx = pg.mouse.get_pos()[0]*SIZE[0]/screen.get_width()
         _, attr, low, high, _ = sliders[dragging]
         setattr(settings, attr, low+max(0, min(1, (mx-1130)/264))*(high-low))
-    if not paused:
+    if not paused and not menu.page:
+        if telemetry.world is not world:
+            telemetry.start(world)
         accumulator += elapsed*speeds[speed_index]
         while accumulator >= STEP:
             world.step()
+            telemetry.record(world, speeds[speed_index])
             consume_events()
             accumulator -= STEP
         effect_dt = elapsed*speeds[speed_index]
+        for shard in shards:
+            shard[0] += shard[1]*effect_dt
+            shard[2] -= effect_dt
+            shard[4] += 65*effect_dt
+        shards[:] = [s for s in shards if s[2] > 0][-100:]
         for p in particles:
             p[0] += p[1]*effect_dt
             p[2] -= effect_dt
         particles[:] = [p for p in particles if p[2] > 0][-600:]
         for r in rings: r[1] += effect_dt
         rings[:] = [r for r in rings if r[1] < r[2]][-100:]
-    draw()
+    if menu.page:
+        menu.draw(canvas, fonts, world)
+    else:
+        draw()
     screen.blit(pg.transform.smoothscale(canvas, screen.get_size()), (0, 0))
     pg.display.flip()
     frames += 1
     if args.smoke and frames >= max(1, int(args.smoke_seconds*60)):
-        pg.image.save(canvas, str(Path(__file__).with_name('stats_preview.png' if show_stats else 'movement_preview.png')))
+        pg.image.save(canvas, str(Path(__file__).with_name('menu_preview.png' if menu.page else ('stats_preview.png' if show_stats else 'movement_preview.png'))))
         running = False
+telemetry.close()
 pg.quit()

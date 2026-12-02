@@ -5,7 +5,14 @@ import random
 from pygame import Vector2 as V
 from rifle import update_rifles, update_bullets
 from characters import load_roster, apply_character
-from arena_maps import make_map, MAP_SIZES
+from arena_maps import make_map, MAP_SIZES, POLYGONS
+from tactics import assess, destination_score, observe_all, nearby_allies, register_hit
+from navigation import choose_route
+from tactical_metrics import new_metrics, accumulate
+from terrain import Rock, key, first_hit
+from teams import draft_teams
+from fighter_classes import DEFAULT_CLASS, RANDOM_MODES, ANCHOR_HOLD, lineup_classes, apply_class
+from abilities import update_healing, update_shields
 
 WIDTH, HEIGHT = 1060, 700
 STEP = 1 / 120
@@ -56,7 +63,37 @@ class Fighter:
     character_id: str = ''
     name: str = 'Test fighter'
     short_name: str = 'TST'
+    fighter_class: str = DEFAULT_CLASS
+    weapon: str = 'Rifle'
+    magazine: int = 30
+    hit_damage: float = 12
+    burst_size: int = 3
+    burst_interval: float = .16
+    burst_pause: float = 1.1
+    weapon_range: float = 760
+    heal_rate: float = 0
+    heal_pool: float = 0
+    heal_pool_max: float = 0
+    heal_target: object = None
+    beam_target: object = None
+    beam_wanted: bool = False
+    healing_done: float = 0
+    healing_received: float = 0
+    mass: float = 1.0
+    shield_hp: float = 0
+    shield_max: float = 0
+    shield_wanted: bool = False
+    shield_raise: float = 0       # 0 lowered .. 1 fully raised
+    shield_up: bool = False       # fully raised with HP left: blocks enemy bullets
+    shield_lockout: float = 0
+    shield_idle: float = 0        # seconds fully lowered, for recharge
+    shield_flash: float = 0
+    shield_hit_time: float = -10
+    damage_blocked: float = 0
+    shield_breaks: int = 0
+    shield_time: float = 0
     ratings: dict = field(default_factory=dict)
+    source_attributes: dict = field(default_factory=dict)
     max_health: float = 200
     health: float = 200
     alive: bool = True
@@ -74,11 +111,38 @@ class Fighter:
     trigger: bool = False
     launch_requested: bool = False
     reload_requested: bool = False
+    intention: str = 'Reposition'
+    reason: str = 'Assessing the arena'
+    think_timer: float = 0
+    intent_since: float = -10
+    known_threats: list = field(default_factory=list)
+    hold_anchor: bool = False
+    direct_contacts: dict = field(default_factory=dict)
+    threat_memory: dict = field(default_factory=dict)
+    noticed: dict = field(default_factory=dict)
+    last_hit_time: float = -10
+    last_hit_by: object = None
+    surprised_until: float = -10
+    surprise_hits: int = 0
+    local_allies: list = field(default_factory=list)
+    radio_allies: list = field(default_factory=list)
+    support_target: object = None
+    regroup_target: object = None
+    reload_wait_since: object = None
+    reload_waiting: bool = False
+    fire_lane_blocked: bool = False
+    exposed: bool = False
+    isolated: bool = False
+    planned_route: list = field(default_factory=list)
+    regroup_pending: bool = False
+    regroup_contact: float = 0
+    tactical: dict = field(default_factory=new_metrics)
 
 
 class World:
-    def __init__(self, seed=42, settings=None, map_index=0):
+    def __init__(self, seed=42, settings=None, map_index=0, teams=None, random_classes='assault'):
         self.seed = seed
+        self.random_classes = random_classes if random_classes in RANDOM_MODES else 'assault'
         self.rng = random.Random(seed)
         self.combat_rng = random.Random(seed+9137)
         self.bullets = []
@@ -87,15 +151,24 @@ class World:
         self.result = ''
         self.winner = None
         self.kill_feed = []
+        self.mentalities = [0, 0]  # -1 defensive, 0 balanced, +1 aggressive
+        self.spacing = [1, 1]
+        self.support = [1, 1]
+        self.order_history = []
+        self.sense_timer = 0
         self.settings = settings or Settings()
         self.time = 0
         self.ticks = 0
         self.collisions = 0
         self.slips = 0
+        self.terrain_hits = 0
+        self.damaged_terrain = {}
         self.events = []
         self.map_index = map_index
         self.width, self.height = MAP_SIZES[map_index]
         self.map_name, self.islands = make_map(map_index)
+        for (center, radius), points in zip(self.islands, POLYGONS.get(map_index, ())):
+            self.damaged_terrain[key(center, radius)] = Rock.polygon(center, radius, points)
         self.fighters = []
         for team in range(2):
             for i in range(5):
@@ -110,18 +183,69 @@ class World:
                 f.aim = f.normal.copy()
                 f.angle = 0 if team == 0 else 180
                 self.fighters.append(f)
-        roster = random.Random(seed+310).sample(load_roster(), 10)
+        roster, self.team_presets = draft_teams(load_roster(), seed, teams)
         for f, character in zip(self.fighters, roster):
             apply_character(f, character)
+        # Classes never touch the RNG streams, so all-Assault matches replay exactly as before.
+        for side in (0, 1):
+            classes = lineup_classes(self.team_presets[side], roster[side*5:side*5+5], self.random_classes)
+            for f, cls in zip(self.fighters[side*5:side*5+5], classes):
+                apply_class(f, cls)
 
     def emit(self, kind, pos, strength=1):
         self.events.append((kind, tuple(pos), strength))
+
+    def set_order(self, team, field, value):
+        allowed = {'mentalities': (-1, 0, 1), 'spacing': (0, 1, 2), 'support': (0, 1, 2)}
+        if team not in (0, 1) or field not in allowed or value not in allowed[field]:
+            raise ValueError('Invalid team instruction')
+        if getattr(self, field)[team] == value: return
+        getattr(self, field)[team] = value
+        self.order_history.append(dict(t=self.time, team=team, instruction=field, value=value))
+        self.sense_timer = 0
+        for f in self.fighters:
+            if f.team == team:
+                f.think_timer, f.intent_since = 0, -10
+                f.planned_route = []
+
+    def chip_terrain(self, index, impact, blast_radius=6):
+        center, radius = self.islands[index]
+        rock_key = key(center, radius)
+        rock = self.damaged_terrain.get(rock_key)
+        if rock is None:
+            rock = self.damaged_terrain[rock_key] = Rock(center, radius)
+        removed, flakes = rock.carve(impact, blast_radius)
+        if not rock.mask.count():
+            self.islands.pop(index)
+        self.terrain_hits += 1
+        self.emit('terrain', impact, max(.3, min(3, removed/40)))
+        for point, area in flakes:
+            self.emit('flake', point, max(3, min(35, math.sqrt(area/math.pi))))
+        for f in self.fighters:
+            if f.alive and f.state in ('anchored', 'sliding'):
+                wall = min(f.pos.x-RADIUS, self.width-RADIUS-f.pos.x,
+                           f.pos.y-RADIUS, self.height-RADIUS-f.pos.y) < 1
+                supported = wall or self.terrain_support(f.pos)
+                if not supported:
+                    f.state = 'drifting'
+                    f.last = 'Anchor chipped away'
+
+    def terrain_support(self, point):
+        for center, radius in self.islands:
+            rock = self.damaged_terrain.get(key(center, radius))
+            if rock:
+                if (point-center).length() < radius+RADIUS+3 and rock.overlap(point, RADIUS+2): return True
+            elif abs((point-center).length()-radius-RADIUS) < 2: return True
+        return False
 
     def take_control(self, index=None):
         for f in self.fighters:
             f.human = False
             f.move_input.update(0, 0)
             f.trigger = f.launch_requested = f.reload_requested = False
+            f.shield_wanted = False
+            f.think_timer = 0
+            f.hold_anchor = False
         if index is not None and not self.round_over and self.fighters[index].alive:
             f = self.fighters[index]
             f.human = True
@@ -136,15 +260,9 @@ class World:
                 t = (edge-origin[axis])/direction[axis]
                 if t > .1:
                     best = min(best, t)
-        for center, radius in self.islands:
-            offset = origin-center
-            b = offset.dot(direction)
-            c = offset.length_squared()-(radius+RADIUS)**2
-            disc = b*b-c
-            if disc >= 0:
-                t = -b-math.sqrt(disc)
-                if t > .1:
-                    best = min(best, t)
+        fraction, _ = first_hit(self, origin, origin+direction*best, RADIUS)
+        if fraction is not None and fraction*best > .1:
+            best *= fraction
         return origin+direction*best, best
 
     def launch(self, f, manual_heading=None):
@@ -159,6 +277,7 @@ class World:
             f.direction = -1
             f.laps += 1
         best = None
+        candidates = []
         for i in range(60 if manual_heading is None else 0):
             heading = V(1, 0).rotate(i*6+self.rng.uniform(-3, 3))
             if heading.dot(f.normal) < .23:
@@ -167,9 +286,16 @@ class World:
             progress = (target.x-f.pos.x)*f.direction
             lane = abs(target.y-self.height/2)
             score = progress*.9+min(distance, 450)*.15-lane*self.settings.traffic*(.15+.6*f.aggression)
+            tactical_score = destination_score(self, f, target, distance) if self.settings.shooting else None
+            if tactical_score is not None:
+                score = tactical_score+progress*.08
             score += self.rng.uniform(-1, 1)*(160-100*f.judgment)
+            candidates.append((score, heading, target, distance))
             if best is None or score > best[0]:
                 best = score, heading, target
+        f.planned_route = []
+        if manual_heading is None and candidates and self.settings.shooting:
+            best, f.planned_route = choose_route(self, f, candidates)
         heading = manual_heading.normalize() if manual_heading is not None else (best[1] if best else f.normal.copy())
         heading = heading.rotate(self.rng.uniform(-1, 1)*(1-f.precision)*16)
         if heading.dot(f.normal) < .1:
@@ -180,7 +306,8 @@ class World:
         f.state = 'drifting'
         f.cooldown = .13
         f.launches += 1
-        f.last = 'Pushing toward the far side'
+        f.last = ('Two-leg route; reassess after landing' if len(f.planned_route) > 1 else
+                  ('Push-off: '+f.intention if self.settings.shooting else 'Pushing toward the far side'))
         f.spin = self.rng.uniform(-55, 55)
         self.emit('launch', f.pos, .7)
 
@@ -225,6 +352,12 @@ class World:
                 contacts.append(n)
         for center, radius in self.islands:
             delta = f.pos-center
+            rock = self.damaged_terrain.get(key(center, radius))
+            if rock:
+                if delta.length_squared() < (radius+RADIUS+2)**2:
+                    n = rock.resolve(f.pos, RADIUS)
+                    if n is not None: contacts.append(n)
+                continue
             if delta.length_squared() < (radius+RADIUS)**2:
                 n = delta.normalize() if delta.length_squared() else V(1, 0)
                 f.pos = center+n*(radius+RADIUS)
@@ -237,6 +370,8 @@ class World:
         f.vel *= math.exp(-(4+7*self.settings.grip)*dt)
         f.pos += f.vel*dt
         for center, radius in self.islands:
+            if key(center, radius) in self.damaged_terrain:
+                continue
             delta = f.pos-center
             if abs(delta.length()-(radius+RADIUS)) < 4:
                 f.normal = delta.normalize()
@@ -244,6 +379,10 @@ class World:
                 f.vel -= f.normal*f.vel.dot(f.normal)
                 break
         self.constrain(f, False)
+        wall = min(f.pos.x-RADIUS, self.width-RADIUS-f.pos.x, f.pos.y-RADIUS, self.height-RADIUS-f.pos.y) < 2
+        if not wall and not self.terrain_support(f.pos):
+            f.state = 'drifting'
+            return
         if f.vel.length() < 12:
             f.vel.update(0, 0)
             f.state = 'anchored'
@@ -259,23 +398,34 @@ class World:
                     continue
                 n = delta/dist if dist > 1e-8 else V(0, 1)
                 overlap = 2*RADIUS-dist
-                a.pos -= n*(overlap*.5+.01)
-                b.pos += n*(overlap*.5+.01)
-                for f in (a, b):
-                    if f.state != 'drifting':
+                closing = (b.vel-a.vel).dot(n)
+                # A braced heavy Tank shrugs off weak bumps and acts as a wall for that contact.
+                a_held = a.mass > 1 and a.state != 'drifting' and -closing < ANCHOR_HOLD
+                b_held = b.mass > 1 and b.state != 'drifting' and -closing < ANCHOR_HOLD
+                if a_held and b_held: a_held = b_held = False
+                inv_a = 0 if a_held else 1/a.mass
+                inv_b = 0 if b_held else 1/b.mass
+                # Inverse-mass split; equal masses give exactly the old 50/50 result.
+                share = inv_a/(inv_a+inv_b)
+                if not a_held: a.pos -= n*(overlap*share+.01)
+                if not b_held: b.pos += n*(overlap*(1-share)+.01)
+                for f, held in ((a, a_held), (b, b_held)):
+                    if f.state != 'drifting' and not held:
                         f.state = 'drifting'
                         f.last = 'Dislodged from anchor'
-                closing = (b.vel-a.vel).dot(n)
                 if closing >= 0:
                     continue
-                impulse = -(1+self.settings.bounce)*closing*.5
-                a.vel -= n*impulse
-                b.vel += n*impulse
-                for f, sign in ((a, -1), (b, 1)):
+                impulse = -(1+self.settings.bounce)*closing/(inv_a+inv_b)
+                a.vel -= n*(impulse*inv_a)
+                b.vel += n*(impulse*inv_b)
+                for f, sign, inv in ((a, -1, inv_a), (b, 1, inv_b)):
+                    f.flash = .24
+                    if not inv:
+                        f.last = 'Braced against a body collision'
+                        continue
                     f.state = 'drifting'
                     f.cooldown = .16
-                    f.flash = .24
-                    f.spin += sign*min(350, impulse*1.2)
+                    f.spin += sign*min(350, impulse*inv*1.2)
                     f.last = 'Body collision - recovering'
                 if -closing > 18:
                     self.collisions += 1
@@ -288,6 +438,10 @@ class World:
         self.time += dt
         self.ticks += 1
         self.events = []
+        self.sense_timer -= dt
+        if self.settings.shooting and self.sense_timer <= 0:
+            observe_all(self)
+            self.sense_timer = .35
         previous_positions = {id(f): f.pos.copy() for f in self.fighters}
         for f in self.fighters:
             if not f.alive:
@@ -297,6 +451,7 @@ class World:
                 continue
             f.cooldown = max(0, f.cooldown-dt)
             f.flash = max(0, f.flash-dt)
+            assess(self, f, dt, observed=True)
             if f.human:
                 if f.launch_requested and f.state in ('anchored', 'sliding'):
                     self.launch(f, f.aim_point-f.pos)
@@ -308,7 +463,7 @@ class World:
                         f.vel += thrust
             if f.state == 'anchored':
                 f.wait -= dt
-                if f.wait <= 0 and not f.human:
+                if f.wait <= 0 and not f.human and not f.hold_anchor:
                     self.launch(f)
             elif f.state == 'sliding':
                 self.slide(f, dt)
@@ -333,7 +488,10 @@ class World:
             for f in self.fighters:
                 if f.alive:
                     self.constrain(f)
+        accumulate(self, dt)
+        update_shields(self, dt)
         update_bullets(self, dt, previous_positions)
+        update_healing(self, dt)
         update_rifles(self, dt)
         if self.settings.shooting:
             alive = [sum(f.alive and f.team == t for f in self.fighters) for t in (0, 1)]
@@ -350,9 +508,12 @@ class World:
         if not victim.alive:
             return
         applied = min(victim.health, damage)
+        register_hit(self, victim, attacker)
+        if victim.reload > 0: victim.tactical['reload_damage'] += applied
         victim.health -= applied
         attacker.damage += applied
         if victim.health <= 0:
+            if not nearby_allies(self, victim): victim.tactical['isolated_deaths'] += 1
             victim.alive = False
             victim.state = 'dead'
             victim.last = 'Eliminated by '+attacker.short_name

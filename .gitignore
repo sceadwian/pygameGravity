@@ -2,3 +2,12 @@
 __pycache__/
 movement_preview.png
 stats_preview.png
+menu_preview.png
+career_preview.png
+teams_preview.png
+team_stats_preview.png
+team_presets.json
+team_presets.json.*.tmp
+telemetry_runs/
+
+orders_preview.png

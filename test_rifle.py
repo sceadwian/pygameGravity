@@ -14,6 +14,13 @@ class RifleTests(unittest.TestCase):
         self.assertEqual(a.shots, 0)
         self.assertLess(abs((a.angle+180) % 360-180), 2)
         self.assertTrue(front_arc(a, a.aim))
+        # Outside the view cone and unnoticed: the rear enemy is not answered at all.
+        for _ in range(240):
+            update_rifles(world, STEP)
+        self.assertEqual(a.shots, 0)
+        self.assertLess(abs((a.angle+180) % 360-180), 2)
+        # Once noticed (seen, reported or hit), the fighter turns its body before firing.
+        a.noticed[id(b)] = world.time
         for _ in range(240):
             update_rifles(world, STEP)
             self.assertTrue(front_arc(a, a.aim))

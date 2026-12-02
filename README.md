@@ -1,12 +1,28 @@
 # Gravity Arena — Movement and Rifle Lab
 
-Current version: **0.7.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
+Current version: **0.19.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
+
+The game now starts at a **main menu** with previews of all ten arenas. Select a map, then **Start match**, or draft a new roster and start. During play, click **Menu** or press **Esc** to pause the simulation and return here; **Resume match** continues the current match. **Quit** closes the application. Choosing a different map resets the match with the same seed and roster. Browsing maps does not create telemetry runs; recording begins when play starts.
+
+**Career statistics** in the menu shows saved multi-match totals, character comparisons, map/version breakdowns, time trends, and attribute bands. Scroll with the wheel, arrow keys, or Page Up/Down. Completed AI-only rounds are shown by default; toggle **Partial rounds** to include unfinished experiments and **Human-involved** to include manually controlled matches. Refresh reloads the local database. The separate telemetry reader retains its more detailed map/version/character filters.
+
+The telemetry reader now opens on **Compilation**: all-run totals, character comparisons, map/version breakdowns, chronological 10-run blocks, and attribute-band comparisons. Use the View dropdown for individual character details or a single match. Version, map, character, partial-run, and manual-play filters are available in the window. CLI: `python telemetry_reader.py --trends` (add `--include-partial` to include unfinished games).
+
+Character metrics now accumulate in `telemetry_runs/character_history.sqlite3`. In the reader, enable **Character history**, optionally include partial runs/manual play, and enter a character ID to inspect its per-run attribute snapshots. Or run `python telemetry_reader.py --careers`. Recording must be enabled; this starts collecting new observations and does not backfill old logs. Back up the database to preserve long-term history.
+
+Rifle impacts carve small local craters into islands, leaving uneven edges rather than shrinking or moving the entire circle. Repeated impacts deepen holes; sections severed from the largest connected body flake off as floating cosmetic shards. The remaining pixel mask controls bullets, cover checks, body collisions, and launch planning. Fighters detach if their supporting surface disappears. Detached debris does not collide, boundary walls remain indestructible, and maps reset each round. The carving function accepts larger radii for future explosives; explosive weapons and material-specific fracture are not implemented yet.
+
+Local telemetry now records each run in `telemetry_runs/`. Run `python telemetry_reader.py` alongside the game for the viewer, or `python telemetry_reader.py --summary` for a terminal report. See `TELEMETRY.md` for commands, fields, and limits.
 
 Character data and its schema live in `lbs_references/`. The roster path is resolved relative to the application, so launching from a different working directory works too.
 
-A zero-gravity prototype: two squads of five cross an arena of fixed circular islands while firing rifles. Fighters now have derived character stats, health, and round-long deaths. Both teammates and opponents collide while alive. See `CHARACTER_STATS.md` for exact formulas and balance measurements.
+A zero-gravity prototype: two squads of five cross an arena of destructible islands and walls while firing rifles. Fighters now have derived character stats, health, and round-long deaths. Both teammates and opponents collide while alive. See `CHARACTER_STATS.md` for exact formulas and balance measurements.
 
 ## Run in VS Code
+
+**Quick launch:** double-click `run_gravity.bat`. It always uses this project's `.venv` and keeps any error visible. Double-clicking `main.py` may instead use system Python, which does not have pygame installed on this machine.
+
+With `pygameGravity` opened as a folder in VS Code (including as a folder in a multi-root workspace), choose **Run and Debug → Gravity Arena (project Python)**. That launch configuration explicitly selects the project interpreter. If the Python extension already remembers another interpreter for the normal Run button, use **Python: Select Interpreter** and select `pygameGravity/.venv/Scripts/python.exe`.
 
 Open a terminal in `pygameGravity`, then run:
 
@@ -23,7 +39,21 @@ py -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
 ```
 
-## Controls
+## Teams and saved presets
+
+Open **Teams & presets** from the main menu:
+
+1. Click **New preset**, enter a name, and choose five competitors. Search by name or ID; scroll the roster with the wheel. Click a selected competitor or a lineup row to remove them.
+2. Compare individual aim/grip/jump/judgment/aggression ratings and the lineup's average ratings. The last inspected competitor also shows career matches, hit rate, kills, and shots from completed AI-only games.
+3. Click **Save team**. Select a saved preset from the left to edit it later. A lineup edit creates a new revision under the same team identity; changing only its name preserves the revision.
+4. **Assign to Cyan** or **Assign to Coral**, then **Apply matchup / reset round**. Return to the main menu and start. Both sides can use saved teams; **Random Cyan/Coral** returns that side to a seeded random draft. Opposing lineups cannot share competitors, and random opponents exclude selected players.
+5. Click **Selected team statistics** to inspect wins/draws/losses, win rate, combat totals, weighted hit rate, damage/kills per alive minute, player performance while representing that team, lineup revisions, map/version groups, and recent matches. Scroll and use the partial/human-play filters as on the career page.
+
+Teams and next-match selections persist in `team_presets.json`. Back up this file together with `telemetry_runs/character_history.sqlite3`. Saving or assigning teams does not alter a live round; Apply explicitly resets it. At the next app launch, the saved assignments become the starting matchup. Rematches and map changes preserve active team presets. **N / New seed & start** preserves saved lineups while changing the simulation seed and redrafting any random sides.
+
+This increment supports **five active competitors** per team, each with a class (v0.17.0). Benches, substitutions, role assignment, relationship bonuses, and set plays remain future work. Ratings are potentials, not predicted win probabilities. Team history begins with matches using a saved preset; older random matches remain in individual career history. Editing a preset never changes its historical lineup snapshots. If no matching completed rounds exist yet, enable Partial rounds to inspect an ongoing or unfinished experiment. Recording must be enabled to accumulate history.
+
+## Match controls
 
 | Control | Action |
 | --- | --- |
@@ -31,9 +61,9 @@ py -m venv .venv
 | Tab | Cycle 0.1x, 0.25x, 0.5x, 0.75x, 1x, 2x, and 4x speed |
 | - / + or sidebar buttons | Slower / faster playback, including during manual play |
 | R | Restart the same seed with the current slider settings |
-| N | Draft ten new characters from the master CSV with a new seed |
+| N | New seed; retain saved lineups and redraft any random sides |
 | S | Toggle character ratings and live match statistics; click a row to inspect |
-| 1 / 2 / 3 / 4 / 5 | Switch arena and restart with the same lineup and seed |
+| 1–9 / 0 | Switch arena (0 selects arena 10); restart with the same lineup and seed |
 | M | Cycle to the next arena |
 | Click a map tab | Select the arena; starts a fresh round |
 | Click a fighter | Inspect health, state, last action, rifle, kills, and damage |
@@ -41,7 +71,7 @@ py -m venv .venv
 | T | Toggle movement trails |
 | D | Show landing points, velocity lines, and front firing arcs for everyone |
 | F | Toggle automatic rifle fire; switching off clears airborne bullets |
-| Escape | Quit |
+| Escape / Menu button | Open main menu and freeze simulation; Escape again resumes |
 | Upper-right X button | Close the application |
 
 The window can be resized. The whole interface scales to fit.
@@ -67,7 +97,27 @@ The top tabs and keys 1–5 select **Crossroads** (the original five-island layo
 
 Switching maps resets health, time, ammunition, and results, but retains the same ten characters, seed, playback speed, and physics sliders. R and N retain the selected map. For a specific startup map, use `python main.py --map 5`.
 
+Five additional arenas use destructible polygon terrain at the original 1060 × 700 scale:
+
+| Arena | Layout |
+| --- | --- |
+| 6 — Bastion | Opposed L walls with sheltered inner corners |
+| 7 — Switchback | Staggered long walls and broad corridors |
+| 8 — Harbour | Roomy open bays for temporary shelter and reloads |
+| 9 — Crossfire | Broken partitions, firing gaps, and long lanes |
+| 10 — Shatterbelt | Angular islands with irregular faces and open flanks |
+
+Solid geometry is shared by body collisions, rifle hits, cover checks, and launch planning. Bullets chip walls locally, just like islands. The AI uses local anchor choices with two-leg lookahead and basic teammate support; full corridor pathfinding and scripted plays remain future work. Keys 1–9 and 0, the ten arena tabs, or the menu select every map. Use `--smoke --menu --no-telemetry` for a headless menu preview.
+
 ## What to watch
+
+### Team mentality and intentions
+
+Use the **Defensive / Balanced / Aggressive** buttons above the map tabs independently for Cyan and Coral. They change engagement, acceptable exposure, preferred firing distance, withdrawal, and early-reload thresholds. Instructions persist through resets and map switches, and influence AI rather than manual control.
+
+The selected fighter's intention and reason appear at the top-left of the arena. Fighters assess health, ammo, visible enemies, nearby allies, and terrain every 0.35 simulated seconds. They commit briefly to **Engage**, **Reposition**, **Reload safely**, or **Withdraw**. Reachable anchors are evaluated for cover, engagement distance, and travel time. Safe reloaders hold position; exposed low-ammo fighters seek cover, then reload after three seconds if they have not reached safety. They conserve their last rounds except against close threats.
+
+This now includes local covering fire, regrouping, and bounded two-leg route planning; it is not full-map pathfinding. Assigned roles and class selection come later. The revised roadmap in `PROJECT_SPEC.md` separates class abilities from manager-assigned responsibilities and allows freely chosen class/role counts. Disable rifles for the original crossing exercise.
 
 - **Launch power:** faster crossings also make catches harder.
 - **Surface grip:** combines with each fighter's grip talent. A straight arrival is easier to catch than a fast glancing approach. Successful glancing catches can slide before settling.
@@ -88,13 +138,13 @@ Each fighter automatically picks a visible living enemy within 760 pixels and le
 
 Drifting shooters have wider spread and receive a small recoil impulse. Anchored shooters absorb recoil. Hits flash the target and create a red particle effect, with a small impulse on drifting targets. Rifle aim skill is separate from launch precision. Bars above fighters show health; bars below show ammunition or amber reload progress. The sidebar and S panel show individual and match stats.
 
-Deaths last for the round. Defeated bodies visually drift and fade without blocking survivors. The last surviving team wins after airborne bullets settle; an unfinished match at 120 seconds draws. R rematches and N drafts a new lineup. No headshots, healing, weapon audio, or combat-driven movement tactics yet. F returns to movement-only play; press R afterward for a clean restart with shooting disabled.
+Deaths last for the round. Defeated bodies visually drift and fade without blocking survivors. The last surviving team wins after airborne bullets settle; an unfinished match at 120 seconds draws. R rematches and N drafts a new lineup. No headshots, healing, or weapon audio yet. F returns to movement-only play; press R afterward for a clean restart with shooting disabled.
 
 ### Movement
 
 Physics runs at 120 fixed steps per simulated second. Free drift has no gravity or artificial drag. Surface catches dissipate energy; player collisions use equal-mass impulses. Push-offs add energy. An explicit small recovery-thruster pulse helps fighters recover from very slow drift, and is shown in the inspector.
 
-Fighters choose outward launch directions by evaluating the first surface along possible routes. They aim for the opposite arena edge, then reverse after catching there. This is a crossing exercise, not tactical team AI. Grappling, editable individual personalities, saved players, full combat, and audio remain future work.
+Fighters choose outward launch directions by evaluating the first surface along possible routes. In combat, local intentions alter route scores and holding behaviour. Without visible threats, or with rifles disabled, they traverse toward the opposite edge. Team coordination, grappling, editable individual personalities, saved players, and audio remain future work.
 
 Bodies use circular collision shapes; limbs are visual. Fast movement is handled with small fixed steps, not continuous collision detection. Physics settings are intentionally bounded to the tested range. Same seed, settings, and code version reproduce simulation outcomes; particles use a separate random generator.
 
@@ -110,3 +160,58 @@ The smoke run uses an offscreen display, runs six simulated seconds, and writes 
 Rifle and character checks also cover cover obstruction, teammate blocking, moving-target hits, reloads, recoil, disabling weapons, repeatable combat, stat mappings, deaths, round completion, and preservation of the source CSV. `balance_check.py` runs eight seeded rounds and prints pacing statistics.
 
 `simulation.py` contains physics and round state; `rifle.py` contains weapons, facing control, and projectile collisions; `arena_maps.py` defines the four layouts; `characters.py` adapts the read-only CSV; `main.py` contains rendering and controls. The wider roadmap is in `PROJECT_SPEC.md`.
+
+## Tank (v0.19.0)
+
+- **Shield:** a Tank can raise a front shield, an arc a little wider than its body, so one teammate tucked in behind is covered too. Enemy bullets stop on it; teammates shoot straight through. It takes 0.3 s to raise or lower, and while it is up (or moving) the Tank can't fire and turns more slowly. It can still drift, catch surfaces and reload.
+- **Shield HP:** 300–600 from the character's tank fit. Blocked rounds cost shield HP instead of health. A shield that has been down for 2 s recharges at 50 HP/s. At zero it breaks and can't be raised again for 5 s. Fire from the side or behind goes around it.
+- **Heavier body:** mass 1.6–2.0 from strength (everyone else is 1). In collisions a Tank pushes light fighters further and is pushed less, bullet knockback and recoil move it less, and it launches 15% slower. A braced Tank (anchored or sliding) shrugs off weak bumps; only a hard hit (closing speed 250+) knocks it loose. No extra health.
+- **AI:** new **Shield teammate** intention. The Tank picks a teammate who is reloading, badly hurt or healing under threat, moves in front of them on the threats' side, faces the threats and raises the shield. It also raises it under heavy fire and while reloading with enemies in sight; otherwise it lowers it and uses the rifle. Wounded and reloading teammates prefer cover just behind a Tank with a ready shield.
+- **Display:** an amber arc in front of the Tank opens as the shield rises, dims as its HP drops and flashes when hit; a burst marks a break. The inspector shows shield HP, UP/down/BROKEN and damage blocked.
+- **Play a Tank:** hold **E** to raise the shield toward your mouse pointer (E is the class-ability key for Healers and Tanks).
+
+## Healer (v0.18.0)
+
+- **Healing beam:** a Healer heals an injured teammate up to 280 units away, with a clear line of sight and the patient in front of them. A green beam shows it working. The Healer turns toward the patient and doesn't shoot while beaming, but the beam keeps working during a reload. No overhealing, no reviving.
+- **Medkit:** each Healer has a medkit pool for the round, 200–400 HP (about 300 for an average healer), and heals 16–32 HP per second. Both come from the character's healer fit. The inspector shows medkit left and HP healed; a faint circle around a selected Healer shows beam range.
+- **Sidearm:** Healers carry a weak 12-round sidearm (single shots, 7 damage, shorter range, quick reload) instead of the rifle.
+- **AI:** Healers pick the most hurt teammate nearby, move into beam range while staying out of enemy sight, and hold position while healing. Wounded teammates fall back toward a Healer.
+- **Play a Healer:** hold **E** to beam the injured teammate in range nearest your mouse pointer.
+
+## Fighter classes (v0.17.0)
+
+Every fighter has a class: **Assault**, **Healer** or **Tank**. Healers have their beam and sidearm (v0.18.0); Tanks have their shield and heavier body (v0.19.0).
+
+- **Team builder:** the roster shows each competitor's Assault/Heal/Tank fit (1–99, from their attributes); the best fit is coloured. Click the class chip on a lineup row to cycle its class, then **Save team**. Fit is advice only: any player can take any class, and duplicates are allowed.
+- **Random sides:** the **Random-side classes** button switches between *All Assault* (default, comparable with older history) and *Mixed by fit* (best healer fit plays Healer, best remaining tank fit plays Tank, the rest Assault). It applies at the next reset.
+- **In a match:** a cross beside the name marks a Healer, a square marks a Tank. Live Squads shows A/H/T, and the inspector and S panel show the class.
+- Older presets load with everyone as Assault. Telemetry, career history and the compilation report now record classes.
+
+## Awareness and steadier decisions (v0.16.0)
+
+- **View cone:** fighters notice enemies inside 110° either side of their facing (a little wider than the 90° firing arc), or anything within 220 units in any direction. Line of sight is still required. A noticed enemy stays known for two seconds after dropping out of view. Teammate reports still share last-seen positions. AI rifles only target enemies the fighter knows about, so a flanker behind a fighter can shoot unanswered until noticed. Selecting a fighter (or pressing D) shows the cone edges as faint lines outside the firing arc.
+- **Getting shot reveals the shooter:** a hit marks the shooter as noticed and records its position, and the fighter reassesses on the next step. A hit from an unnoticed shooter is a *surprise* and may break the current commitment; the reason line reads "Hit by unseen …". Being under fire (1.5 s after a hit) makes Withdraw a little more attractive, and Reposition more attractive when the shooter can't be seen.
+- **Steadier choices:** Engage and Reposition are held for at least 2.5 s (other intentions 0.9 s) before a better-scoring option can replace them. Emergencies (empty magazine, critical health, reloading, surprise hits) still interrupt immediately.
+- **Exposure statistics** still count every enemy with line of sight, noticed or not, so they keep measuring real danger.
+
+## Tactical teamwork (v0.15.0)
+
+Open **Team instructions** in the menu, or press **G** during play. Choose mentality, **Compact / Balanced / Wide** spacing, and **Independent / Balanced / Supportive** support priority for each side. Instructions survive rematches and map changes; team presets currently save players, not instructions. Menus pause play.
+
+Fighters can cover a reloading or endangered teammate, hold a firing position while allies cross, regroup when locally outnumbered, and seek a firing angle around teammates. Optional reload staggering lasts about 2.5 seconds, checked at the next 0.35-second assessment; urgent ammunition/health needs override it. Direct sightings and nearby teammate reports retain last-seen positions for two seconds rather than tracking hidden enemies.
+
+Launch planning compares first-contact anchors and looks one landing ahead when useful. **D** shows tentative next legs and support links. Precision, collisions and missed grips can invalidate a plan; fighters reassess after landing. This is bounded local planning, not guaranteed navigation.
+
+Team statistics and telemetry compilations now include exposed/isolated time, reload damage, isolated deaths, successful regrouping, and covering activity, plus instruction-group comparisons. Older records are excluded from these denominators. These are descriptive measures, not evidence that a particular style is stronger.
+
+Harbour and Bastion wall strips are now about **22 units thick instead of 45**. Repeated localized rifle hits can bore a channel through them. A shot that removes material stops there; later shots can pass through the opening. Harbour's separate square islands retain their size.
+
+## Tactical teamwork and thinner walls (v0.15.0)
+
+Open **Team instructions** in the menu or press **G** during play. Choose mentality, Compact/Balanced/Wide spacing, and Independent/Balanced/Supportive support priority per side. Instructions survive rematches and map changes; saved presets still store players only. Menus pause play.
+
+Fighters can cover reloading/endangered teammates, regroup when locally outnumbered, and seek clearer firing angles. Optional reload staggering lasts roughly 2.5 seconds, checked at the next 0.35-second assessment. Urgent needs override it. Sightings and nearby teammate reports retain last-seen positions for two seconds. Bounded two-leg anchor planning uses actual terrain; D shows intended next legs and support links. Landings remain imperfect and plans are reassessed; this is not full-map pathfinding.
+
+Team statistics and telemetry now include exposed/isolated time, reload damage, isolated deaths, successful regrouping and covering activity. Instruction comparisons label mixed-order runs; older records are excluded from new metric denominators. These are descriptive measures, not balance conclusions.
+
+Harbour and Bastion wall strips are now about **22 units thick instead of 45**. Repeated localized rifle impacts can bore a firing channel. The impact that removes material stops; subsequent bullets can pass through. Harbour's separate square islands retain their size.

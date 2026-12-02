@@ -14,6 +14,11 @@ WEIGHTS = {
     'handling': {'dexterity': .45, 'technical_aptitude': .30, 'discipline': .25},
     'judgment': {'tactical_awareness': .40, 'risk_assessment': .35, 'perception': .25},
     'aggression': {'aggression': 1.0},
+    # Class fit (v0.17): advisory suitability, and later the strength of each class ability.
+    'assault_fit': {'dexterity': .25, 'perception': .20, 'composure': .15, 'agility': .15,
+                    'courage': .10, 'aggression': .15},
+    'healer_fit': {'empathy': .35, 'technical_aptitude': .25, 'focus': .20, 'composure': .20},
+    'tank_fit': {'strength': .30, 'resilience': .30, 'courage': .20, 'loyalty': .20},
 }
 
 
@@ -23,6 +28,7 @@ class Character:
     name: str
     short_name: str
     ratings: dict
+    source_attributes: dict
 
 
 def derive(row):
@@ -36,7 +42,7 @@ def derive(row):
     ratings = {name: sum(values[k]*w for k, w in weights.items())
                for name, weights in WEIGHTS.items()}
     return Character(row['character_id'], row.get('display_name') or row['character_id'],
-                     row.get('short_name') or row['character_id'][-3:], ratings)
+                     row.get('short_name') or row['character_id'][-3:], ratings, values)
 
 
 def load_roster(path=ROSTER_PATH):
@@ -60,6 +66,7 @@ def apply_character(f, character):
     f.name = character.name
     f.short_name = character.short_name
     f.ratings = dict(character.ratings)
+    f.source_attributes = dict(character.source_attributes)
     r = character.ratings
     f.max_health = round(150+100*(r['durability']-1)/98)
     f.health = f.max_health
