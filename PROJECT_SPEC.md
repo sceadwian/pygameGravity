@@ -67,11 +67,21 @@ Increments: **2a** class setup (v0.17.0, done) → **2b** Healer (v0.18.0, done:
 | Stats and abilities | Ability strength comes from the character's attributes, so some characters make good Assaults, some good Healers, some good Tanks. Class fit ratings (v0.17.0): Assault = dexterity, perception, composure, agility, courage, aggression; Healer = empathy, technical aptitude, focus, composure; Tank = strength, resilience, courage, loyalty. |
 | Random drafts | **User's choice** in the team builder: All Assault (comparable with older history, default) or Mixed by fit (best healer fit → Healer, best remaining tank fit → Tank, rest Assault). |
 
-| v0.20.0 adjustments (agreed 2026-12-01) | Shield average 200 HP (130–270). Healer option A: medkit regenerates 3–5 HP/s after 3 s unused; Healer self-heals at half beam rate from the medkit. Bastion/Harbour walls halved to 11 units. Career statistics per minute. Expanded class telemetry. Performance readout (F3). |
+| v0.20.0 adjustments (agreed 2026-12-01) | Shield average 200 HP (130–270). Healer option A: medkit regenerates 3–5 HP/s after 3 s unused; Healer self-heals at half beam rate from the medkit. Bastion/Harbour walls halved to 11 units. Career statistics per minute. Expanded class telemetry. Performance readout (F3). v0.20.1 (option 1): Healer self-heal at quarter rate after 2 s without damage; Tank shield mainly for teammates, for itself only below 35% health under fire, lowered when no enemy is in sight. |
 
 Class fit is advisory only: any player can take any class, duplicates allowed, no quotas.
 
 **Next after Stage 2 (user's priority, 2026-12-01):** a **UI makeover** (more colours, better layout, drawing at the window's native resolution so a maximised window stays sharp), then a **tournament mode** built on saved presets and class choices.
+
+**UI makeover plan (agreed 2026-12-02):** dark sci-fi kept, more colour and depth; each saved team picks its own colour from about 10, clashes prevented; the arena grows on wide screens; end-of-match summary; delivered in four parts, each approved from screenshots:
+- **U1 (v0.21.0, done):** native-resolution drawing (`paint.Painter`), `theme.py`, shared buttons/panels/chips/bars/inputs with hover, Bahnschrift + Consolas, all screens restyled on their existing layouts.
+- **U2 (v0.22.0, done):** match screen — scoreboard top bar, in-match tactics pills (user request), arena picker dropdown, sidebar with fighter cards and inspector (sections instead of tabs), arena dials folded into one line (user request), selected-fighter halo, end-of-match summary, wider layout on wide windows.
+- **U3 (v0.23.0, done):** menu with real-terrain map cards and a match-up panel; team builder with sortable roster, rating bars, lineup cards, team-colour picker (10 colours, clash resolved per match by switching the right side).
+- **U4 (v0.24.0, done):** statistics screens as tabs with sortable tables (bars in the cells), filter chips (partial, human-involved, version, arena), player profile, class intention bars, trend chart, team overview with form and results by opponent; the old text report kept as the last tab.
+
+**Healer medkit restock (v0.22.1, user approved):** an emptied medkit locks beam and self-heal until 30%; refill doubles while anchored and not exposed; AI intention "Restock medkit" seeks cover and holds still.
+
+**Tournament mode (v0.23.0, user request 2026-12-02):** 3–8 saved teams, no shared players; single or double round-robin league; win 3 / draw 1 / loss 0; ties by survivor difference, damage difference, head-to-head, name; final between the top two, a drawn final replayed with sides swapped up to 3 times, then more damage wins. Arenas rotate through a chosen list, seeds count up. Matches watched (orders reset to Balanced) or simulated without drawing; the first finish counts. Team snapshots and results in `tournament.json`. Possible later: knockout brackets, best-of-three finals, bench players, season history.
 
 ### Relationships and practiced plays — future consideration
 

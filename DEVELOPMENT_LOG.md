@@ -1,8 +1,109 @@
 # Development log
 
-Current version: **0.20.0**. Application version lives in `version.py` and appears in the window title and sidebar.
+Current version: **0.24.0**. Application version lives in `version.py` and appears in the window title and sidebar.
 
 Record each user-visible development increment here, newest first, with its version, date, changes, and validation. Keep `version.py` synchronized. Earlier version numbers below were assigned retrospectively from this project's development history; they do not represent Git tags or published releases.
+
+## 0.24.0 — 2026-12-02
+
+UI makeover, part U4 of 4: statistics screens. The user approved U3 and tournament mode. This completes the makeover.
+
+- **Career statistics** (`stats_screen.py`) is now tabbed instead of one long text page:
+  - **Players:** sortable table (click a heading; click again to reverse) with a soft bar behind every number, scaled to the column's best value. Players with fewer than 5 matches are marked with an amber *. Clicking a player opens a profile: class chips, rates against the average (white tick, green when better), the latest rating snapshot as bars, and a chart of their latest matches (damage per match, green if they survived, amber dots for kills, hover for details).
+  - **Classes:** per-class table (damage, damage taken, kills, deaths, healing, self-heal, blocks, saves) and a stacked bar of time per intention for each class, with kills per match on each class.
+  - **Arenas** and **Versions:** sortable tables with a comparison chart that follows the sorted column, with the overall average marked.
+  - **Trend:** column chart over time, about 20 columns whatever the history length, with chips for Dmg/m, Hit%, K/m, Death% and Shots/m and a dashed line for the whole selection.
+  - **Full report:** the previous text report, unchanged and scrollable.
+- **Filter chips:** Partial rounds and Human-involved on/off, plus Version and Arena (click for next, right-click for previous). They apply to every tab, including the full report.
+- **Team statistics:** title in the team's colour. Tabs: Overview (played / wins / draws / losses / win rate tiles, a win-draw-loss bar, form of the latest 20 matches with hover details, combat per minute, top players for the team in the team colour, results by opponent), Matches (newest first, result chips, opponent, arena, seed, revision, class letters, version), Players, Revisions, Arenas, Full report. `team_report` takes the version and arena filters too.
+- **Fighter stats in a match (S):** team colour stripes, class letters, health bars, a bar behind hit rate and ratings, and ALIVE / DOWN chips. Rows stay where they were, so clicking a row still selects the fighter.
+- Validation: 115 tests passed (new `test_stats_screen.py`: tables and sorting, player selection, version/arena chips, team overview and matches, every tab draws with and without records; `test_menu.py` reads the old text from the Full report tab). All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Screenshots in `ui_screens_v0_24/` taken from a sandbox copy of the user's history database.
+
+## 0.23.0 — 2026-12-02
+
+UI makeover, part U3 of 4 (menu and team builder), plus tournament mode. The user asked for a tournament mode: pick a few saved teams, play a league, and the best two meet in a final.
+
+- **Team colours:** each saved team picks one of ten colours (Cyan, Coral, Lime, Sky, Rose, Gold, Teal, Magenta, Red, Ice), stored as `color` in `team_presets.json`. Changing only the colour keeps the lineup revision. If both teams in a match have similar colours, the right side switches to Coral, Cyan or the next colour that is far enough away (`theme.match_colors`). Arena, cards, scoreboard, tactics pills, summary and menus all use the resolved colours. A random side keeps Cyan / Coral.
+- **Main menu:** arena cards show the real terrain in miniature (rocks, walls, each team's starting wall). A "Current match" panel shows both teams' names, colours and lineups with class letters. New Tournament button; an amber dot on it means a tournament is in progress.
+- **Team builder:** the roster sorts by any column (click a heading; click again to reverse). Ratings sit on soft shaded bars. Saved presets show their colour dot. Lineup cards have a colour stripe and empty slots. A COLOUR button opens a ten-swatch picker; a dot marks colours used by other teams. Average-rating bars use the team colour. The side buttons read "Assign to left / right side" and "Random left / right"; NEXT MATCH shows both names in their match colours.
+- **Tournament mode** (`tournament.py` rules and bookkeeping, `tournament_ui.py` screens):
+  - Setup: pick 3–8 saved teams (teams that share players are refused), single or double league, and which arenas to rotate through (Expanse off by default).
+  - League: everyone meets everyone (twice with sides swapped in a double league); sides balanced so each team starts on the left about half the time. Win 3, draw 1, loss 0. Ties: survivor difference, damage difference, head-to-head, then name.
+  - Final: first against second. A drawn final is replayed with sides swapped, up to 3 replays; if still level, more damage in the last replay wins.
+  - Each match can be watched in the arena (normal match screen, orders start Balanced and can be changed with the tactics pills) or simulated without drawing (one match or the rest of the league), with a progress bar in the fixture list. Only the first finish of a fixture counts; rematches never overwrite it.
+  - Hub screen: league table (FINAL tags on the top two), fixture list with scores and arenas, next-match card, champion card when finished, Abandon (asks twice).
+  - The tournament keeps snapshots of the teams as they were when it started, and is saved after every result in `tournament.json` next to `team_presets.json`, so it survives closing the game. Watched and simulated tournament matches go into career history like other matches when recording is on.
+  - During a tournament match the top bar shows the stage, and the summary says "RESULT SAVED" with buttons back to the tournament table or the menu.
+- Validation: 110 tests passed (new `test_tournament.py`: schedule and side balance, shared players, table + final + replay + champion, save/load, a real match recorded, colour clashes, colour saved without a new revision, setup → simulate league through the menu in a sandbox folder). All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Screenshots in `ui_screens_v0_23/` (menu, team builder with colour picker, tournament setup, league in progress, champion, match in team colours).
+
+## 0.22.1 — 2026-12-02
+
+Healer medkit fix (user's choice "Yes, recommended fix"): Healers kept drifting around with an empty medkit instead of letting it refill.
+
+- An emptied medkit now **locks**: no beam and no self-heal until it has refilled to 30% (`RESTOCK_UNTIL`).
+- While restocking, the medkit refills **twice as fast** when the Healer is anchored and not exposed (`RESTOCK_STILL`).
+- New AI intention **Restock medkit**: a restocking Healer looks for cover, lands and holds still unless under fire (reasons: "holding still in cover to restock faster", "exposed, finding cover to restock", "landing to restock"). Teammates stop counting on it for healing meanwhile.
+- Fighter cards and the inspector show an amber RESTOCK on the medkit bar. Telemetry adds `restocking`; career statistics add restock time, still time and restock count.
+- Measured over the same matches, per Healer: share of time with a low medkit 36% → 21%, time completely empty 12.4 s → 2.7 s, medkit regenerated 15 → 72 HP, teammates healed 205 → 229 HP. Restocking takes 27% of alive time (13% anchored, 14% still drifting).
+- Validation: 102 tests passed (new: empty medkit locks and refills faster when hidden; restocking Healer holds still in cover). All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Class-mix round robin re-run, same 810-match design:
+
+  | Composition | Win% v0.20.1 → v0.22.1 | Loss% | Survivors |
+  | --- | --- | --- | --- |
+  | 3A+2H | 68.1 → 64.8 | 29.3 | 2.49 |
+  | 3A+H+T | 60.7 → 61.5 | 33.7 | 2.21 |
+  | 4A+H | 55.6 → 58.1 | 37.0 | 2.12 |
+  | 5A | 38.5 → 39.3 | 59.6 | 1.05 |
+  | 3A+2T | 38.1 → 34.4 | 61.9 | 1.02 |
+  | 4A+T | 33.0 → 30.0 | 66.7 | 0.87 |
+
+  - Healer: deaths 54% → 48%, teammates healed 272 → 302 HP/min, self-heal 68 → 80 HP/min, saves 1.04 → 1.2 per match, medkit regenerated 96 HP per match. Intentions: Heal teammate 31%, Restock medkit 25%.
+  - Tank unchanged in itself (damage 270 per minute, deaths 66%); lineups with Tanks dropped a little because Healer lineups got stronger. A lone Tank is still weaker than a fifth Assault.
+
+## 0.22.0 — 2026-12-02
+
+UI makeover, part U2 of 4: the match screen. The user approved U1 and asked for two additions: team instructions usable during a match (small but noticeable), and the arena dials kept but made smaller and moved lower.
+
+- **Top bar:** title with version and seed; scoreboard with each team's name, fighters still alive in large team-coloured numbers, and the match clock with LIVE / PAUSED / FINAL.
+- **In-match tactics:** under the scoreboard each team has a CYAN / CORAL TACTICS tag and three pills (Mentality, Spacing, Support) showing the current setting with a team-coloured caret. Clicking a pill opens a three-option picker that applies at once (same `World.set_order` as the orders page). Hovering explains the setting. The pill outlines pulse gently until a picker has been opened once. Clicking the team tag opens the full orders page (G).
+- **Arena picker:** the row of ten map buttons became one "ARENA / resets the match" pill with a dropdown list.
+- **Sidebar:** status chip, speed -/+, close; Orders / Menu / Rifles buttons; ten fighter cards in two team groups (class letter, health bar, shield or medkit bar, HP, ammo or reload countdown, kills, YOU when played; eliminated cards dimmed); inspector for the selected fighter (intention, state, reason, HP / shield / medkit / ammo bars, kills, damage, hit rate, ratings, play button). The intention box no longer covers the arena.
+- **Arena dials tucked away:** one "ARENA DIALS" line at the bottom of the sidebar shows all four values; clicking it opens the sliders just above it.
+- **Wider windows:** the match screen's logical width grows with the window (`Painter.for_window(grow=True)`); the arena keeps the map's proportions and sits beside the sidebar, the pair centred. Menus keep 1440×860.
+- **End-of-match summary:** result in the winner's colour, arena / time / seed, team-against-team bars for survivors, kills, damage, accuracy, healing and shield blocks, each team's top performer, and buttons for Rematch (R), New seed (N), Fighter stats (S) and Hide (H; H brings it back).
+- **Clearer arena:** violet halo on the selected fighter (matching its card), soft team-coloured glow under every fighter.
+- Validation: 100 tests passed (new `test_match_hud.py`: tactics pill and picker, arena picker, dials, click-away closing, wide-window painter). All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Screenshots in `ui_screens_v0_22/` (1440×860, 2560×1440, 2560×1080; tactics picker, dials open, summary).
+
+## 0.21.0 — 2026-12-02
+
+UI makeover, part U1 of 4: sharp drawing and a shared style kit. Choices agreed with the user: keep the dark sci-fi look with more colour and depth; per-team colours from a palette (U3); the arena grows on wide screens (U2); an end-of-match summary (U2); one part at a time with screenshots for approval.
+
+- **Native-resolution drawing:** screens keep their 1440×860 layout coordinates but are painted straight onto the window at its real size by `paint.Painter` (uniform scale, centred, letterboxed when the window shape differs). Text is rendered at the scaled pixel size and line widths scale, so a maximised or 4K window is sharp instead of a stretched 1440×860 picture. The arena is drawn through a nested painter in world units; mouse clicks map back through the same transform.
+- **`theme.py`:** one place for colours (layered navy surfaces, violet interface accent kept apart from the team colours, amber, good/danger), fonts (Bahnschrift for headings and controls, Consolas for numbers) and corner radius.
+- **Shared components in `paint.py`:** buttons (normal / primary / danger, active toggles, hover and pressed states, drop shadow), panels with a top highlight, chips, bars, text inputs, background gradient.
+- **Restyled screens (same layout and click areas):** match screen header, mentality and arena buttons, live alive counts, sidebar (status chip, sliders as bars with knobs, squad rows with hover), class chip in the inspector; menu with map cards that highlight on hover and primary/danger buttons; team builder rows, inputs, lineup cards, class chips and average-rating bars; team instructions panels with team-colour accents.
+- **Performance readout:** drawn at the window's resolution; the scaling time is gone (nothing is stretched any more) and it shows the native scale. On menu pages it sits in the top-right corner, clear of the buttons.
+- Validation: 97 tests passed. All-Assault outcome hash unchanged (`09ce3672…f7c9c4`); the UI touches no simulation code. Screenshots at 1440×860 and 2560×1440.
+
+## 0.20.1 — 2026-12-02
+
+Balance pass after the 2d class mix (user chose option 1).
+
+- **Healer self-heal** now a quarter of beam rate (was half) and only after 2 s without taking damage (`Fighter.last_damage_time`, `SELF_HEAL_CALM`).
+- **Tank shield AI:** raised to cover a teammate only while an enemy is actually in sight (remembered threats no longer hold it up); for itself only when below 35% health under fire (was below 50% or 2+ threats); still raised while reloading with enemies in sight.
+- Validation: 97 tests passed (new: calm requirement for self-heal, Tank self-shield threshold). All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Class-mix round robin re-run, same 810-match design:
+
+  | Composition | Win% v0.20.0 → v0.20.1 | Loss% | Survivors |
+  | --- | --- | --- | --- |
+  | 3A+2H | 77.4 → 68.1 | 30.4 | 2.48 |
+  | 3A+H+T | 55.6 → 60.7 | 36.7 | 2.11 |
+  | 4A+H | 61.5 → 55.6 | 42.6 | 1.90 |
+  | 5A | 33.0 → 38.5 | 60.4 | 1.02 |
+  | 3A+2T | 31.1 → 38.1 | 58.5 | 1.10 |
+  | 4A+T | 30.7 → 33.0 | 65.6 | 0.92 |
+
+  - Healer: self-heal 134 → 68 HP/min, deaths 39% → 54%, teammates healed 192 → 272 HP/min, saves 0.78 → 1.04 per match.
+  - Tank: damage 203 → 269 per minute, shield up 32% → 17% of life, blocked 210 → 106 per minute, deaths 66% → 65%, breaks 0.02 per match.
+  - Tank + Healer now beats a second Assault (3A+H+T 60.7% vs 4A+H 55.6%; head-to-head 26–26), but a lone Tank is still slightly worse than a fifth Assault (4A+T vs 5A 20–33).
 
 ## 0.20.0 — 2026-12-01
 

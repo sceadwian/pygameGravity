@@ -83,6 +83,10 @@ class Fighter:
     heal_idle: float = 0
     healing_self: float = 0
     medkit_regenerated: float = 0
+    medkit_restocking: bool = False  # v0.22.1: emptied medkit locked until RESTOCK_UNTIL refilled
+    restock_time: float = 0          # seconds spent restocking
+    restock_still_time: float = 0    # ... of which anchored out of enemy sight (double refill)
+    restocks: int = 0                # times the medkit ran empty
     beam_time: float = 0
     heal_saves: int = 0
     rescue_by: object = None       # Healer whose beam reached this fighter while in danger

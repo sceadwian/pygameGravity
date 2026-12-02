@@ -1,6 +1,7 @@
 """Pygame team editor: searchable competitors, saved presets and matchup slots."""
 import sqlite3
 import pygame as pg
+import theme as T
 from characters import load_roster
 from teams import TeamStore, preset_classes
 from telemetry_trends import load_observations, metrics
@@ -10,6 +11,22 @@ from fighter_classes import (CLASSES, DEFAULT_CLASS, RANDOM_MODES, RANDOM_MODE_L
 
 def class_chip(i):
     return pg.Rect(1236, 252+i*32, 104, 26)
+
+
+# Roster columns (v0.23): sort key, header, x. Click a header to sort; click again to reverse.
+COLUMNS = (('name', 'Competitor', 327), ('aim', 'Aim', 520), ('grip', 'Grip', 562), ('launch', 'Jump', 604),
+           ('judgment', 'Judge', 646), ('aggression', 'Aggro', 696), ('fit:Assault', 'Asl', 752),
+           ('fit:Healer', 'Heal', 794), ('fit:Tank', 'Tank', 840), ('id', 'ID', 892))
+
+
+def header_rect(i):
+    x = COLUMNS[i][2]-6
+    right = COLUMNS[i+1][2]-6 if i+1 < len(COLUMNS) else 968
+    return pg.Rect(x, 218, right-x, 28)
+
+
+def swatch_rect(i):
+    return pg.Rect(1048+(i % 5)*68, 215+(i//5)*46, 64, 42)
 
 
 class TeamBuilder:
@@ -29,7 +46,11 @@ class TeamBuilder:
         self.scroll = self.saved_scroll = 0
         self.message = self.store.error or 'Pick five competitors, name your team, then save it.'
         self.search_box = pg.Rect(318, 171, 650, 36)
-        self.name_box = pg.Rect(994, 171, 390, 36)
+        self.name_box = pg.Rect(994, 171, 256, 36)
+        self.color_button = pg.Rect(1258, 171, 126, 36)
+        self.color = None          # draft team colour (palette name); None: suggest a free one
+        self.color_open = False
+        self.sort, self.sort_desc = 'name', False
         self.saved_area = pg.Rect(56, 220, 236, 450)
         self.roster_area = pg.Rect(318, 252, 650, 432)
         self.buttons = {
@@ -51,7 +72,21 @@ class TeamBuilder:
 
     def filtered(self):
         q = self.query.casefold()
-        return [c for c in self.roster if q in c.name.casefold() or q in c.character_id.casefold()]
+        found = [c for c in self.roster if q in c.name.casefold() or q in c.character_id.casefold()]
+        if self.sort == 'name': key = lambda c: c.name.casefold()
+        elif self.sort == 'id': key = lambda c: c.character_id
+        elif self.sort.startswith('fit:'): key = lambda c: fit(c, self.sort[4:])
+        else: key = lambda c: c.ratings[self.sort]
+        return sorted(found, key=key, reverse=self.sort_desc)
+
+    def colors_taken(self):
+        return {t.get('color') for t in self.store.teams if t['id'] != self.team_id and t.get('color')}
+
+    def draft_color(self):
+        """The chosen colour, or the first palette colour no other saved team uses."""
+        if self.color: return self.color
+        taken = self.colors_taken()
+        return next((n for n in T.PALETTE_NAMES if n not in taken), T.PALETTE_NAMES[0])
 
     def saved(self):
         return sorted(self.store.teams, key=lambda t: t['name'].casefold())
@@ -59,6 +94,7 @@ class TeamBuilder:
     def select(self, team):
         self.team_id, self.name, self.members = team['id'], team['name'], team['members'][:]
         self.classes = preset_classes(team)
+        self.color = team.get('color')
         self.message = f'Editing {team["name"]} / lineup revision {team["revision"]}.'
 
     def saved_draft(self):
@@ -110,6 +146,23 @@ class TeamBuilder:
             else:
                 self.scroll = max(0, min(max(0, len(self.filtered())-18), self.scroll-event.y*3))
         if event.type != pg.MOUSEBUTTONDOWN or event.button != 1 or mouse is None: return
+        if self.color_open:
+            # The colour picker is open: a click picks a swatch or just closes it.
+            self.color_open = False
+            for i, name in enumerate(T.PALETTE_NAMES):
+                if swatch_rect(i).collidepoint(mouse):
+                    self.color = name
+                    self.message = f'Team colour {name}. Save team to keep it.'
+            return
+        if self.color_button.collidepoint(mouse):
+            self.color_open = True
+            return
+        for i, (key, _, _) in enumerate(COLUMNS):
+            if header_rect(i).collidepoint(mouse):
+                if self.sort == key: self.sort_desc = not self.sort_desc
+                else: self.sort, self.sort_desc = key, key not in ('name', 'id')
+                self.scroll = 0
+                return
         if self.search_box.collidepoint(mouse): self.focus = 'search'
         if self.name_box.collidepoint(mouse): self.focus = 'name'
         if self.saved_area.collidepoint(mouse):
@@ -135,12 +188,13 @@ class TeamBuilder:
             if not rect.collidepoint(mouse): continue
             if action == 'new':
                 self.team_id, self.name, self.members, self.classes = None, '', [], []
+                self.color = None
                 self.focus = 'name'
                 self.message = 'New preset. Pick five competitors and enter a unique team name.'
             elif action == 'clear': self.members, self.classes = [], []
             elif action == 'save':
-                self.select(self.store.save(self.name, self.members, self.team_id, self.classes))
-                self.message = 'Saved. Assign this preset to Cyan or Coral below.'
+                self.select(self.store.save(self.name, self.members, self.team_id, self.classes, self.draft_color()))
+                self.message = 'Saved. Assign this preset to the left or right side below.'
             elif action == 'random_classes':
                 mode = RANDOM_MODES[(RANDOM_MODES.index(self.store.random_classes)+1) % len(RANDOM_MODES)]
                 self.store.set_random_classes(mode)
@@ -159,76 +213,131 @@ class TeamBuilder:
             elif action == 'back': return 'teams_back', None
 
     def draw(self, canvas, fonts, world):
-        ink, muted, cyan, coral = (220, 231, 241), (121, 143, 166), (70, 223, 222), (255, 140, 99)
-        def text(value, pos, size=14, color=ink):
-            canvas.blit(fonts[size].render(str(value), True, color), pos)
-        text('Build a team', (56, 73), 28)
-        text('Five active players per preset. Click competitors to add/remove. Bench and substitutions come later.', (56, 113), 16, muted)
-        text('SAVED PRESETS / wheel to scroll', (56, 145), 12, muted)
-        text('SEARCH COMPETITORS / name or ID', (318, 145), 12, muted)
-        text('TEAM NAME / click to edit', (994, 145), 12, muted)
+        ink, muted = T.INK, T.MUTED
+        mine = T.color_of(self.draft_color())
+        def text(value, pos, size=14, color=ink, family='mono', anchor='topleft'):
+            return canvas.text(value, pos, size, color, family, anchor)
+        text('Build a team', (56, 70), 32, ink, 'head')
+        text('Five active players per preset. Click competitors to add or remove; click a column to sort.', (56, 113), 16, muted)
+        text('SAVED PRESETS / wheel to scroll', (56, 145), 12, muted, 'head')
+        text('SEARCH COMPETITORS / name or ID', (318, 145), 12, muted, 'head')
+        text('TEAM NAME', (994, 145), 12, muted, 'head')
+        text('COLOUR', (1258, 145), 12, muted, 'head')
         for rect, value, focus, placeholder in ((self.search_box, self.query, 'search', 'Search all competitors...'),
                                                  (self.name_box, self.name, 'name', 'Name your team...')):
-            pg.draw.rect(canvas, (20, 32, 46), rect, border_radius=5)
-            pg.draw.rect(canvas, cyan if self.focus == focus else (47, 63, 82), rect, 1, border_radius=5)
-            text((value+('|' if self.focus == focus else '')) if value else placeholder, (rect.x+10, rect.y+10), 14)
+            canvas.input(rect, value, placeholder, self.focus == focus)
+        # Colour button: swatch, name and a caret.
+        r = self.color_button
+        hot = canvas.hover(r) or self.color_open
+        canvas.rect(T.HOVER if hot else T.RAISED, r, border_radius=T.RADIUS)
+        canvas.rect(mine if hot else T.BORDER, r, 1, border_radius=T.RADIUS)
+        canvas.circle(mine, (r.x+18, r.centery), 8)
+        text(self.draft_color(), (r.x+32, r.centery), 14, ink, 'head', 'midleft')
+        d = 1 if not self.color_open else -1
+        canvas.polygon(mine, [(r.right-17, r.centery-2*d), (r.right-9, r.centery-2*d), (r.right-13, r.centery+3*d)])
         for i, team in enumerate(self.saved()[self.saved_scroll:self.saved_scroll+15]):
             rect = pg.Rect(56, 220+i*30, 236, 28)
-            pg.draw.rect(canvas, (35, 65, 78) if team['id'] == self.team_id else (20, 32, 46), rect, border_radius=3)
-            text(team['name'][:25], (rect.x+8, rect.y+7), 14)
+            canvas.button(rect, '   '+team['name'][:23], active=team['id'] == self.team_id, size=14)
+            canvas.circle(T.color_of(team.get('color') or 'Cyan') if team.get('color') else T.FAINT,
+                          (rect.x+16, rect.centery), 5)
         if not self.store.teams: text('No saved presets yet.', (64, 232), 14, muted)
-        text('Competitor', (327, 226), 14, muted)
-        for label, x in (('Aim', 520), ('Grip', 562), ('Jump', 604), ('Judge', 646), ('Aggro', 696),
-                         ('Asl', 752), ('Heal', 794), ('Tank', 840), ('ID', 892)):
-            text(label, (x, 226), 14, muted)
+        canvas.panel((310, 216, 666, 470), radius=8)
+        for i, (key, label, x) in enumerate(COLUMNS):
+            hr = header_rect(i)
+            active = self.sort == key
+            if canvas.hover(hr): canvas.rect(T.HOVER, hr.inflate(0, -4), border_radius=5)
+            w = text(label, (x, 225), 13, T.ACCENT if active else muted, 'head')
+            if active:
+                d = 1 if self.sort_desc else -1
+                cx = x+w+7
+                canvas.polygon(T.ACCENT, [(cx-3, 232-2*d), (cx+3, 232-2*d), (cx, 232+2*d)])
         candidates = self.filtered()
         for i, c in enumerate(candidates[self.scroll:self.scroll+18]):
             y = 252+i*24
-            pg.draw.rect(canvas, (27, 65, 72) if c.character_id in self.members else (16, 25, 38), (318, y, 650, 23))
-            text((' + ' if c.character_id in self.members else '   ')+c.name[:21], (322, y+4), 14)
+            row = pg.Rect(318, y, 650, 23)
+            chosen = c.character_id in self.members
+            if chosen:
+                canvas.rect(T.mix(T.SURFACE, mine, .18), row, border_radius=5)
+                canvas.rect(mine, (row.x, row.y+4, 3, row.h-8), border_radius=1)
+            elif canvas.hover(row):
+                canvas.rect(T.HOVER, row, border_radius=5)
+            elif i % 2:
+                canvas.rect(T.mix(T.SURFACE, T.RAISED, .5), row, border_radius=5)
+            text(c.name[:21], (330, y+4), 14, ink)
+            # Ratings on a soft shaded bar behind each number (1-99 potentials).
             for attr, x in (('aim', 520), ('grip', 562), ('launch', 604), ('judgment', 646), ('aggression', 696)):
-                text(f'{c.ratings[attr]:.0f}', (x, y+4), 14, cyan)
+                value = c.ratings[attr]
+                canvas.rect(T.mix(T.SURFACE, T.ACCENT, .20 if value >= 70 else .09),
+                            (x-4, y+3, max(2, 36*value/99), 17), border_radius=4)
+                text(f'{value:.0f}', (x, y+3), 14, ink if value >= 70 else muted)
             # Class fit: the best fit is shown in its class colour, the others muted.
             best = best_fit(c)
             for cls, x in (('Assault', 752), ('Healer', 794), ('Tank', 840)):
-                text(f'{fit(c, cls):.0f}', (x, y+4), 14, CLASS_COLORS[cls] if cls == best else muted)
-            text(c.character_id, (892, y+4), 12, muted)
+                text(f'{fit(c, cls):.0f}', (x, y+3), 14, CLASS_COLORS[cls] if cls == best else T.FAINT)
+            text(c.character_id, (892, y+5), 12, T.FAINT)
         if not candidates: text('No competitors match your search.', (330, 270), 14, muted)
-        text(f'LINEUP {len(self.members)}/5 / click class to change, row to remove', (994, 226), 14, cyan)
+        text(f'LINEUP {len(self.members)}/5', (994, 226), 14, mine, 'head')
+        text('click class to change, row to remove', (1096, 228), 12, muted, 'head')
         for i, cid in enumerate(self.members):
             c = self.by_id.get(cid)
-            pg.draw.rect(canvas, (20, 32, 46), (994, 250+i*32, 390, 30), border_radius=4)
-            text(f'{i+1}. '+(c.name if c else 'MISSING: '+cid)[:26], (1004, 258+i*32), 14)
+            card = pg.Rect(994, 250+i*32, 390, 30)
+            canvas.rect(T.HOVER if canvas.hover(card) else T.RAISED, card, border_radius=6)
+            canvas.rect(T.BORDER, card, 1, border_radius=6)
+            canvas.rect(mine, (card.x+1, card.y+6, 3, card.h-12), border_radius=1)
+            text(f'{i+1}  '+(c.name if c else 'MISSING: '+cid)[:22], (1006, card.centery), 14, ink, 'head', 'midleft')
             cls = self.classes[i]
             chip = class_chip(i)
-            pg.draw.rect(canvas, (33, 50, 66), chip, border_radius=4)
-            pg.draw.rect(canvas, CLASS_COLORS[cls], chip, 1, border_radius=4)
-            text(f'{cls} {fit(c, cls):.0f}' if c else cls, (chip.x+8, chip.y+6), 12, CLASS_COLORS[cls])
-            text('x', (1362, 258+i*32), 14, coral)
+            canvas.chip(chip, f'{cls} {fit(c, cls):.0f}' if c else cls, CLASS_COLORS[cls], size=11)
+            text('x', (1362, card.centery), 14, T.DANGER, 'head', 'midleft')
+        for i in range(len(self.members), 5):
+            card = pg.Rect(994, 250+i*32, 390, 30)
+            canvas.rect(T.BORDER, card, 1, border_radius=6)
+            text(f'{i+1}  empty slot', (1006, card.centery), 13, T.FAINT, 'head', 'midleft')
         selected = [self.by_id[cid] for cid in self.members if cid in self.by_id]
-        text('AVERAGE RATINGS / potentials 1–99', (994, 500), 14, muted)
+        text('AVERAGE RATINGS / potentials 1–99', (994, 500), 13, muted, 'head')
         for i, attr in enumerate(('aim', 'grip', 'launch', 'judgment', 'mobility', 'handling', 'durability', 'aggression')):
-            value = f'{sum(c.ratings[attr] for c in selected)/len(selected):.0f}' if selected else '--'
-            text(f'{attr.title():11} {value:>3}', (994+(i%2)*195, 526+i//2*22), 14, cyan)
+            avg = sum(c.ratings[attr] for c in selected)/len(selected) if selected else None
+            bx, by = 994+(i % 2)*200, 524+i//2*22
+            text(attr.title(), (bx, by), 13, muted, 'head')
+            canvas.bar((bx+82, by+7, 76, 5), (avg or 0)/99, mine, T.PRESSED)
+            text(f'{avg:.0f}' if avg is not None else '--', (bx+190, by), 14, ink, 'mono', 'topright')
         if self.inspected in self.by_id:
             c = self.by_id[self.inspected]
             rows = [r for r in self.history if r['character_id'] == c.character_id]
             m = metrics(rows)
             rate = f'{m["hit_rate"]:.1f}%' if m['hit_rate'] is not None else '--'
-            text(c.name[:30]+f'  / best fit {best_fit(c)}', (994, 625), 14)
+            text(c.name[:30]+f'  / best fit {best_fit(c)}', (994, 625), 14, ink, 'head')
             kpm = f'{m["kills_min"]:.2f}' if m['kills_min'] is not None else '--'
             dpm = f'{m["damage_min"]:.0f}' if m['damage_min'] is not None else '--'
             text(f'Career: {m["runs"]} matches / Hit {rate} / Kills/min {kpm} / Dmg/min {dpm} (completed AI)', (994, 649), 12, muted)
             text('Fit  '+'   '.join(f'{cls} {fit(c, cls):.0f}' for cls in CLASSES)+'  (advisory)', (994, 673), 12,
                  CLASS_COLORS[best_fit(c)])
-        labels = dict(new='New preset', save='Save team', clear='Clear lineup', cyan='Assign to Cyan', coral='Assign to Coral',
-                      random_cyan='Random Cyan', random_coral='Random Coral', history='Selected team statistics',
-                      back='Back to menu', apply='Apply matchup / reset round',
+        labels = dict(new='New preset', save='Save team', clear='Clear lineup', cyan='Assign to left side',
+                      coral='Assign to right side', random_cyan='Random left', random_coral='Random right',
+                      history='Selected team statistics', back='Back to menu', apply='Apply matchup / reset round',
                       random_classes='Random-side classes: '+RANDOM_MODE_LABELS[self.store.random_classes])
+        variants = dict(save='primary', apply='primary', clear='danger')
         for action, rect in self.buttons.items():
-            pg.draw.rect(canvas, (27, 45, 61), rect, border_radius=6)
-            text(labels[action], (rect.x+12, rect.y+(7 if rect.height < 36 else 11)), 14)
+            canvas.button(rect, labels[action], variants.get(action, 'normal'), size=14)
         choices = [self.store.get(tid) for tid in self.store.assignments]
-        text('NEXT MATCH:  Cyan / '+(choices[0]['name'] if choices[0] else 'Random draft')+
-             '    vs    Coral / '+(choices[1]['name'] if choices[1] else 'Random draft'), (56, 754), 14, cyan)
-        text(self.message[:105], (310, 804), 12, (255, 205, 113))
+        colors = [T.color_of(n) for n in T.match_colors(choices)]
+        x = 56+text('NEXT MATCH', (56, 754), 13, muted, 'head')+16
+        x += text(choices[0]['name'] if choices[0] else 'Random draft', (x, 753), 15, colors[0], 'head')+14
+        x += text('vs', (x, 754), 13, muted, 'head')+14
+        text(choices[1]['name'] if choices[1] else 'Random draft', (x, 753), 15, colors[1], 'head')
+        text(self.message[:105], (310, 804), 12, T.AMBER)
+        if self.color_open:
+            taken = self.colors_taken()
+            box = swatch_rect(0).unionall([swatch_rect(i) for i in range(len(T.PALETTE))]).inflate(16, 40)
+            box.y -= 12
+            canvas.panel(box, color=T.BG_TOP, border=T.BORDER_HI, radius=10)
+            text('TEAM COLOUR  /  dot: used by another team', (box.x+10, box.y+8), 10, muted, 'head')
+            for i, (name, rgb) in enumerate(T.PALETTE):
+                sr = swatch_rect(i)
+                chosen = name == self.draft_color()
+                hot = canvas.hover(sr)
+                canvas.rect(T.mix(T.RAISED, rgb, .22 if hot or chosen else .1), sr, border_radius=7)
+                canvas.rect(rgb if hot or chosen else T.BORDER, sr, 2 if chosen else 1, border_radius=7)
+                canvas.circle(rgb, (sr.centerx, sr.y+15), 8)
+                text(name, (sr.centerx, sr.bottom-10), 11, ink if hot or chosen else muted, 'head', 'center')
+                if name in taken: canvas.circle(T.MUTED, (sr.right-8, sr.y+8), 3)

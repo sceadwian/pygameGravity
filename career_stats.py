@@ -48,6 +48,9 @@ class CareerStore:
                              'beam_time': f.beam_time, 'heal_saves': f.heal_saves, 'heal_pool_end': f.heal_pool,
                              'shield_lockout_time': f.shield_lockout_time, 'blocked_for_ward': f.blocked_for_ward,
                              'braced_bumps': f.braced_bumps,
+                             # v0.22.1 medkit restocking
+                             'restock_time': f.restock_time, 'restock_still_time': f.restock_still_time,
+                             'restocks': f.restocks,
                              **team_context(world, f.team),
                              'source_attributes': f.source_attributes})) for f in world.fighters]
         with database(self.path) as db:

@@ -2,6 +2,7 @@
 from rifle import clear_line, front_arc
 from fighter_classes import (HEAL_RANGE, SHIELD_RAISE_TIME, SHIELD_RECHARGE, SHIELD_RECHARGE_DELAY,
                              SHIELD_MIN_RAISE, HEAL_REGEN_DELAY, HEAL_SELF, SELF_HEAL_CALM, SAVE_BELOW,
+                             RESTOCK_UNTIL, RESTOCK_STILL,
                              SAVE_SECONDS)
 
 
@@ -38,7 +39,7 @@ def can_heal(world, healer, patient):
     """Beam conditions apart from facing: living injured teammate, in range, line of sight, medkit left."""
     return (patient is not None and patient is not healer and healer.alive and patient.alive
             and patient.team == healer.team and healer.fighter_class == 'Healer'
-            and healer.heal_pool > 0 and patient.health < patient.max_health
+            and healer.heal_pool > 0 and not healer.medkit_restocking and patient.health < patient.max_health
             and (patient.pos-healer.pos).length() <= HEAL_RANGE
             and clear_line(world, healer.pos, patient.pos))
 
@@ -69,15 +70,28 @@ def update_healing(world, dt):
                 f.healing_done += amount
                 f.beam_time += dt
                 f.heal_idle = 0
-        elif f.health < f.max_health and f.heal_pool > 0 and world.time-f.last_damage_time >= SELF_HEAL_CALM:
+        elif (f.health < f.max_health and f.heal_pool > 0 and not f.medkit_restocking
+              and world.time-f.last_damage_time >= SELF_HEAL_CALM):
             # Not beaming anyone and out of fire for a moment: patch itself up slowly from the medkit.
             amount = min(f.heal_rate*HEAL_SELF*dt, f.max_health-f.health, f.heal_pool)
             f.health += amount
             f.heal_pool -= amount
             f.healing_self += amount
             f.heal_idle = 0
+        if f.heal_pool <= 1e-6 and f.heal_pool_max and not f.medkit_restocking:
+            # v0.22.1: an emptied medkit locks until it is properly refilled. Before this, every
+            # trickle was spent at once on self-healing, which restarted the refill delay.
+            f.medkit_restocking = True
+            f.restocks += 1
+        still = f.state == 'anchored' and not f.exposed
+        if f.medkit_restocking:
+            f.restock_time += dt
+            if still: f.restock_still_time += dt
         if f.heal_idle >= HEAL_REGEN_DELAY and f.heal_pool < f.heal_pool_max:
-            # An unused medkit slowly refills.
-            amount = min(f.heal_regen*dt, f.heal_pool_max-f.heal_pool)
+            # An unused medkit slowly refills; faster while restocking anchored out of enemy sight.
+            rate = f.heal_regen*(RESTOCK_STILL if f.medkit_restocking and still else 1)
+            amount = min(rate*dt, f.heal_pool_max-f.heal_pool)
             f.heal_pool += amount
             f.medkit_regenerated += amount
+        if f.medkit_restocking and f.heal_pool >= RESTOCK_UNTIL*f.heal_pool_max:
+            f.medkit_restocking = False

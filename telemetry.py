@@ -28,7 +28,7 @@ def fighter_state(f):
                 shield_hp=round(f.shield_hp, 1), shield_up=f.shield_up,
                 damage_blocked=round(f.damage_blocked, 1), shield_breaks=f.shield_breaks,
                 damage_taken=round(f.damage_taken, 1), healing_self=round(f.healing_self, 1),
-                heal_saves=f.heal_saves, shots_blocked=f.shots_blocked)
+                heal_saves=f.heal_saves, shots_blocked=f.shots_blocked, restocking=f.medkit_restocking)
 
 
 class Recorder:

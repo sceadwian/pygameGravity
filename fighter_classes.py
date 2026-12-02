@@ -35,6 +35,8 @@ HEAL_REGEN = (3, 5)      # medkit HP per second refilled at healer fit 1 and 99 
 HEAL_REGEN_DELAY = 3.0   # ... once the medkit has not been used for this long
 HEAL_SELF = .25          # a Healer heals itself at this fraction of its beam rate, from the medkit ...
 SELF_HEAL_CALM = 2.0     # ... but only after this long without taking damage (v0.20.1)
+RESTOCK_UNTIL = .30      # v0.22.1: an emptied medkit locks (no beam, no self-heal) until refilled to this share
+RESTOCK_STILL = 2.0      # ... and refills this many times faster while anchored where no enemy can see the Healer
 SAVE_BELOW = .35         # beaming a teammate under this health fraction starts a possible "save"
 SAVE_SECONDS = 10.0      # the save counts if that teammate is still alive this long afterwards
 

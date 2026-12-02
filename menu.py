@@ -2,64 +2,56 @@
 import sqlite3
 import textwrap
 import pygame as pg
+import theme as T
 from arena_maps import MAPS, MAP_SIZES, POLYGONS, MAP_DESCRIPTIONS
 from telemetry_trends import compilation_report
 from version import VERSION
 from team_builder import TeamBuilder
-from teams import team_report
+from stats_screen import StatsScreen
 import team_orders
+from tournament_ui import TournamentScreen
+from fighter_classes import SHORT as CLASS_SHORT, COLORS as CLASS_COLORS
+from teams import preset_classes
 
 
 class MainMenu:
     def __init__(self, history_path, opened=True, team_path=None):
         self.page = 'home' if opened else None
         self.history_path = history_path
-        self.partial = False
-        self.manual = False
-        self.scroll = 0
-        self.lines = []
+        self.stats = StatsScreen(history_path)   # v0.24: tabs, sortable tables, charts
         self.stats_team = None
         self.builder = TeamBuilder(team_path or history_path.parent/'team_presets.json', history_path)
-        self.cards = [pg.Rect(56+i%5*268, 230+i//5*205, 252, 189) for i in range(10)]
-        self.buttons = {name: pg.Rect(56+i*224, 690, 208, 54)
-                        for i, name in enumerate(('play', 'new', 'teams', 'orders', 'stats', 'quit'))}
-        self.back = pg.Rect(56, 775, 205, 42)
-        self.filters = {'partial': pg.Rect(56, 116, 310, 36),
-                        'manual': pg.Rect(385, 116, 350, 36),
-                        'refresh': pg.Rect(755, 116, 180, 36)}
+        self.tournament = TournamentScreen((team_path or history_path.parent/'team_presets.json').with_name('tournament.json'),
+                                           self.builder.store)
+        # v0.23: smaller arena cards leave room for the match-up panel.
+        self.cards = [pg.Rect(56+i % 5*268, 206+i//5*172, 252, 160) for i in range(10)]
+        self.buttons = {name: pg.Rect(56+i*191, 712, 180, 50)
+                        for i, name in enumerate(('play', 'new', 'teams', 'tournament', 'orders', 'stats', 'quit'))}
+
+    # The statistics screen keeps its own state; these keep the older names working.
+    back = property(lambda self: self.stats.back)
+    filters = property(lambda self: self.stats.filters)
+    lines = property(lambda self: self.stats.lines)
+    scroll = property(lambda self: self.stats.scroll)
+    partial = property(lambda self: self.stats.partial, lambda self, v: setattr(self.stats, 'partial', v))
+    manual = property(lambda self: self.stats.manual, lambda self, v: setattr(self.stats, 'manual', v))
 
     def refresh(self):
-        try:
-            if self.stats_team:
-                report = team_report(self.history_path, self.stats_team, self.partial, self.manual)
-            else:
-                report = compilation_report(self.history_path, include_partial=self.partial,
-                                            include_manual=self.manual)
-        except (OSError, sqlite3.Error) as exc:
-            report = f'History could not be read: {exc}'
-        self.lines = report.splitlines()
-        self.scroll = 0
+        """Open (or reload) the statistics page for self.stats_team, or career history when None."""
+        if self.stats.team is not self.stats_team or self.stats.team is None and self.stats.tab in ('overview', 'matches'):
+            self.stats.open(self.stats_team)
+        else:
+            self.stats.refresh()
 
     def handle(self, event, mouse=None):
         """Return an action for the application; all menu events stay isolated."""
         if self.page == 'teams': return self.builder.handle(event, mouse)
         if self.page == 'orders': return team_orders.handle(event, mouse)
-        if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE:
-            if self.page == 'stats': self.page = 'teams' if self.stats_team else 'home'
-            else: return 'play', None
+        if self.page == 'tournament': return self.tournament.handle(event, mouse)
         if self.page == 'stats':
-            if event.type == pg.MOUSEWHEEL:
-                self.scroll = max(0, min(max(0, len(self.lines)-29), self.scroll-event.y*3))
-            if event.type == pg.KEYDOWN and event.key in (pg.K_DOWN, pg.K_UP, pg.K_PAGEDOWN, pg.K_PAGEUP):
-                amount = {pg.K_DOWN: 1, pg.K_UP: -1, pg.K_PAGEDOWN: 27, pg.K_PAGEUP: -27}[event.key]
-                self.scroll = max(0, min(max(0, len(self.lines)-29), self.scroll+amount))
-            if mouse is not None and event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
-                if self.back.collidepoint(mouse): self.page = 'teams' if self.stats_team else 'home'
-                for name, rect in self.filters.items():
-                    if rect.collidepoint(mouse):
-                        if name != 'refresh': setattr(self, name, not getattr(self, name))
-                        self.refresh()
+            if self.stats.handle(event, mouse) == 'back': self.page = 'teams' if self.stats_team else 'home'
             return None
+        if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE: return 'play', None
         if event.type == pg.KEYDOWN and event.key == pg.K_RETURN: return 'play', None
         if mouse is not None and event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
             for i, rect in enumerate(self.cards):
@@ -69,57 +61,96 @@ class MainMenu:
         return None
 
     def draw(self, canvas, fonts, world):
-        canvas.fill((10, 15, 25))
-        ink, muted, accent = (220, 231, 241), (121, 143, 166), (70, 223, 222)
-        def text(value, pos, size=16, color=ink):
-            canvas.blit(fonts[size].render(str(value), True, color), pos)
-        def button(rect, label):
-            pg.draw.rect(canvas, (27, 45, 61), rect, border_radius=7)
-            text(label, (rect.x+16, rect.y+(rect.height-16)//2), 16)
-        text(f'GRAVITY ARENA   /   DEVELOPMENT LAB   /   v{VERSION}', (56, 42), 14, accent)
+        # canvas is a paint.Painter (v0.21): logical 1440x860 coordinates drawn at window resolution.
+        canvas.background()
+        ink, muted, accent = T.INK, T.MUTED, T.ACCENT
+        def text(value, pos, size=16, color=ink, family='mono', anchor='topleft'):
+            return canvas.text(value, pos, size, color, family, anchor)
+        def button(rect, label, variant='normal'):
+            canvas.button(rect, label, variant, size=16)
+        x = 56+text('GRAVITY ARENA', (56, 36), 15, ink, 'head')+14
+        text(f'DEVELOPMENT LAB   /   v{VERSION}', (x, 37), 13, accent, 'head')
         if self.page == 'orders':
             team_orders.draw(canvas, fonts, world)
             return
         if self.page == 'teams':
             self.builder.draw(canvas, fonts, world)
             return
-        if self.page == 'stats':
-            text('Team statistics / '+self.stats_team['name'] if self.stats_team else 'Career statistics', (56, 73), 28)
-            button(self.filters['partial'], f'Partial rounds: {"INCLUDED" if self.partial else "EXCLUDED"}')
-            button(self.filters['manual'], f'Human-involved: {"INCLUDED" if self.manual else "EXCLUDED"}')
-            button(self.filters['refresh'], 'Refresh')
-            pg.draw.rect(canvas, (16, 25, 38), (56, 172, 1320, 580), border_radius=8)
-            canvas.set_clip((66, 177, 1300, 570))
-            for i, value in enumerate(self.lines[self.scroll:self.scroll+29]):
-                text(value, (72, 182+i*19), 14, ink if value else muted)
-            canvas.set_clip(None)
-            button(self.back, 'Back to teams' if self.stats_team else 'Back to menu')
-            text(f'Wheel / arrows / PgUp / PgDn  |  Lines {self.scroll+1}-{min(self.scroll+29, len(self.lines))} of {len(self.lines)}',
-                 (300, 787), 14, muted)
+        if self.page == 'tournament':
+            self.tournament.draw(canvas, world)
             return
-        text('Choose the ground. Watch the consequences.', (56, 83), 28)
-        text('Five against five. Momentum, imperfect landings, and cover that breaks under fire.', (56, 128), 16, muted)
-        text('SELECT ARENA   /   Selecting a different arena resets the match with the same roster.', (56, 184), 14, accent)
+        if self.page == 'stats':
+            self.stats.draw(canvas)
+            return
+        text('Choose the ground. Watch the consequences.', (56, 76), 32, ink, 'head')
+        text('Five against five. Momentum, imperfect landings, and cover that breaks under fire.', (56, 122), 16, muted)
+        x = 56+text('SELECT ARENA', (56, 170), 14, accent, 'head')+14
+        text('Selecting a different arena resets the match with the same roster.', (x, 171), 13, muted, 'head')
         for i, rect in enumerate(self.cards):
-            pg.draw.rect(canvas, (20, 32, 46), rect, border_radius=8)
-            pg.draw.rect(canvas, accent if i == world.map_index else (47, 63, 82), rect, 2 if i == world.map_index else 1, border_radius=8)
-            text(f'{i+1:02}  {MAPS[i][0]}', (rect.x+12, rect.y+10), 16, accent if i == world.map_index else ink)
-            w, h = MAP_SIZES[i]
-            scale = min(218/w, 95/h)
-            origin = pg.Vector2(rect.centerx-w*scale/2, rect.y+36)
-            pg.draw.rect(canvas, (10, 18, 29), (*origin, w*scale, h*scale))
-            if i in POLYGONS:
-                for points in POLYGONS[i]:
-                    pg.draw.polygon(canvas, (103, 124, 141), [origin+pg.Vector2(p)*scale for p in points])
-            else:
-                for x, y, radius in MAPS[i][1]:
-                    pg.draw.circle(canvas, (103, 124, 141), origin+pg.Vector2(x, y)*scale, max(1, radius*scale))
-            for j, value in enumerate(textwrap.wrap(MAP_DESCRIPTIONS[i], 32)):
-                text(value, (rect.x+12, rect.y+139+j*16), 12, muted)
+            chosen = i == world.map_index
+            hot = canvas.hover(rect)
+            fill = T.mix(T.RAISED, T.ACCENT, .12) if chosen else (T.HOVER if hot else T.RAISED)
+            canvas.panel(rect, color=fill, border=accent if chosen else (T.BORDER_HI if hot else T.BORDER), radius=9)
+            text(f'{i+1:02}', (rect.x+12, rect.y+8), 14, accent if chosen else T.FAINT, 'head')
+            text(MAPS[i][0], (rect.x+38, rect.y+8), 14, ink, 'head')
+            self.draw_minimap(canvas, i, pg.Rect(rect.x+12, rect.y+32, rect.w-24, 86), chosen or hot)
+            for j, value in enumerate(textwrap.wrap(MAP_DESCRIPTIONS[i], 36)[:2]):
+                text(value, (rect.x+12, rect.y+124+j*15), 11, muted, 'head')
+        self.draw_matchup(canvas, world)
         for name, label in (('play', 'Resume match' if world.time else 'Start match'),
-                            ('new', 'New seed & start'), ('teams', 'Teams & presets'), ('orders', 'Team instructions'), ('stats', 'Career statistics'), ('quit', 'Quit')):
-            button(self.buttons[name], label)
-        names = [team['name'] if team else 'Random draft' for team in world.team_presets]
-        text(f'CURRENT MATCH:  Cyan / {names[0]}    vs    Coral / {names[1]}', (56, 650), 14, accent)
-        text(f'{world.map_name}  |  Seed {world.seed}  |  Match time {world.time:.1f}s  |  Simulation paused in menus', (56, 775), 14, muted)
-        text('Esc opens this menu during play. Enter starts or resumes. X in the arena exits.', (56, 810), 14, muted)
+                            ('new', 'New seed & start'), ('teams', 'Teams & presets'), ('tournament', 'Tournament'),
+                            ('orders', 'Team instructions'), ('stats', 'Career statistics'), ('quit', 'Quit')):
+            canvas.button(self.buttons[name], label, 'primary' if name == 'play' else ('danger' if name == 'quit' else 'normal'),
+                          size=15, align='center')
+        if self.tournament.t is not None and not self.tournament.t.finished():
+            b = self.buttons['tournament']
+            canvas.circle(T.AMBER, (b.right-10, b.y+10), 4)   # a tournament is in progress
+        text(f'{world.map_name}  |  Seed {world.seed}  |  Match time {world.time:.1f}s  |  Simulation paused in menus', (56, 784), 13, muted)
+        text('Esc opens this menu during play. Enter starts or resumes. X in the arena exits.', (56, 812), 13, muted)
+
+    def draw_minimap(self, canvas, i, box, bright):
+        """The arena in miniature with the match's rock style and the two team walls."""
+        w, h = MAP_SIZES[i]
+        scale = min(box.w/w, box.h/h)
+        origin = pg.Vector2(box.centerx-w*scale/2, box.y+(box.h-h*scale)/2)
+        field = pg.Rect(round(origin.x), round(origin.y), round(w*scale), round(h*scale))
+        canvas.rect((10, 16, 28), field, border_radius=4)
+        for side, color in ((0, T.TEAMS[0]), (1, T.TEAMS[1])):
+            x = field.x+1 if side == 0 else field.right-3
+            canvas.rect(T.dim(color, .9 if bright else .6), (x, field.y+4, 2, field.h-8))
+        fill, edge = ((40, 56, 74), (110, 134, 158)) if bright else ((32, 46, 62), (80, 100, 122))
+        if i in POLYGONS:
+            for points in POLYGONS[i]:
+                pts = [origin+pg.Vector2(p)*scale for p in points]
+                canvas.polygon(fill, pts)
+                canvas.polygon(edge, pts, 1)
+        else:
+            for x, y, radius in MAPS[i][1]:
+                c = origin+pg.Vector2(x, y)*scale
+                canvas.circle(fill, c, max(1, radius*scale))
+                canvas.circle(edge, c, max(1, radius*scale), 1)
+        canvas.rect(T.BORDER, field, 1, border_radius=4)
+
+    def draw_matchup(self, canvas, world):
+        """Current match-up: both teams' names, colours and lineups with class letters."""
+        panel = pg.Rect(56, 560, 1328, 136)
+        canvas.panel(panel, title='Current match', radius=10)
+        canvas.text('VS', (panel.centerx, panel.centery+8), 22, T.FAINT, 'head', 'center')
+        fighters = world.fighters
+        for side in (0, 1):
+            preset = world.team_presets[side]
+            color = T.TEAMS[side]
+            x0 = panel.x+24 if side == 0 else panel.centerx+60
+            canvas.rect(color, (x0-10, panel.y+36, 4, 80), border_radius=2)
+            canvas.text(preset['name'] if preset else 'Random draft', (x0, panel.y+34), 22, color, 'head')
+            canvas.text(('LEFT' if side == 0 else 'RIGHT')+' SIDE  /  '+T.TEAM_NAMES[side].title(),
+                        (x0, panel.y+64), 11, T.MUTED, 'head')
+            team = [f for f in fighters if f.team == side]
+            x = x0
+            for f in team:
+                chip = pg.Rect(x, panel.y+86, 112, 26)
+                canvas.rect(T.RAISED, chip, border_radius=6)
+                canvas.rect(T.BORDER, chip, 1, border_radius=6)
+                canvas.text(CLASS_SHORT[f.fighter_class], (chip.x+12, chip.centery), 11, CLASS_COLORS[f.fighter_class], 'head', 'center')
+                canvas.text(f.name[:11], (chip.x+24, chip.centery), 12, T.INK, 'head', 'midleft')
+                x += 118

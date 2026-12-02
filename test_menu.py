@@ -8,6 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 import pygame as pg
 from menu import MainMenu
+from stats_screen import REPORT_LINES
 from career_stats import CareerStore
 from simulation import World
 
@@ -33,8 +34,11 @@ class MenuTests(unittest.TestCase):
             self.assertIn('ALL SELECTED DATA', '\n'.join(menu.lines))
             self.assertIn('CHARACTER COMPARISON', '\n'.join(menu.lines))
             self.assertIn('MAP BREAKDOWN', '\n'.join(menu.lines))
+            self.assertTrue(menu.stats.tables['players'])          # v0.24 tables built from the same records
+            event = self.click(menu.stats.tab_rects()['report'])
+            menu.handle(event, event.pos)
             menu.handle(pg.event.Event(pg.MOUSEWHEEL, y=-500))
-            self.assertEqual(menu.scroll, len(menu.lines)-29)
+            self.assertEqual(menu.scroll, len(menu.lines)-REPORT_LINES)
             menu.handle(pg.event.Event(pg.MOUSEWHEEL, y=500))
             self.assertEqual(menu.scroll, 0)
             world.round_over = True

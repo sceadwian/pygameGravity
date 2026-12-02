@@ -1,6 +1,7 @@
 """Saved five-player presets and immutable match lineup snapshots."""
 import copy
 import json
+from theme import PALETTE_NAMES
 import os
 from pathlib import Path
 import random
@@ -76,6 +77,7 @@ class TeamStore:
                     raise ValueError('Invalid competitor list.')
                 if 'classes' in team and not valid_classes(team['classes']):
                     raise ValueError('Invalid class list (Assault, Healer or Tank for each player).')
+                if 'color' in team and team['color'] not in PALETTE_NAMES: raise ValueError('Unknown team colour.')
             assignments = data.get('assignments', [None, None])
             if (not isinstance(assignments, list) or len(assignments) != 2
                     or any(x is not None and (not isinstance(x, str) or x not in ids) for x in assignments)):
@@ -111,7 +113,7 @@ class TeamStore:
             if temp is not None and temp.exists(): temp.unlink()
         self.teams, self.assignments = copy.deepcopy(teams), assignments[:]
 
-    def save(self, name, members, team_id=None, classes=None):
+    def save(self, name, members, team_id=None, classes=None, color=None):
         name = name.strip()
         if not name or len(name) > 32: raise ValueError('Enter a team name of 1–32 characters.')
         validate_members(members, self.roster)
@@ -125,6 +127,11 @@ class TeamStore:
         changed = old is not None and (old['members'] != members or preset_classes(old) != classes)
         team = dict(id=old['id'] if old else uuid.uuid4().hex, name=name, members=members[:], classes=classes,
                     revision=old['revision']+int(changed) if old else 1)
+        # v0.23 team colour; like a rename, a new colour keeps the lineup revision.
+        color = color or (old or {}).get('color')
+        if color is not None:
+            if color not in PALETTE_NAMES: raise ValueError('Pick a colour from the palette.')
+            team['color'] = color
         teams = [team if t['id'] == team['id'] else t for t in self.teams]
         if not old: teams.append(team)
         # Editing a selected team may create an overlap. Keep the edit, but require
@@ -151,9 +158,9 @@ class TeamStore:
             raise
 
 
-def team_report(path, team, include_partial=False, include_manual=False):
+def team_report(path, team, include_partial=False, include_manual=False, version=None, arena=None):
     from telemetry_trends import load_observations, group_by, table
-    rows = [r for r in load_observations(path, include_partial=include_partial, include_manual=include_manual)
+    rows = [r for r in load_observations(path, version, arena, include_partial=include_partial, include_manual=include_manual)
             if r['context'].get('team_id') == team['id']]
     runs = {}
     for r in rows: runs.setdefault(r['run'], r)
@@ -163,7 +170,8 @@ def team_report(path, team, include_partial=False, include_manual=False):
     losses = len(complete)-wins-draws
     lines = [f'TEAM HISTORY: {team["name"]}',
              f'Current lineup revision: {team["revision"]} | History includes all revisions of this preset.',
-             f'Partial rounds: {include_partial} | Human-involved runs: {include_manual}', '',
+             f'Partial rounds: {include_partial} | Human-involved runs: {include_manual}'
+             + (f' | Version: {version}' if version else '')+(f' | Map: {arena}' if arena else ''), '',
              f'Completed: {len(complete)}   Wins: {wins}   Draws: {draws}   Losses: {losses}   Unfinished: {len(runs)-len(complete)}',
              'Win rate: '+(f'{100*wins/len(complete):.1f}%' if complete else '--'), '']
     if not rows:

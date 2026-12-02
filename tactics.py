@@ -2,7 +2,7 @@
 from pygame import Vector2 as V
 from rifle import clear_line, segment_circle, in_view
 from abilities import can_heal, shield_ready
-from fighter_classes import HEAL_RANGE
+from fighter_classes import HEAL_RANGE, RESTOCK_UNTIL
 
 MENTALITIES = ('Defensive', 'Balanced', 'Aggressive')
 SPACING = ('Compact', 'Balanced', 'Wide')
@@ -14,7 +14,7 @@ UNDER_FIRE = 1.5        # seconds a hit keeps a fighter feeling under fire
 SURPRISE_WINDOW = .5    # a hit from an unnoticed shooter may interrupt commitment
 # Engage/Reposition swap easily, so hold them long enough for a viewer to read.
 MIN_COMMIT = {'Engage': 2.5, 'Reposition': 2.5, 'Withdraw': 2.0, 'Regroup': 2.0, 'Heal teammate': 2.0,
-              'Shield teammate': 2.0}
+              'Shield teammate': 2.0, 'Restock medkit': 2.0}
 SHIELD_SPOT = 45        # where a shielding Tank wants to be: this far from its ward, toward the threats
 SHIELD_REACH = 130      # close enough to the ward to raise the shield for it
 DEFAULT_COMMIT = .9
@@ -36,6 +36,7 @@ def healer_bonus(world, f, target):
     if f.health > .7*f.max_health: return 0
     for h in world.fighters:
         if (h is not f and h.alive and h.team == f.team and h.fighter_class == 'Healer' and h.heal_pool > 0
+                and not h.medkit_restocking
                 and (h.pos-target).length() <= HEAL_RANGE*.85 and clear_line(world, target, h.pos)):
             return 90
     return 0
@@ -68,7 +69,7 @@ def choose_ward(world, f, radio, enemies):
 
 def choose_patient(world, f, radio, support):
     """Healer's pick: most hurt, reachable now, under fire, and close; one healer per patient."""
-    if f.fighter_class != 'Healer' or f.heal_pool <= 0: return None
+    if f.fighter_class != 'Healer' or f.heal_pool <= 0 or f.medkit_restocking: return None
     injured = [p for p in radio if p.max_health-p.health >= max(25, .15*p.max_health)
                and not any(q is not f and q.alive and q.heal_target is p for q in world.fighters)]
     def urgency(p):
@@ -196,6 +197,8 @@ def assess(world, f, dt, observed=False):
         scores['Engage'] -= 15
         scores['Heal teammate'] = (60+70*(1-patient.health/patient.max_health)+10*support+10*f.judgment
                                    if patient else -100)
+        # v0.22.1: an emptied medkit is worth more than wandering: settle in cover and let it refill.
+        scores['Restock medkit'] = 90+10*f.judgment if f.medkit_restocking else -100
     ward = None
     if f.fighter_class == 'Tank':
         ward = choose_ward(world, f, radio, enemies) if health >= .3 else None
@@ -223,7 +226,7 @@ def assess(world, f, dt, observed=False):
     current = scores.get(f.intention, -999)
     held = world.time-f.intent_since
     # A finished patient frees the Healer at once instead of holding a pointless commitment.
-    healed_out = f.intention in ('Heal teammate', 'Shield teammate') and current < 0
+    healed_out = f.intention in ('Heal teammate', 'Shield teammate', 'Restock medkit') and current < 0
     if choice != f.intention and (emergency or healed_out or held > MIN_COMMIT.get(f.intention, DEFAULT_COMMIT)):
         if emergency or scores[choice] > current+SWITCH_MARGIN or current < 0:
             f.intention, f.intent_since = choice, world.time
@@ -266,6 +269,14 @@ def assess(world, f, dt, observed=False):
                         +f'{ward.short_name} ({why}); shield {f.shield_hp:.0f}')
         else:
             f.reason = 'No one needs shielding; reassessing'
+    elif f.intention == 'Restock medkit':
+        goal = RESTOCK_UNTIL*f.heal_pool_max
+        if f.state == 'anchored' and not f.exposed and not under_fire:
+            f.reason = f'Medkit {f.heal_pool:.0f}/{goal:.0f}; holding still in cover to restock faster'
+        else:
+            f.reason = f'Medkit {f.heal_pool:.0f}/{goal:.0f}; '+('exposed, finding cover to restock' if f.exposed or under_fire
+                                                                 else 'landing to restock')
+        if low_ammo and not f.reload and f.ammo < f.magazine: f.reload_requested = True
     elif f.intention == 'Engage':
         f.reason = f'Target {close:.0f} units away; {len(ready)} ready allies nearby' if enemies else 'Lost sight of target; reassessing'
     else:
@@ -283,6 +294,9 @@ def assess(world, f, dt, observed=False):
                              and health >= .35 and danger <= 2+len(ready))
     if f.intention == 'Heal teammate':
         f.hold_anchor = bool(patient and can_heal(world, f, patient))
+    if f.intention == 'Restock medkit':
+        # Stay put while hidden and not being hit; move only to get out of sight.
+        f.hold_anchor = not f.exposed and not under_fire
     if support and f.intention == 'Engage' and enemies and health > .35 and not empty:
         if allies and all(p.state == 'drifting' or p.reload for p in allies): f.hold_anchor = True
     if f.fighter_class == 'Tank':
@@ -321,7 +335,7 @@ def destination_score(world, f, target, distance):
         separation = min((p.pos-target).length() for p in allies)
         spacing = -abs(separation-SPACING_DISTANCE[world.spacing[f.team]])*.22
         if separation < 55: spacing -= 160
-    if f.intention in ('Withdraw', 'Reload safely'):
+    if f.intention in ('Withdraw', 'Reload safely', 'Restock medkit'):
         return (-exposed*550+min(nearest, 900)*.35-travel*40+spacing+healer_bonus(world, f, target)
                 +tank_bonus(world, f, target))
     if buddy and buddy.alive:

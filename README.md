@@ -1,6 +1,6 @@
 # Gravity Arena — Movement and Rifle Lab
 
-Current version: **0.20.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
+Current version: **0.24.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
 
 The game now starts at a **main menu** with previews of all ten arenas. Select a map, then **Start match**, or draft a new roster and start. During play, click **Menu** or press **Esc** to pause the simulation and return here; **Resume match** continues the current match. **Quit** closes the application. Choosing a different map resets the match with the same seed and roster. Browsing maps does not create telemetry runs; recording begins when play starts.
 
@@ -46,7 +46,7 @@ Open **Teams & presets** from the main menu:
 1. Click **New preset**, enter a name, and choose five competitors. Search by name or ID; scroll the roster with the wheel. Click a selected competitor or a lineup row to remove them.
 2. Compare individual aim/grip/jump/judgment/aggression ratings and the lineup's average ratings. The last inspected competitor also shows career matches, hit rate, kills, and shots from completed AI-only games.
 3. Click **Save team**. Select a saved preset from the left to edit it later. A lineup edit creates a new revision under the same team identity; changing only its name preserves the revision.
-4. **Assign to Cyan** or **Assign to Coral**, then **Apply matchup / reset round**. Return to the main menu and start. Both sides can use saved teams; **Random Cyan/Coral** returns that side to a seeded random draft. Opposing lineups cannot share competitors, and random opponents exclude selected players.
+4. **Assign to left side** or **Assign to right side**, then **Apply matchup / reset round**. Return to the main menu and start. Both sides can use saved teams; **Random left/right** returns that side to a seeded random draft. Opposing lineups cannot share competitors, and random opponents exclude selected players.
 5. Click **Selected team statistics** to inspect wins/draws/losses, win rate, combat totals, weighted hit rate, damage/kills per alive minute, player performance while representing that team, lineup revisions, map/version groups, and recent matches. Scroll and use the partial/human-play filters as on the career page.
 
 Teams and next-match selections persist in `team_presets.json`. Back up this file together with `telemetry_runs/character_history.sqlite3`. Saving or assigning teams does not alter a live round; Apply explicitly resets it. At the next app launch, the saved assignments become the starting matchup. Rematches and map changes preserve active team presets. **N / New seed & start** preserves saved lineups while changing the simulation seed and redrafting any random sides.
@@ -64,10 +64,12 @@ This increment supports **five active competitors** per team, each with a class 
 | N | New seed; retain saved lineups and redraft any random sides |
 | S | Toggle character ratings and live match statistics; click a row to inspect |
 | 1–9 / 0 | Switch arena (0 selects arena 10); restart with the same lineup and seed |
+| H | Hide / show the end-of-match summary |
+| Tactics pills | Change a team's mentality, spacing or support during the match |
 | M | Cycle to the next arena |
-| Click a map tab | Select the arena; starts a fresh round |
-| Click a fighter | Inspect health, state, last action, rifle, kills, and damage |
-| Drag a slider | Change physics live |
+| Arena pill | Pick the arena from a list; starts a fresh round |
+| Click a fighter or its card | Inspect health, state, intention, rifle, kills, and damage |
+| Arena dials line, then drag a slider | Change physics live |
 | T | Toggle movement trails |
 | D | Show landing points, velocity lines, and front firing arcs for everyone |
 | F | Toggle automatic rifle fire; switching off clears airborne bullets |
@@ -76,18 +78,18 @@ This increment supports **five active competitors** per team, each with a class 
 
 The window can be resized. The whole interface scales to fit.
 
-The always-visible **Live Squads** table lists all ten fighters, current/max HP, shots fired, and actual hit percentage. `--` means no shots fired yet. Click a table row to inspect that fighter; eliminated fighters stay listed with 0 HP and their final statistics. S still opens the detailed ratings panel.
+The sidebar lists all ten fighters as cards: class letter, health bar (with a shield bar for Tanks and a medkit bar for Healers), HP, ammo or reload countdown, and kills. Click a card to inspect that fighter; eliminated fighters stay listed, dimmed. S still opens the detailed ratings panel.
 
 ## Play a character
 
-Select a living fighter in the arena or sidebar, then press **P** or click **Play selected fighter**. A gold ring and YOU label mark your character. Takeover keeps slow-motion settings and reduces faster playback to 1x; the other nine fighters remain autonomous. Use -/+ or the sidebar buttons to change speed at any time. Ammo counts appear beside each fighter and become amber countdowns during reloading.
+Select a living fighter in the arena or sidebar, then press **P** or click **Play this fighter**. A gold ring and YOU label mark your character. Takeover keeps slow-motion settings and reduces faster playback to 1x; the other nine fighters remain autonomous. Use -/+ or the sidebar buttons to change speed at any time. Ammo counts appear beside each fighter and become amber countdowns during reloading.
 
 - **Mouse:** aim and gradually turn your body. You must lead moving targets yourself; the forward-only firing arc still applies.
 - **Hold left mouse:** fire with the normal burst cadence. Only clicks inside the arena fire.
 - **Right mouse:** push off toward the cursor when anchored or sliding. Aim away from the surface. Launch precision still affects departure angle.
 - **Arrow keys:** small directional thruster corrections while drifting. Releasing them preserves momentum; thrust opposite your travel to slow down. Catches remain automatic and depend on grip and approach angle.
 - **Q:** start a full-length reload early; empty magazines reload automatically.
-- **P:** return your current fighter to AI. To switch fighters, select another sidebar row and press P.
+- **P:** return your current fighter to AI. To switch fighters, select another sidebar card and press P.
 
 Space still pauses. R remains rematch (not reload). S opens detailed stats and suppresses player input while open. UI clicks cannot fire. Switching away from the window pauses manual play; return and press Space to resume. Death stops your control; select another living fighter or restart. Restarting or changing maps clears takeover. Arrow movement is world-relative, not relative to facing.
 
@@ -161,14 +163,69 @@ Rifle and character checks also cover cover obstruction, teammate blocking, movi
 
 `simulation.py` contains physics and round state; `rifle.py` contains weapons, facing control, and projectile collisions; `arena_maps.py` defines the four layouts; `characters.py` adapts the read-only CSV; `main.py` contains rendering and controls. The wider roadmap is in `PROJECT_SPEC.md`.
 
-## Class polish, statistics and performance readout (v0.20.0)
+## Statistics screens (v0.24.0)
+
+**Career statistics** (main menu) and **Selected team statistics** (team builder) open in tabs:
+
+- **Players:** click a column heading to sort, again to reverse. Click a player to see their profile: their rates against the average, ratings, and their latest matches as a chart. `*` marks players with fewer than 5 matches.
+- **Classes:** what each class does per minute, and how each class spends its time (hover the coloured bar).
+- **Arenas / Versions** (career), **Revisions / Arenas** (team): sortable tables with a comparison chart for the sorted column.
+- **Trend:** how a number changed over time; pick the number with the chips at the top right.
+- **Team Overview:** record, form of the last 20 matches (hover a square for details), combat per minute, top players and results by opponent. **Matches** lists every match.
+- **Full report:** the complete text report as before.
+
+The chips under the title filter everything: partial rounds, human-involved matches, engine version and arena (click for the next value, right-click for the previous one).
+
+In a match, **S** shows the fighter table with health bars and ratings; click a row to select that fighter.
+
+## Tournament mode (v0.23.0)
+
+Open **Tournament** from the main menu.
+
+1. Tick 3 to 8 saved teams (teams that share a player cannot enter together), choose **Single league** or **Double league** (every pair twice, sides swapped), and the arenas to rotate through. Click **Start tournament**.
+2. The tournament screen shows the league table, every fixture and the next match. **Watch in arena** plays it on the normal match screen (orders start Balanced; change them with the tactics pills). **Simulate match** or **Simulate rest of league** plays without drawing.
+3. Win 3 points, draw 1, loss 0. Ties: survivor difference, then damage difference, then head-to-head. The top two meet in the final; a drawn final is replayed with sides swapped (up to 3 times), then more damage wins.
+4. The first finish of each match counts; rematches do not change it. The tournament is saved after every result in `tournament.json`, so you can close the game and continue later. An amber dot on the Tournament button means one is in progress. **Abandon tournament** (click twice) deletes it.
+
+The tournament uses the teams as they were when it started; editing a preset later does not change it.
+
+## Menu and team builder (v0.23.0)
+
+- **Main menu:** each arena card shows the real map in miniature. The Current match panel shows both teams, their colours and lineups.
+- **Team colours:** click **COLOUR** in the team builder to pick one of ten colours; a dot marks colours other teams use. If two teams in a match look too similar, the right side switches to a clearly different colour for that match.
+- **Team builder:** click a column heading to sort the roster (again to reverse). Ratings have shaded bars; lineup cards show empty slots.
+
+## Match screen (v0.22.0)
+
+- **Scoreboard** at the top: each team's name and how many fighters are still alive, with the match clock in the middle.
+- **Team tactics during the match:** under the scoreboard each team has three pills: **Mentality**, **Spacing** and **Support**. Click one to pick a new setting; it takes effect immediately. Hover a pill for a short explanation. The pills' outlines pulse softly until you first use them. Click the CYAN / CORAL TACTICS tag (or press G) for the full orders page.
+- **Arena pill** (centre): pick another map from its list; this resets the match.
+- **Sidebar:** speed and pause status, Orders / Menu / Rifles buttons, a card per fighter (class, health, shield or medkit, ammo, kills), and details of the selected fighter with the Play button.
+- **Arena dials** (launch power, grip, elasticity, traffic) are folded into one line at the bottom of the sidebar. Click it to open the sliders, click again to close.
+- **End of match:** a summary compares the teams (survivors, kills, damage, accuracy, healing, shield blocks) and names each team's top performer. R rematch, N new seed, S fighter stats, H hides or shows the summary.
+- On wide windows the screen uses the extra width; the arena keeps the map's shape and stays next to the sidebar.
+
+## UI makeover, part 1: sharp drawing and a new look (v0.21.0)
+
+- The game now draws every screen at your window's own resolution, so a maximised or large window stays sharp. The layout keeps its proportions and is centred, with dark margins if the window shape differs.
+- New look: dark navy panels with depth, a violet accent for buttons and selections, amber for messages, cyan and coral for the teams. Buttons light up when the mouse is over them and press down when clicked.
+- Headings and buttons use Bahnschrift; numbers and tables use Consolas.
+- The makeover finished with U4, the statistics screens (v0.24.0).
+
+## Healer medkit restock (v0.22.1)
+
+When a Healer's medkit runs dry it stops healing until the medkit is back to 30%. While restocking, the Healer looks for cover and holds still, because a Healer anchored out of sight refills twice as fast. Its card shows RESTOCK in amber.
+
+## Class polish, statistics and performance readout (v0.20.0, tuned in v0.20.1)
+
+- **v0.20.1 tuning:** Healer self-heal is slower and waits for 2 calm seconds. Tanks raise the shield mainly to cover a teammate, for themselves only when below 35% health under fire (or while reloading), and lower it as soon as no enemy is in sight, so they shoot more.
 
 - **Tank shield** lowered to **130–270 HP** (about 200 for an average Tank), so it can actually break.
-- **Healer medkit regen and self-heal:** an unused medkit refills at 3–5 HP/s (by healer fit) once it hasn't been used for 3 s, up to its maximum. A Healer who isn't beaming a teammate heals itself at half its beam rate, paid from the same medkit.
+- **Healer medkit regen and self-heal:** an unused medkit refills at 3–5 HP/s (by healer fit) once it hasn't been used for 3 s, up to its maximum. A Healer who isn't beaming a teammate heals itself at a quarter of its beam rate once it hasn't taken damage for 2 s (v0.20.1), paid from the same medkit.
 - **Thinner walls:** Bastion and Harbour wall strips are now **11 units** thick (were 22). Two hits on the same spot open a hole; in real fire, spread makes it take longer. Harbour's square islands are unchanged.
 - **Career statistics per minute:** Shots/m, K/min, Dmg/min and Launch/m use minutes alive (matches vary in length); Death% is deaths per run; Catch% is catches per launch. Team statistics show per-minute combat too, and the team builder shows Kills/min and Dmg/min.
 - **Class telemetry:** every match now saves damage taken, time per intention, kills by victim class, own shots stopped by shields; Healer self-heal, medkit regenerated, beam time, saves (a teammate beamed below 35% who is alive 10 s later) and medkit left; Tank lockout time, damage blocked while shielding a teammate, and braced bumps. The compilation report has a **CLASS PERFORMANCE** table (per-minute rates, intention shares, kills by victim class).
-- **Performance readout:** small grey numbers under the arena: frames per second, process CPU (100% = one core), milliseconds for simulation, drawing and scaling, simulation steps per frame, and render size vs window size. **F3** hides or shows it. The game draws a 1440×860 picture and stretches it to the window, so a maximised window (scale above 1.0) looks softer; drawing at the window's own resolution is planned for the UI makeover.
+- **Performance readout:** small grey numbers under the arena: frames per second, process CPU (100% = one core), milliseconds for simulation and drawing, simulation steps per frame, and the window size with its scale. **F3** hides or shows it. Since v0.21.0 everything is drawn at the window's own resolution, so a maximised window stays sharp.
 
 ## Tank (v0.19.0)
 

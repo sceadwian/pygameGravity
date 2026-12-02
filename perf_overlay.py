@@ -2,7 +2,7 @@
 
 Numbers are smoothed over about half a second: frames per second, milliseconds spent on the
 simulation, on drawing, and on scaling the picture to the window, process CPU use (100% = one
-core), and the render size versus the window size. A scale above 1.0 means the 1440x860 picture is
+core), and the render size versus the window size. (v0.21: drawn at native resolution now.) A scale above 1.0 meant the 1440x860 picture was
 stretched to fit the window, which is why a maximised window looks softer.
 """
 import os
@@ -49,17 +49,20 @@ class PerfMeter:
         self.totals = {}
         self.window_start, self.cpu_start = now, cpu
 
-    def draw(self, surface, font, render_size):
+    def draw(self, surface, font, scale=1.0, right=None, top=False):
+        """Drawn straight onto the window at its own resolution (v0.21: the whole interface is
+        painted at native resolution, so scale is the layout-to-window factor, 1.0 at 1440x860)."""
         if not self.visible: return
+        if isinstance(scale, tuple):  # older callers passed the 1440x860 render size
+            scale = min(surface.get_width()/scale[0], surface.get_height()/scale[1])
         s = self.shown
         w, h = surface.get_size()
-        scale = max(w/render_size[0], h/render_size[1])
         lines = [f'{s["fps"]:4.0f} fps  CPU {s["cpu"]:3.0f}%',
-                 f'sim {s["sim"]:4.1f}  draw {s["draw"]:4.1f}  scale {s["scale"]:4.1f} ms',
-                 f'{s["steps"]:.1f} steps/frame  {render_size[0]}x{render_size[1]} > {w}x{h} x{scale:.2f}']
-        # Right-aligned under the arena (its right edge is x=1088 of the 1440 render), clear of the sidebar.
-        right = w*1086/render_size[0]
-        y = h-4-len(lines)*14
+                 f'sim {s["sim"]:4.1f}  draw {s["draw"]:4.1f} ms  {s["steps"]:.1f} steps/frame',
+                 f'window {w}x{h}  native x{scale:.2f}']
+        # Right-aligned under the arena (its right edge is x=1086 of the layout), clear of the sidebar.
+        if right is None: right = w*1086/1440
+        y = 6 if top else h-4-len(lines)*14  # top: menu pages, whose bottom rows hold buttons
         for line in lines:
             image = font.render(line, True, (98, 118, 138))
             surface.blit(image, (right-image.get_width(), y))
