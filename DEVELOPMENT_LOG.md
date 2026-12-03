@@ -1,8 +1,89 @@
 # Development log
 
-Current version: **0.24.0**. Application version lives in `version.py` and appears in the window title and sidebar.
+Current version: **0.27.0**. Application version lives in `version.py` and appears in the window title and sidebar.
 
 Record each user-visible development increment here, newest first, with its version, date, changes, and validation. Keep `version.py` synchronized. Earlier version numbers below were assigned retrospectively from this project's development history; they do not represent Git tags or published releases.
+
+## 0.27.0 — 2026-12-03
+
+Reactions, step C of the team looks work. A concept sheet (`ui_screens_v0_26/concept_reactions.png`) showed six reactions. The user chose the three that read best at match size.
+
+- **Hit flinch:** for 0.3 s after a bullet lands, the body twists away from the shooter, shifts a little away from the shot, and snaps its head back. A small spark shows on the side that was hit. It is read from `last_hit_time` and `last_hit_by`.
+- **Reload:** while `reload` runs (7.5 s), the rifle swings across the chest. The free hand pulls the old magazine, fetches a fresh one from the hip, brings it up and seats it.
+  - At the start, the spent magazine is thrown back and to the right. It drifts off spinning and fades over 2.5 s.
+  - These magazines exist only in the drawing.
+- **Medkit empty:** while a Healer restocks, the cross on the pack turns amber and blinks.
+- **Not built** (shown on the sheet, too faint at match size): the badly-hurt look, sparks from a broken Tank shield, and a fist after a kill.
+- **Drawing only:** `PoseTracker.reactions()` and `spent_mags()` read the world and keep their own memory, but never write to the world. Spin direction comes from the fighter number, not the random generator.
+- **Validation:** 127 tests passed. New tests in `test_fighter_art.py` check that:
+  - every reaction draws for every class
+  - a flinch moves away from the shot
+  - over 30 s the tracker reports flinches and reloads, drops magazines, and leaves fighters and the random state untouched
+
+  All-Assault outcome hash unchanged (`09ce3672…f7c9c4`).
+
+## 0.26.0 — 2026-12-02
+
+Team kits, step A of the team looks work, built from the concept sheet the user approved (`ui_screens_v0_26/concept_team_kits.png`).
+
+- **A kit per saved team:** colour (as before), a **trim colour** and a **helmet pattern**.
+  - Trims: Dark (a darker shade of the team colour, the look before v0.26), White, Black, or any palette colour.
+  - Patterns: stripe, split, chevron, band, dots, plain.
+  - The trim shows on the helmet pattern and across the back of the shoulders.
+- **Saved in `team_presets.json`** as optional `trim` and `pattern` fields (still schema 1). Teams saved before v0.26 keep working with Dark trim and a stripe. Changing the kit keeps the lineup revision, like a colour change.
+- **Team builder:** the COLOUR button is now **KIT**. It opens one picker with:
+  - a live preview (Assault, Healer and Tank at 3x and at true size)
+  - the team colour swatches
+  - the trims
+  - the helmet patterns, each drawn in the team's kit
+
+  The picker stays open while you choose and closes on a click outside. A trim too close to the team colour (distance under 90) is struck through and refused. Picking a colour that would hide the current trim resets the trim to Dark. Saved teams in the list show their trim as a ring around the colour dot.
+- **In a match:** each side wears its kit. The clash rule is unchanged: if both teams are too alike, the right side moves to another colour. It keeps its trim and pattern, unless the trim would vanish on the new colour, in which case it falls back to Dark. Random drafts wear the Dark trim with a stripe. Tournament snapshots carry the kit with the team.
+- **Tank plates:** on a team coloured like the usual gold plates (Gold), the Tank's shoulder plates turn silver so the class still shows.
+- **Drawing only:** the kit never reaches the simulation.
+- **Validation:** 124 tests passed. The new `test_team_kits.py` covers:
+  - saving a kit without bumping the revision, and keeping it when it is left out
+  - refusing bad trims and patterns, and an unknown pattern in the file
+  - match kits following the clash rule
+  - the pattern list matching the drawing code
+  - silver Tank plates on Gold
+
+  All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Screenshots are in `ui_screens_v0_26/`.
+
+## 0.25.0 — 2026-12-02
+
+Fighter bodies, step B of the team looks work. The user chose a top-down view (the match is watched from above) at size A, after two concept sheets: a side view, which was turned down, and the top-down one.
+
+- **Bodies seen from above** (`fighter_art.py`) replace the circle with side marks:
+  - a helmet in the team colour, with a trim stripe and a dark visor showing where the fighter looks
+  - shoulders in the team colour
+  - arms and weapon that follow the aim
+  - legs that show the physics
+- **Class shapes:**
+  - Assault: long rifle and a slim pack.
+  - Healer: white med-pack with a green cross on the back and a shorter carbine; reaches out an arm with the emitter while healing.
+  - Tank: broader shoulders with gold shoulder plates, a forearm projector, and a bigger back pack.
+- **Poses**, read from what the sim already tracks:
+  - On a wall: legs point at the wall.
+  - Catch: about 0.3 s after landing, legs compressed and a hand reaching to the wall.
+  - Skid: while sliding, legs braced and a hand dragging.
+  - Push-off: for 0.35 s after leaving a wall, body stretched along the flight path with the arms tucked.
+  - Drifting: legs trail behind the motion.
+  - Tumble: when spinning fast, arms and legs spread.
+  - Down: limp and grey, fading out over 3 s, replacing the old cross.
+  - Firing: muzzle flash and a small recoil.
+  - Healing and shield up: shown on top of the current pose.
+  - A hit still flashes the body white.
+- **Kit:** each team has a main colour, a trim colour and a helmet pattern. For now every team uses its palette colour with a darker trim and a stripe. Step A will let teams choose the trim and a pattern (stripe, split, chevron, band, dots, plain), and the drawing code already supports them.
+- **How it's drawn:** each body is drawn at 3x on a small surface, then scaled down for smooth edges, at about 0.2 ms per fighter. The `PoseTracker` only remembers when each fighter last changed state, for drawing. It never writes to the world.
+- **Removed:** the green anchor tick and the separate rifle line. The legs and the drawn weapon now show both.
+- **Validation:** 119 tests passed. The new `test_fighter_art.py` covers:
+  - every class, pose and action draws at three scales
+  - every kit pattern draws
+  - the angle helper
+  - over 12 simulated seconds, the tracker sees on-wall, push-off, drifting and catch poses and never changes a fighter or the random state
+
+  All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Screenshots are in `ui_screens_v0_25/`.
 
 ## 0.24.0 — 2026-12-02
 

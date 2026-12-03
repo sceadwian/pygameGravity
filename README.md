@@ -1,6 +1,6 @@
 # Gravity Arena — Movement and Rifle Lab
 
-Current version: **0.24.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
+Current version: **0.27.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
 
 The game now starts at a **main menu** with previews of all ten arenas. Select a map, then **Start match**, or draft a new roster and start. During play, click **Menu** or press **Esc** to pause the simulation and return here; **Resume match** continues the current match. **Quit** closes the application. Choosing a different map resets the match with the same seed and roster. Browsing maps does not create telemetry runs; recording begins when play starts.
 
@@ -162,6 +162,37 @@ The smoke run uses an offscreen display, runs six simulated seconds, and writes 
 Rifle and character checks also cover cover obstruction, teammate blocking, moving-target hits, reloads, recoil, disabling weapons, repeatable combat, stat mappings, deaths, round completion, and preservation of the source CSV. `balance_check.py` runs eight seeded rounds and prints pacing statistics.
 
 `simulation.py` contains physics and round state; `rifle.py` contains weapons, facing control, and projectile collisions; `arena_maps.py` defines the four layouts; `characters.py` adapts the read-only CSV; `main.py` contains rendering and controls. The wider roadmap is in `PROJECT_SPEC.md`.
+
+## Reactions (v0.27.0)
+
+- **Hit:** the fighter flinches away from the shot, with a spark on the side that was hit.
+- **Reloading:** the rifle comes across the chest and the hands swap the magazine. The empty magazine drifts away.
+- **Healer restocking:** the cross on the pack blinks amber while the medkit is empty.
+
+## Team kits (v0.26.0)
+
+In **Teams & presets**, the **KIT** button next to the team name opens the kit picker:
+
+- **Team colour**, as before.
+- **Trim:** Dark, White, Black or a palette colour. It shows on the helmet and across the back of the shoulders. A trim too close to the team colour is struck through.
+- **Helmet pattern:** stripe, split, chevron, band, dots or plain.
+
+A preview shows the kit on an Assault, a Healer and a Tank, at close-up and at true size. Click outside the picker to close it, then **Save team** to keep the kit. If two teams' colours clash, the right side still switches colour, but keeps its trim and pattern.
+
+## Fighter bodies (v0.25.0)
+
+Fighters are drawn from above:
+
+- **Facing:** the visor and the weapon show where a fighter is looking and aiming.
+- **Class:** a white med-pack with a green cross means Healer; gold shoulder plates mean Tank.
+- **Legs:** they show what the physics is doing:
+  - toward the wall when anchored
+  - compressed on a catch
+  - braced in a skid
+  - stretched out on a push-off
+  - trailing in flight
+  - spread in a tumble
+- **Downed fighters** drift limp and grey, then fade out.
 
 ## Statistics screens (v0.24.0)
 

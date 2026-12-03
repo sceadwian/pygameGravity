@@ -2,6 +2,7 @@
 import sqlite3
 import pygame as pg
 import theme as T
+import fighter_art as art
 from characters import load_roster
 from teams import TeamStore, preset_classes
 from telemetry_trends import load_observations, metrics
@@ -25,8 +26,20 @@ def header_rect(i):
     return pg.Rect(x, 218, right-x, 28)
 
 
+# Kit picker (v0.26): one popup under the KIT button with colour, trim, helmet pattern and a preview.
+KIT_BOX = pg.Rect(700, 205, 692, 306)
+
+
 def swatch_rect(i):
-    return pg.Rect(1048+(i % 5)*68, 215+(i//5)*46, 64, 42)
+    return pg.Rect(916+(i % 5)*94, 234+(i//5)*34, 90, 30)
+
+
+def trim_rect(i):
+    return pg.Rect(916+(i % 7)*67, 324+(i//7)*30, 64, 26)
+
+
+def pattern_rect(i):
+    return pg.Rect(916+i*78, 404, 74, 76)
 
 
 class TeamBuilder:
@@ -49,6 +62,7 @@ class TeamBuilder:
         self.name_box = pg.Rect(994, 171, 256, 36)
         self.color_button = pg.Rect(1258, 171, 126, 36)
         self.color = None          # draft team colour (palette name); None: suggest a free one
+        self.trim = self.pattern = None   # draft kit trim / helmet pattern; None: the defaults
         self.color_open = False
         self.sort, self.sort_desc = 'name', False
         self.saved_area = pg.Rect(56, 220, 236, 450)
@@ -88,6 +102,36 @@ class TeamBuilder:
         taken = self.colors_taken()
         return next((n for n in T.PALETTE_NAMES if n not in taken), T.PALETTE_NAMES[0])
 
+    def draft_trim(self):
+        return self.trim or T.DEFAULT_TRIM
+
+    def draft_pattern(self):
+        return self.pattern or T.DEFAULT_PATTERN
+
+    def draft_kit(self):
+        return art.kit_for(T.color_of(self.draft_color()), T.trim_rgb(self.draft_trim()), self.draft_pattern())
+
+    def pick_kit(self, mouse):
+        """A click inside the open kit picker: colour, trim or pattern."""
+        for i, name in enumerate(T.PALETTE_NAMES):
+            if swatch_rect(i).collidepoint(mouse):
+                self.color = name
+                self.message = f'Team colour {name}. Save team to keep it.'
+                if T.trim_clash(name, self.draft_trim()):
+                    self.message = f'Team colour {name}; {self.draft_trim()} trim is too close to it, so the trim is back to Dark.'
+                    self.trim = T.DEFAULT_TRIM
+        for i, name in enumerate(T.TRIM_NAMES):
+            if trim_rect(i).collidepoint(mouse):
+                if T.trim_clash(self.draft_color(), name):
+                    self.message = f'{name} trim is too close to {self.draft_color()}: it would not show. Pick another.'
+                else:
+                    self.trim = name
+                    self.message = f'Trim {name}. Save team to keep it.'
+        for i, name in enumerate(T.PATTERNS):
+            if pattern_rect(i).collidepoint(mouse):
+                self.pattern = name
+                self.message = f'Helmet pattern {name}. Save team to keep it.'
+
     def saved(self):
         return sorted(self.store.teams, key=lambda t: t['name'].casefold())
 
@@ -95,6 +139,7 @@ class TeamBuilder:
         self.team_id, self.name, self.members = team['id'], team['name'], team['members'][:]
         self.classes = preset_classes(team)
         self.color = team.get('color')
+        self.trim, self.pattern = team.get('trim'), team.get('pattern')
         self.message = f'Editing {team["name"]} / lineup revision {team["revision"]}.'
 
     def saved_draft(self):
@@ -147,12 +192,10 @@ class TeamBuilder:
                 self.scroll = max(0, min(max(0, len(self.filtered())-18), self.scroll-event.y*3))
         if event.type != pg.MOUSEBUTTONDOWN or event.button != 1 or mouse is None: return
         if self.color_open:
-            # The colour picker is open: a click picks a swatch or just closes it.
-            self.color_open = False
-            for i, name in enumerate(T.PALETTE_NAMES):
-                if swatch_rect(i).collidepoint(mouse):
-                    self.color = name
-                    self.message = f'Team colour {name}. Save team to keep it.'
+            # The kit picker is open: a click inside picks colour, trim or pattern and keeps it open;
+            # a click outside closes it.
+            if KIT_BOX.collidepoint(mouse): self.pick_kit(mouse)
+            else: self.color_open = False
             return
         if self.color_button.collidepoint(mouse):
             self.color_open = True
@@ -188,12 +231,13 @@ class TeamBuilder:
             if not rect.collidepoint(mouse): continue
             if action == 'new':
                 self.team_id, self.name, self.members, self.classes = None, '', [], []
-                self.color = None
+                self.color = self.trim = self.pattern = None
                 self.focus = 'name'
                 self.message = 'New preset. Pick five competitors and enter a unique team name.'
             elif action == 'clear': self.members, self.classes = [], []
             elif action == 'save':
-                self.select(self.store.save(self.name, self.members, self.team_id, self.classes, self.draft_color()))
+                self.select(self.store.save(self.name, self.members, self.team_id, self.classes, self.draft_color(),
+                                            self.draft_trim(), self.draft_pattern()))
                 self.message = 'Saved. Assign this preset to the left or right side below.'
             elif action == 'random_classes':
                 mode = RANDOM_MODES[(RANDOM_MODES.index(self.store.random_classes)+1) % len(RANDOM_MODES)]
@@ -222,7 +266,7 @@ class TeamBuilder:
         text('SAVED PRESETS / wheel to scroll', (56, 145), 12, muted, 'head')
         text('SEARCH COMPETITORS / name or ID', (318, 145), 12, muted, 'head')
         text('TEAM NAME', (994, 145), 12, muted, 'head')
-        text('COLOUR', (1258, 145), 12, muted, 'head')
+        text('KIT', (1258, 145), 12, muted, 'head')
         for rect, value, focus, placeholder in ((self.search_box, self.query, 'search', 'Search all competitors...'),
                                                  (self.name_box, self.name, 'name', 'Name your team...')):
             canvas.input(rect, value, placeholder, self.focus == focus)
@@ -231,15 +275,19 @@ class TeamBuilder:
         hot = canvas.hover(r) or self.color_open
         canvas.rect(T.HOVER if hot else T.RAISED, r, border_radius=T.RADIUS)
         canvas.rect(mine if hot else T.BORDER, r, 1, border_radius=T.RADIUS)
-        canvas.circle(mine, (r.x+18, r.centery), 8)
+        trim = T.trim_rgb(self.draft_trim()) or T.mix(mine, (12, 18, 30), .62)
+        canvas.circle(trim, (r.x+18, r.centery), 10)
+        canvas.circle(mine, (r.x+18, r.centery), 7)
         text(self.draft_color(), (r.x+32, r.centery), 14, ink, 'head', 'midleft')
         d = 1 if not self.color_open else -1
         canvas.polygon(mine, [(r.right-17, r.centery-2*d), (r.right-9, r.centery-2*d), (r.right-13, r.centery+3*d)])
         for i, team in enumerate(self.saved()[self.saved_scroll:self.saved_scroll+15]):
             rect = pg.Rect(56, 220+i*30, 236, 28)
             canvas.button(rect, '   '+team['name'][:23], active=team['id'] == self.team_id, size=14)
-            canvas.circle(T.color_of(team.get('color') or 'Cyan') if team.get('color') else T.FAINT,
-                          (rect.x+16, rect.centery), 5)
+            dot = T.color_of(team['color']) if team.get('color') else T.FAINT
+            ring = T.trim_rgb(team.get('trim'))
+            if ring and team.get('color'): canvas.circle(ring, (rect.x+16, rect.centery), 7)
+            canvas.circle(dot, (rect.x+16, rect.centery), 5)
         if not self.store.teams: text('No saved presets yet.', (64, 232), 14, muted)
         canvas.panel((310, 216, 666, 470), radius=8)
         for i, (key, label, x) in enumerate(COLUMNS):
@@ -326,18 +374,55 @@ class TeamBuilder:
         x += text('vs', (x, 754), 13, muted, 'head')+14
         text(choices[1]['name'] if choices[1] else 'Random draft', (x, 753), 15, colors[1], 'head')
         text(self.message[:105], (310, 804), 12, T.AMBER)
-        if self.color_open:
-            taken = self.colors_taken()
-            box = swatch_rect(0).unionall([swatch_rect(i) for i in range(len(T.PALETTE))]).inflate(16, 40)
-            box.y -= 12
-            canvas.panel(box, color=T.BG_TOP, border=T.BORDER_HI, radius=10)
-            text('TEAM COLOUR  /  dot: used by another team', (box.x+10, box.y+8), 10, muted, 'head')
-            for i, (name, rgb) in enumerate(T.PALETTE):
-                sr = swatch_rect(i)
-                chosen = name == self.draft_color()
-                hot = canvas.hover(sr)
-                canvas.rect(T.mix(T.RAISED, rgb, .22 if hot or chosen else .1), sr, border_radius=7)
-                canvas.rect(rgb if hot or chosen else T.BORDER, sr, 2 if chosen else 1, border_radius=7)
-                canvas.circle(rgb, (sr.centerx, sr.y+15), 8)
-                text(name, (sr.centerx, sr.bottom-10), 11, ink if hot or chosen else muted, 'head', 'center')
-                if name in taken: canvas.circle(T.MUTED, (sr.right-8, sr.y+8), 3)
+        if self.color_open: self.draw_kit(canvas, text)
+
+    def draw_kit(self, canvas, text):
+        """The kit picker: preview on the left, colour / trim / helmet pattern on the right."""
+        ink, muted = T.INK, T.MUTED
+        box = KIT_BOX
+        canvas.rect(T.SHADOW, box.move(0, 6), border_radius=12)
+        canvas.panel(box, color=T.BG_TOP, border=T.BORDER_HI, radius=12)
+        kit, mine = self.draft_kit(), T.color_of(self.draft_color())
+        # Preview: Assault, Healer and Tank at 3x, then at true match size.
+        text('PREVIEW', (716, 218), 11, muted, 'head')
+        canvas.rect(T.mix(T.BG, T.SURFACE, .5), (712, 238, 186, 260), border_radius=8)
+        for j, cls in enumerate(('Assault', 'Healer', 'Tank')):
+            for scale, pos in ((3, (745+j*60, 350)), (1, (775+j*30, 452))):
+                art.draw(canvas.surface, canvas.at(pos), -90, canvas.scale*scale, cls, kit, 'drifting',
+                         class_color=CLASS_COLORS[cls])
+        text('true size', (805, 474), 10, T.FAINT, 'head', 'midtop')
+        # Colour.
+        taken = self.colors_taken()
+        text('TEAM COLOUR  /  dot: used by another team', (916, 216), 11, muted, 'head')
+        for i, (name, rgb) in enumerate(T.PALETTE):
+            sr = swatch_rect(i)
+            chosen, hot = name == self.draft_color(), canvas.hover(sr)
+            canvas.rect(T.mix(T.RAISED, rgb, .22 if hot or chosen else .08), sr, border_radius=6)
+            canvas.rect(rgb if hot or chosen else T.BORDER, sr, 2 if chosen else 1, border_radius=6)
+            canvas.circle(rgb, (sr.x+14, sr.centery), 7)
+            text(name, (sr.x+27, sr.centery), 12, ink if hot or chosen else muted, 'head', 'midleft')
+            if name in taken: canvas.circle(T.MUTED, (sr.right-8, sr.y+8), 3)
+        # Trim.
+        text('TRIM  /  helmet pattern and back of the shoulders', (916, 306), 11, muted, 'head')
+        for i, (name, rgb) in enumerate(T.TRIMS):
+            tr = trim_rect(i)
+            swatch = rgb or T.mix(mine, (12, 18, 30), .62)
+            off = T.trim_clash(self.draft_color(), name)
+            chosen, hot = name == self.draft_trim(), canvas.hover(tr) and not off
+            canvas.rect(T.mix(T.RAISED, swatch, .2) if hot or chosen else T.RAISED, tr, border_radius=6)
+            canvas.rect(T.INK if chosen else (T.BORDER_HI if hot else T.BORDER), tr, 2 if chosen else 1, border_radius=6)
+            canvas.circle(T.BORDER_HI, (tr.x+12, tr.centery), 7)
+            canvas.circle(swatch, (tr.x+12, tr.centery), 6)
+            text(name, (tr.x+22, tr.centery), 10, T.FAINT if off else (ink if hot or chosen else muted), 'head', 'midleft')
+            if off: canvas.line(T.FAINT, (tr.x+5, tr.centery), (tr.right-5, tr.centery))
+        # Helmet pattern: each chip shows the helmet in this kit.
+        text('HELMET PATTERN', (916, 388), 11, muted, 'head')
+        for i, name in enumerate(T.PATTERNS):
+            pr = pattern_rect(i)
+            chosen, hot = name == self.draft_pattern(), canvas.hover(pr)
+            canvas.rect(T.HOVER if hot or chosen else T.RAISED, pr, border_radius=7)
+            canvas.rect(T.INK if chosen else T.BORDER, pr, 2 if chosen else 1, border_radius=7)
+            art.draw(canvas.surface, canvas.at((pr.centerx, pr.y+36)), -90, canvas.scale*1.8, 'Assault',
+                     dict(kit, pattern=name), 'drifting')
+            text(name, (pr.centerx, pr.bottom-9), 11, ink if hot or chosen else muted, 'head', 'center')
+        text('Click outside to close. Save team to keep the kit.', (916, 488), 11, T.FAINT, 'head')

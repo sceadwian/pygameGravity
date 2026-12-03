@@ -32,6 +32,7 @@ from menu import MainMenu
 from perf_overlay import PerfMeter
 from paint import Painter
 import theme as T
+import fighter_art as art
 
 pg.init()
 SIZE = (1440, 860)
@@ -77,6 +78,7 @@ dragging = None
 fire_held = False
 focused = True
 tournament_match = None   # fixture index while a tournament match is being watched (v0.23)
+poses = art.PoseTracker()   # v0.25: drawing-only memory of launches and landings
 
 
 def save_simulated(sim_world, run):
@@ -575,17 +577,20 @@ def draw():
         tail = p-bullet.vel.normalize()*22
         line(TEAMS[bullet.owner.team], tail, p, 2)
         line((255, 249, 213), p-bullet.vel.normalize()*7, p, 2)
+    # v0.26 team kits: colour, trim and helmet pattern of each side (theme.set_match_colors).
+    kits = [art.kit_for(TEAMS[i], T.trim_rgb(T.TEAM_KITS[i][0]), T.TEAM_KITS[i][1]) for i in (0, 1)]
+    for pos, angle, alpha in poses.spent_mags(world):   # v0.27: magazines dropped at a reload
+        art.draw_mag(canvas.surface, canvas.at(OFFSET+pos), angle, canvas.scale, alpha)
     for idx, f in enumerate(world.fighters):
         color = TEAMS[f.team]
         p = OFFSET+f.pos
         if not f.alive:
             if f.death_age < 3:
-                fade = max(0, 1-f.death_age/3)
-                dead_color = tuple(int(c*.45*fade) for c in color)
-                canvas.circle(dead_color, p, 10, 2)
-                axis = pg.Vector2(12, 0).rotate(f.angle)
-                line(dead_color, p-axis, p+axis, 2)
-                line(dead_color, p-axis.rotate(90), p+axis.rotate(90), 2)
+                # v0.25: a downed fighter drifts limp and greyed, fading out over three seconds.
+                pose, face, legs = poses.pose(world, f)
+                art.draw(canvas.surface, canvas.at(p), face, canvas.scale, f.fighter_class, kits[f.team],
+                         pose, legs, dead=True, class_color=CLASS_COLORS[f.fighter_class],
+                         alpha=int(255*max(0, 1-f.death_age/3)))
             continue
         if trails and len(f.trail) > 1:
             for j in range(1, len(f.trail)):
@@ -639,24 +644,16 @@ def draw():
             # Fainter, wider lines mark the edges of the view cone (what the fighter can notice).
             for edge in (-VIEW_HALF_ANGLE, VIEW_HALF_ANGLE):
                 line((52, 72, 86), p+facing(f).rotate(edge)*20, p+facing(f).rotate(edge)*58, 1)
-        if f.state != 'drifting':
-            line((109, 244, 181), p-f.normal*10, p-f.normal*17, 4)
-        orientation = pg.Vector2(1, 0).rotate(f.angle)
-        side = orientation.rotate(90)
-        line(color, p-side*8-orientation*5, p-side*13+orientation*4, 4)
-        line(color, p+side*8-orientation*5, p+side*13+orientation*4, 4)
-        canvas.circle(T.dim(color, .16), p, 16)  # soft team-coloured glow under the body
-        canvas.circle((235, 245, 250) if f.flash else color, p, 11)
-        canvas.circle((18, 29, 44), p+orientation*5, 6)
-        line((202, 243, 255), p+orientation*7-side*3, p+orientation*7+side*3, 2)
+        # v0.25: a body seen from above (fighter_art.py). Legs show the physics; the visor,
+        # arms and weapon follow the aim. Purely drawing: the simulation is untouched.
+        pose, face, legs = poses.pose(world, f)
+        action = ('heal' if f.beam_target is not None else 'shield' if f.shield_raise > .3
+                  else 'fire' if settings.shooting and f.muzzle > 0 else None)
+        react = poses.reactions(world, f, face)     # v0.27: flinch, reload, empty medkit
+        art.draw(canvas.surface, canvas.at(p), face, canvas.scale, f.fighter_class, kits[f.team], pose, legs,
+                 action, flash=f.flash > 0, class_color=CLASS_COLORS[f.fighter_class],
+                 recoil=min(1, f.muzzle/.07) if settings.shooting else 0, react=react)
         if settings.shooting:
-            muzzle = p+f.aim*23
-            line((105, 120, 139), p+f.aim*7, muzzle, 5)
-            line((216, 226, 233), p+f.aim*15, muzzle, 2)
-            if f.muzzle > 0:
-                side_aim = f.aim.rotate(90)
-                canvas.polygon((255, 231, 145),
-                                [muzzle-side_aim*4, muzzle+f.aim*13, muzzle+side_aim*4])
             line((46, 59, 76), p+(-12, 18), p+(12, 18), 3)
             ratio = 1-f.reload/f.reload_duration if f.reload else f.ammo/f.magazine
             line((255, 205, 113) if f.reload else color,

@@ -48,6 +48,16 @@ CLASH_DISTANCE = 110                # colours closer than this are too alike to 
 TEAMS = [(70, 223, 222), (255, 140, 99)]
 TEAM_NAMES = ['CYAN', 'CORAL']
 
+# Team kits (v0.26): besides its colour, a saved team picks a trim colour and a helmet pattern.
+# 'Dark' is a darker shade of the team colour (the look before v0.26). PATTERNS matches
+# fighter_art.PATTERNS. A trim too close to the team colour would vanish, so it is refused.
+TRIMS = (('Dark', None), ('White', (238, 242, 248)), ('Black', (20, 24, 32)))+PALETTE
+TRIM_NAMES = tuple(name for name, _ in TRIMS)
+PATTERNS = ('stripe', 'split', 'chevron', 'band', 'dots', 'plain')
+DEFAULT_TRIM, DEFAULT_PATTERN = 'Dark', 'stripe'
+TRIM_CLASH = 90
+TEAM_KITS = [(DEFAULT_TRIM, DEFAULT_PATTERN), (DEFAULT_TRIM, DEFAULT_PATTERN)]   # live (trim, pattern) per side
+
 # Fonts: Bahnschrift for headings and controls, Consolas for numbers and aligned tables.
 FONTS = {'head': ('bahnschrift', 'segoeuisemibold', 'segoeui', 'arial'),
          'mono': ('consolas', 'couriernew')}
@@ -72,6 +82,27 @@ def clash(a, b):
     return a == b or sum((x-y)**2 for x, y in zip(color_of(a), color_of(b)))**.5 < CLASH_DISTANCE
 
 
+def trim_rgb(name):
+    """RGB of a trim name; None for 'Dark' (fighter_art then shades the team colour)."""
+    return dict(TRIMS).get(name)
+
+
+def trim_clash(color_name, trim_name):
+    rgb = trim_rgb(trim_name)
+    return rgb is not None and sum((x-y)**2 for x, y in zip(color_of(color_name), rgb))**.5 < TRIM_CLASH
+
+
+def match_kits(presets, names):
+    """(trim, pattern) for each side. A side moved to another colour by the clash rule keeps its
+    trim and pattern; only a trim that would vanish on the new colour falls back to Dark."""
+    kits = []
+    for p, name in zip(presets, names):
+        trim, pattern = (p or {}).get('trim'), (p or {}).get('pattern')
+        trim = trim if trim in TRIM_NAMES and not trim_clash(name, trim) else DEFAULT_TRIM
+        kits.append((trim, pattern if pattern in PATTERNS else DEFAULT_PATTERN))
+    return kits
+
+
 def match_colors(presets):
     """Colour names for (left, right). The left team keeps its colour; if the right team's
     colour is too close, it switches to the first palette colour that is not (Coral or Cyan first)."""
@@ -87,4 +118,5 @@ def set_match_colors(presets):
     names = match_colors(presets)
     TEAMS[:] = [color_of(n) for n in names]
     TEAM_NAMES[:] = [n.upper() for n in names]
+    TEAM_KITS[:] = match_kits(presets, names)
     return names

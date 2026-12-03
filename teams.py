@@ -1,7 +1,7 @@
 """Saved five-player presets and immutable match lineup snapshots."""
 import copy
 import json
-from theme import PALETTE_NAMES
+from theme import PALETTE_NAMES, TRIM_NAMES, PATTERNS, trim_clash
 import os
 from pathlib import Path
 import random
@@ -78,6 +78,8 @@ class TeamStore:
                 if 'classes' in team and not valid_classes(team['classes']):
                     raise ValueError('Invalid class list (Assault, Healer or Tank for each player).')
                 if 'color' in team and team['color'] not in PALETTE_NAMES: raise ValueError('Unknown team colour.')
+                if 'trim' in team and team['trim'] not in TRIM_NAMES: raise ValueError('Unknown kit trim.')
+                if 'pattern' in team and team['pattern'] not in PATTERNS: raise ValueError('Unknown helmet pattern.')
             assignments = data.get('assignments', [None, None])
             if (not isinstance(assignments, list) or len(assignments) != 2
                     or any(x is not None and (not isinstance(x, str) or x not in ids) for x in assignments)):
@@ -113,7 +115,7 @@ class TeamStore:
             if temp is not None and temp.exists(): temp.unlink()
         self.teams, self.assignments = copy.deepcopy(teams), assignments[:]
 
-    def save(self, name, members, team_id=None, classes=None, color=None):
+    def save(self, name, members, team_id=None, classes=None, color=None, trim=None, pattern=None):
         name = name.strip()
         if not name or len(name) > 32: raise ValueError('Enter a team name of 1–32 characters.')
         validate_members(members, self.roster)
@@ -132,6 +134,15 @@ class TeamStore:
         if color is not None:
             if color not in PALETTE_NAMES: raise ValueError('Pick a colour from the palette.')
             team['color'] = color
+        # v0.26 kit: trim colour and helmet pattern. Like the colour, they keep the lineup revision.
+        trim, pattern = trim or (old or {}).get('trim'), pattern or (old or {}).get('pattern')
+        if trim is not None:
+            if trim not in TRIM_NAMES: raise ValueError('Pick a trim from the list.')
+            if color and trim_clash(color, trim): raise ValueError(f'{trim} trim is too close to {color}: pick another.')
+            team['trim'] = trim
+        if pattern is not None:
+            if pattern not in PATTERNS: raise ValueError('Pick a helmet pattern from the list.')
+            team['pattern'] = pattern
         teams = [team if t['id'] == team['id'] else t for t in self.teams]
         if not old: teams.append(team)
         # Editing a selected team may create an overlap. Keep the edit, but require
