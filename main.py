@@ -21,6 +21,8 @@ import pygame as pg
 from simulation import World, Settings, WIDTH, HEIGHT, STEP
 from arena_maps import MAPS
 from rifle import facing, VIEW_HALF_ANGLE
+import roles as R
+import team_call
 from fighter_classes import (SHORT as CLASS_SHORT, COLORS as CLASS_COLORS, HEAL_RANGE,
                              SHIELD_RADIUS, SHIELD_HALF_ANGLE)
 from version import VERSION
@@ -160,6 +162,7 @@ def restart(new_seed=False, map_index=None, teams=None, seed=None, tournament_in
     global world, accumulator, fire_held, popover, summary_hidden, tournament_match
     mentalities = world.mentalities[:]
     spacing, support = world.spacing[:], world.support[:]
+    call_mode = world.call_mode[:]
     if seed is None: seed = world.seed+1 if new_seed else world.seed
     world = World(seed, settings,
                   world.map_index if map_index is None else map_index,
@@ -169,6 +172,8 @@ def restart(new_seed=False, map_index=None, teams=None, seed=None, tournament_in
     if tournament_index is None:
         world.mentalities = mentalities
         world.spacing, world.support = spacing, support
+        # v0.30: the call switch survives rematches and map changes; new teams get their default.
+        if teams is None: world.call_mode = call_mode
     telemetry.close('restart')
     accumulator = 0
     fire_held = False
@@ -285,7 +290,17 @@ def draw_top_bar():
         text(str(alive), (cx+sign*58, 31), 38, TEAMS[team], 'head', anchor)
         preset = world.team_presets[team]
         text((preset['name'] if preset else 'Random draft')[:20], (cx+sign*96, 24), 16, TEAMS[team], 'head', anchor)
-        text(T.TEAM_NAMES[team], (cx+sign*96, 43), 10, T.dim(TEAMS[team], .7), 'head', anchor)
+        name_w = text(T.TEAM_NAMES[team], (cx+sign*96, 43), 10, T.dim(TEAMS[team], .7), 'head', anchor)
+        L.pop(('call', team), None)
+        if world.call_mode[team] == team_call.AUTO:
+            call = world.calls[team]
+            w = 74 if call == 'Fall back' else 50
+            chip = pg.Rect(0, 36, w, 15)
+            if team == 0: chip.right = round(cx-96-name_w-8)
+            else: chip.x = round(cx+96+name_w+8)
+            fresh = world.time-world.call_since[team] < 1.2 and world.call_since[team] > 0
+            canvas.chip(chip, call.upper(), team_call.COLORS[call], filled=fresh, size=9)
+            L[('call', team)] = chip
     status = 'FINAL' if world.round_over else ('PAUSED' if paused else 'LIVE')
     clock_color = T.MUTED if world.round_over else (T.AMBER if paused else INK)
     text(fmt_time(world.time), (cx, 24), 18, clock_color, 'mono', 'center')
@@ -334,17 +349,36 @@ def draw_card(idx, f, r):
     chip = pg.Rect(r.x+46, cy-8, 18, 16)
     canvas.rect(T.mix(T.RAISED, cls_color, .22), chip, border_radius=4)
     text(CLASS_SHORT[f.fighter_class], chip.center, 10, cls_color, 'head', 'center')
+    if f.role != 'Free':
+        role_color = R.COLORS[f.role] if f.alive else T.FAINT
+        tag = pg.Rect(r.x+66, cy-8, 14, 16)
+        canvas.rect(T.mix(T.RAISED, role_color, .18), tag, border_radius=4)
+        # Shapes, not letters (A and H already mean Assault and Healer): Advance points at the enemy
+        # wall, Hold is a block, Flank a chevron toward its lane, Escort two linked dots, Support a ring.
+        tx, ty = tag.center
+        if f.role == 'Advance':
+            d = 1 if f.team == 0 else -1
+            canvas.polygon(role_color, [(tx-3*d, ty-4), (tx-3*d, ty+4), (tx+4*d, ty)])
+        elif f.role == 'Hold': canvas.rect(role_color, (tx-3, ty-3, 7, 7), border_radius=1)
+        elif f.role == 'Flank':
+            d = -1 if f.lane < 0 else 1
+            canvas.lines(role_color, False, [(tx-4, ty-2*d), (tx, ty+2*d), (tx+4, ty-2*d)], 2)
+        elif f.role == 'Escort':
+            canvas.line(role_color, (tx-3, ty+3), (tx+3, ty-3), 1)
+            canvas.circle(role_color, (tx-3, ty+3), 2)
+            canvas.circle(role_color, (tx+3, ty-3), 2)
+        else: canvas.circle(role_color, (tx, ty), 4, 2)
     if not f.alive:
-        text('OUT', (r.x+74, cy), 12, T.FAINT, 'head', 'midleft')
+        text('OUT', (r.x+84, cy), 12, T.FAINT, 'head', 'midleft')
         text(f'{f.kills}K', (r.right-9, cy), 12, T.FAINT, 'mono', 'midright')
         return
     ratio = f.health/f.max_health
-    canvas.bar((r.x+74, cy-5, 84, 5), ratio, T.GOOD if ratio > .35 else T.DANGER, T.PRESSED)
+    canvas.bar((r.x+84, cy-5, 74, 5), ratio, T.GOOD if ratio > .35 else T.DANGER, T.PRESSED)
     if f.fighter_class == 'Tank' and f.shield_max:
-        canvas.bar((r.x+74, cy+3, 84, 3), f.shield_hp/f.shield_max,
+        canvas.bar((r.x+84, cy+3, 74, 3), f.shield_hp/f.shield_max,
                    T.FAINT if f.shield_lockout else CLASS_COLORS['Tank'], T.PRESSED)
     elif f.fighter_class == 'Healer' and f.heal_pool_max:
-        canvas.bar((r.x+74, cy+3, 84, 3), f.heal_pool/f.heal_pool_max,
+        canvas.bar((r.x+84, cy+3, 74, 3), f.heal_pool/f.heal_pool_max,
                    T.AMBER if f.medkit_restocking else CLASS_COLORS['Healer'], T.PRESSED)
     text(f'{f.health:.0f}', (r.x+192, cy), 12, INK, 'mono', 'midright')
     text(f'R{f.reload:.1f}' if f.reload else f'{f.ammo}/{f.magazine}', (r.x+200, cy), 12,
@@ -358,11 +392,19 @@ def draw_inspector():
     y = L['inspect']
     line(T.BORDER, (x, y), (side.right-12, y))
     f = world.fighters[selected]
-    text(f.name[:20], (x, y+12), 18, TEAMS[f.team], 'head')
+    text(f.name[:20 if f.role == 'Free' else 11], (x, y+12), 18, TEAMS[f.team], 'head')
     canvas.chip((side.right-92, y+13, 80, 20), f.fighter_class.upper(), CLASS_COLORS[f.fighter_class], size=11)
+    if f.role != 'Free':
+        label = f.role.upper()
+        if f.role == 'Flank': label += ' TOP' if f.lane < 0 else ' LOW'
+        if f.role == 'Escort' and f.partner: label += ' '+f.partner.short_name[:3].upper()
+        canvas.chip((side.right-196, y+13, 98, 20), label, R.COLORS[f.role], size=11)
     if f.alive:
         x2 = x+text(f.intention.upper(), (x, y+42), 13, INK, 'head')+10
         text(f.state.upper(), (x2, y+44), 10, MUTED, 'head')
+        if world.call_mode[f.team] == team_call.AUTO:
+            call = world.calls[f.team]
+            canvas.chip((side.right-92, y+41, 80, 18), call.upper(), team_call.COLORS[call], size=10)
         reason = f.reason
     else:
         text('ELIMINATED', (x, y+42), 13, T.DANGER, 'head')
@@ -436,7 +478,10 @@ def draw_sidebar():
                   active=settings.shooting)
     for team in range(2):
         y = L[('group', team)]
-        text(T.TEAM_NAMES[team], (x, y+3), 12, TEAMS[team], 'head')
+        name_w = text(T.TEAM_NAMES[team], (x, y+3), 12, TEAMS[team], 'head')
+        if world.call_mode[team] == team_call.AUTO:
+            call = world.calls[team]
+            text('/  '+call.upper(), (x+name_w+8, y+4), 11, team_call.COLORS[call], 'head')
         alive = sum(f.alive and f.team == team for f in world.fighters)
         text(f'{alive}/5 alive', (side.right-12, y+4), 11, MUTED, 'head', 'topright')
     for idx, r in L['cards'].items():
@@ -525,6 +570,13 @@ def draw_tooltip():
                 canvas.tooltip(f'{T.TEAM_NAMES[team].title()} {label.lower()}: {hint}. Click to change; it applies at once.',
                                (r.x, r.bottom+6))
                 return
+        chip = L.get(('call', team))
+        if chip and canvas.hover(chip):
+            since = fmt_time(max(0, world.call_since[team]))
+            why = world.call_reason[team] or 'start of the match'
+            canvas.tooltip(f'{T.TEAM_NAMES[team].title()} team call: {world.calls[team]} since {since} ({why}). '
+                           'Auto; switch it off in Orders (G).', (chip.x, chip.bottom+6))
+            return
         if canvas.hover(L[('tag', team)]):
             canvas.tooltip('Team instructions. Click for the full orders page (G).', (L[('tag', team)].x, L[('tag', team)].bottom+6))
             return
@@ -596,10 +648,25 @@ def draw():
             for j in range(1, len(f.trail)):
                 dim = .12+.40*j/len(f.trail)
                 line(tuple(int(c*dim) for c in color), OFFSET+f.trail[j-1], OFFSET+f.trail[j], 2)
+        if (debug or idx == selected) and f.role == 'Hold' and f.home is not None:
+            # v0.28: the home zone (same rule as roles.zone_miss, without the landing allowance).
+            depth, band = world.width*R.HOLD_LINE, world.width*R.HOLD_BAND
+            x0 = depth-band if f.team == 0 else world.width-depth-band
+            y0, y1 = max(0, f.home.y-world.height*R.HOLD_LANE), min(world.height, f.home.y+world.height*R.HOLD_LANE)
+            canvas.rect(T.dim(R.COLORS['Hold'], .55), (OFFSET.x+x0, OFFSET.y+y0, 2*band, y1-y0), 1, border_radius=6)
+        if (debug or idx == selected) and f.role == 'Flank' and f.lane:
+            # v0.29: the flank lane, a band along the top or bottom edge.
+            x0, y0, x1, y1 = R.lane_rect(world, f)
+            canvas.rect(T.dim(R.COLORS['Flank'], .5), (OFFSET.x+x0, OFFSET.y+y0, x1-x0, y1-y0), 1, border_radius=6)
+        if (debug or idx == selected) and f.role == 'Escort' and f.partner and f.partner.alive:
+            # v0.29: the escort link, dashed, to the partner it guards.
+            a, b = p, OFFSET+f.partner.pos
+            for k in range(0, 24, 2):
+                line(T.dim(R.COLORS['Escort'], .75), a.lerp(b, k/24), a.lerp(b, (k+1)/24), 1)
         if debug or idx == selected:
             partner = f.support_target or f.regroup_target
             if partner and partner.alive:
-                line((103, 197, 146), p, OFFSET+partner.pos, 1)
+                if partner is not f.partner: line((103, 197, 146), p, OFFSET+partner.pos, 1)   # escort link shows instead
                 canvas.circle((103, 197, 146), OFFSET+partner.pos, 29, 1)
             if debug and len(f.planned_route) > 1:
                 for a, b in zip(f.planned_route, f.planned_route[1:]):

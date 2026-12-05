@@ -5,6 +5,7 @@ import theme as T
 import fighter_art as art
 from characters import load_roster
 from teams import TeamStore, preset_classes
+import roles as R
 from telemetry_trends import load_observations, metrics
 from fighter_classes import (CLASSES, DEFAULT_CLASS, RANDOM_MODES, RANDOM_MODE_LABELS, fit, best_fit,
                              COLORS as CLASS_COLORS)
@@ -12,6 +13,12 @@ from fighter_classes import (CLASSES, DEFAULT_CLASS, RANDOM_MODES, RANDOM_MODE_L
 
 def class_chip(i):
     return pg.Rect(1236, 252+i*32, 104, 26)
+
+
+def role_chip(i):
+    """v0.28: the role button on each lineup row (click cycles the roles; v0.29 right-click picks an
+    Escort's partner)."""
+    return pg.Rect(1150, 252+i*32, 82, 26)
 
 
 # Roster columns (v0.23): sort key, header, x. Click a header to sort; click again to reverse.
@@ -53,6 +60,8 @@ class TeamBuilder:
         self.query = ''
         self.members = []
         self.classes = []
+        self.roles = []            # v0.28: one role per member, in member order
+        self.partners = []         # v0.29: the member id each Escort guards (None for other roles)
         self.team_id = None
         self.inspected = None
         self.focus = 'search'
@@ -74,6 +83,7 @@ class TeamBuilder:
             'random_cyan': pg.Rect(536, 704, 225, 38), 'random_coral': pg.Rect(776, 704, 225, 38),
             'history': pg.Rect(1016, 704, 368, 38),
             'random_classes': pg.Rect(1016, 748, 368, 30),
+            'auto_roles': pg.Rect(1290, 221, 94, 24),
             'back': pg.Rect(56, 792, 236, 38), 'apply': pg.Rect(1054, 792, 330, 38),
         }
 
@@ -138,6 +148,8 @@ class TeamBuilder:
     def select(self, team):
         self.team_id, self.name, self.members = team['id'], team['name'], team['members'][:]
         self.classes = preset_classes(team)
+        self.roles = R.preset_roles(team)
+        self.partners = R.preset_partners(team, self.classes)
         self.color = team.get('color')
         self.trim, self.pattern = team.get('trim'), team.get('pattern')
         self.message = f'Editing {team["name"]} / lineup revision {team["revision"]}.'
@@ -145,22 +157,62 @@ class TeamBuilder:
     def saved_draft(self):
         team = self.store.get(self.team_id)
         if (not team or team['name'] != self.name.strip() or team['members'] != self.members
-                or preset_classes(team) != self.classes):
+                or preset_classes(team) != self.classes or R.preset_roles(team) != self.roles
+                or R.preset_partners(team, preset_classes(team)) != self.partners):
             raise ValueError('Save your team changes first.')
         return team
 
     def add_member(self, cid):
         self.members.append(cid)
         self.classes.append(DEFAULT_CLASS)
+        self.roles.append(R.DEFAULT_ROLE)
+        self.partners.append(None)
 
     def remove_member(self, i):
         self.classes.pop(i)
-        return self.members.pop(i)
+        self.roles.pop(i)
+        self.partners.pop(i)
+        gone = self.members.pop(i)
+        self.partners = R.fill_partners(self.roles, self.classes, self.members, self.partners)   # re-home Escorts
+        return gone
 
     def cycle_class(self, i):
         self.classes[i] = CLASSES[(CLASSES.index(self.classes[i])+1) % len(CLASSES)]
         c = self.by_id.get(self.members[i])
         if c: self.message = f'{c.name}: {self.classes[i]} (fit {fit(c, self.classes[i]):.0f}; best fit {best_fit(c)}). Save to keep.'
+
+    def cycle_role(self, i):
+        self.roles[i] = R.ROLES[(R.ROLES.index(self.roles[i])+1) % len(R.ROLES)]
+        self.partners = R.fill_partners(self.roles, self.classes, self.members, self.partners)
+        c = self.by_id.get(self.members[i])
+        self.message = f'{c.name if c else self.members[i]}: {self.roles[i]}. {R.NOTES[self.roles[i]]}'
+        if self.roles[i] == 'Escort': self.message += self.guards(i)
+
+    def guards(self, i):
+        partner = self.by_id.get(self.partners[i]) if self.partners[i] else None
+        return f' Guards {partner.name}.' if partner else ' Needs another player to guard.'
+
+    def cycle_partner(self, i):
+        """v0.29: right-click an Escort's role chip to pick the next teammate it guards."""
+        if self.roles[i] != 'Escort':
+            self.message = 'Right-click works on an Escort: it picks the teammate the Escort guards.'
+            return
+        others = [j for j in range(len(self.members)) if j != i]
+        if not others: return
+        now = self.members.index(self.partners[i]) if self.partners[i] in self.members else i
+        j = next((j for j in others if j > now), others[0])
+        self.partners[i] = self.members[j]
+        c = self.by_id.get(self.members[i])
+        self.message = f'{c.name if c else self.members[i]} (Escort).'+self.guards(i)+' Save to keep.'
+
+    def auto_roles(self):
+        if not self.members:
+            self.message = 'Pick players first; Auto roles suggests a role for each from its class.'
+            return
+        suggestion = R.auto_roles(self.classes)
+        self.roles = suggestion[:len(self.members)]
+        self.partners = R.fill_partners(self.roles, self.classes, self.members)
+        self.message = 'Suggested roles from the classes: '+' / '.join(self.roles)+'. Change any, then save.'
 
     def handle(self, event, mouse=None):
         try:
@@ -190,6 +242,12 @@ class TeamBuilder:
                 self.saved_scroll = max(0, min(max(0, len(self.saved())-15), self.saved_scroll-event.y*3))
             else:
                 self.scroll = max(0, min(max(0, len(self.filtered())-18), self.scroll-event.y*3))
+        if event.type == pg.MOUSEBUTTONDOWN and event.button == 3 and mouse is not None and not self.color_open:
+            for i in range(len(self.members)):
+                if role_chip(i).collidepoint(mouse):
+                    self.inspected = self.members[i]
+                    self.cycle_partner(i)
+            return
         if event.type != pg.MOUSEBUTTONDOWN or event.button != 1 or mouse is None: return
         if self.color_open:
             # The kit picker is open: a click inside picks colour, trim or pattern and keeps it open;
@@ -220,6 +278,10 @@ class TeamBuilder:
                 elif len(self.members) < 5: self.add_member(c.character_id)
                 else: self.message = 'Team is full. Click a selected player to remove them before adding another.'
         for i in range(len(self.members)):
+            if role_chip(i).collidepoint(mouse):
+                self.inspected = self.members[i]
+                self.cycle_role(i)
+                break
             if class_chip(i).collidepoint(mouse):
                 self.inspected = self.members[i]
                 self.cycle_class(i)
@@ -230,14 +292,17 @@ class TeamBuilder:
         for action, rect in self.buttons.items():
             if not rect.collidepoint(mouse): continue
             if action == 'new':
-                self.team_id, self.name, self.members, self.classes = None, '', [], []
+                self.team_id, self.name, self.members, self.classes, self.roles, self.partners = None, '', [], [], [], []
                 self.color = self.trim = self.pattern = None
                 self.focus = 'name'
                 self.message = 'New preset. Pick five competitors and enter a unique team name.'
-            elif action == 'clear': self.members, self.classes = [], []
+            elif action == 'clear': self.members, self.classes, self.roles, self.partners = [], [], [], []
+            elif action == 'auto_roles': self.auto_roles()
             elif action == 'save':
                 self.select(self.store.save(self.name, self.members, self.team_id, self.classes, self.draft_color(),
-                                            self.draft_trim(), self.draft_pattern()))
+                                            self.draft_trim(), self.draft_pattern(),
+                                            self.roles if len(self.roles) == 5 else None,
+                                            self.partners if len(self.partners) == 5 else None))
                 self.message = 'Saved. Assign this preset to the left or right side below.'
             elif action == 'random_classes':
                 mode = RANDOM_MODES[(RANDOM_MODES.index(self.store.random_classes)+1) % len(RANDOM_MODES)]
@@ -325,14 +390,19 @@ class TeamBuilder:
             text(c.character_id, (892, y+5), 12, T.FAINT)
         if not candidates: text('No competitors match your search.', (330, 270), 14, muted)
         text(f'LINEUP {len(self.members)}/5', (994, 226), 14, mine, 'head')
-        text('click class to change, row to remove', (1096, 228), 12, muted, 'head')
+        text('click role / class to change', (1096, 228), 12, muted, 'head')
         for i, cid in enumerate(self.members):
             c = self.by_id.get(cid)
             card = pg.Rect(994, 250+i*32, 390, 30)
             canvas.rect(T.HOVER if canvas.hover(card) else T.RAISED, card, border_radius=6)
             canvas.rect(T.BORDER, card, 1, border_radius=6)
             canvas.rect(mine, (card.x+1, card.y+6, 3, card.h-12), border_radius=1)
-            text(f'{i+1}  '+(c.name if c else 'MISSING: '+cid)[:22], (1006, card.centery), 14, ink, 'head', 'midleft')
+            text(f'{i+1}  '+(c.name if c else 'MISSING: '+cid)[:14], (1006, card.centery), 14, ink, 'head', 'midleft')
+            role = self.roles[i]
+            label = role
+            if role == 'Escort' and self.partners[i] in self.members:
+                label = f'Escort {self.members.index(self.partners[i])+1}'     # guards that lineup slot
+            canvas.chip(role_chip(i), label, R.COLORS[role] if role != 'Free' else T.FAINT, size=11)
             cls = self.classes[i]
             chip = class_chip(i)
             canvas.chip(chip, f'{cls} {fit(c, cls):.0f}' if c else cls, CLASS_COLORS[cls], size=11)
@@ -341,6 +411,10 @@ class TeamBuilder:
             card = pg.Rect(994, 250+i*32, 390, 30)
             canvas.rect(T.BORDER, card, 1, border_radius=6)
             text(f'{i+1}  empty slot', (1006, card.centery), 13, T.FAINT, 'head', 'midleft')
+        notes = (R.warnings(self.roles, self.classes, R.partner_slots(self.roles, self.partners, self.members))
+                 if len(self.members) == 5 else [])
+        for i, note in enumerate(notes[:2]):
+            text(('! ' if i == 0 else '  ')+note[:64], (994, 413+i*14), 11, T.AMBER, 'head')
         selected = [self.by_id[cid] for cid in self.members if cid in self.by_id]
         text('AVERAGE RATINGS / potentials 1–99', (994, 500), 13, muted, 'head')
         for i, attr in enumerate(('aim', 'grip', 'launch', 'judgment', 'mobility', 'handling', 'durability', 'aggression')):
@@ -363,7 +437,8 @@ class TeamBuilder:
         labels = dict(new='New preset', save='Save team', clear='Clear lineup', cyan='Assign to left side',
                       coral='Assign to right side', random_cyan='Random left', random_coral='Random right',
                       history='Selected team statistics', back='Back to menu', apply='Apply matchup / reset round',
-                      random_classes='Random-side classes: '+RANDOM_MODE_LABELS[self.store.random_classes])
+                      random_classes='Random-side classes: '+RANDOM_MODE_LABELS[self.store.random_classes],
+                      auto_roles='Auto roles')
         variants = dict(save='primary', apply='primary', clear='danger')
         for action, rect in self.buttons.items():
             canvas.button(rect, labels[action], variants.get(action, 'normal'), size=14)

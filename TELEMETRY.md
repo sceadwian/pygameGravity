@@ -1,5 +1,23 @@
 # Local engine telemetry
 
+## Roles and team call (v0.31.0)
+
+JSONL headers add `roles` (one per fighter, world order) and `call_mode` (per side, 0 Off / 1 Auto). Fighter states add `role`. Each team-call change is written as its own line: `{"type": "call", "t", "team", "call", "reason"}`.
+
+Each fighter's `tactical` dictionary (JSONL and the SQLite observation `settings`) adds, sampled every 0.1 s while shooting is on, AI fighters only:
+
+| Key | Meaning |
+|---|---|
+| `role_seconds` | alive seconds with an active role other than Free (an Escort whose partner is down counts as Free) |
+| `on_task_seconds` | of those, seconds on task: Hold inside its zone; Advance at or past its line, within 10% of the width (the line moves with the call, and is the middle on Fall back); Flank in its lane; Escort within 1.5 x its spacing gap of its partner; Support behind the team's front line by its gap and not isolated |
+| `escort_distance_sum`, `escort_samples` | Escort distance to its partner, summed over samples |
+| `crossfire_samples` | samples in which a teammate fired at the same enemy within the last 0.5 s |
+| `crossfire_angle_sum`, `crossfire_wide` | the widest angle (0-180 degrees) between the two lines onto that enemy, summed, and the count of samples at 45 degrees or more |
+
+SQLite observation `settings` also add `role`, plus the fighter's team's `call_mode`, `call_seconds` and `call_losses` (per call: Push, Hold, Fall back) and `call_changes`. The team values repeat in all five of a team's observations; the **BY TEAM CALL** table counts each team once per run. Older observations are reported as not measured, never as zero.
+
+Fall back is called when a team is already behind, so more losses under Fall back are expected and do not show that the call causes them. Compare Auto against Off on the same seeds (`role_sweep.py` does this) before judging the call.
+
 ## Saved-team history (v0.14.0)
 
 **Teams & presets → Selected team statistics** reports matches played under that preset's stable ID: completed wins/draws/losses and win rate, combat totals, weighted rates, per-player contributions, lineup-revision/map/version breakdowns, and recent matches with historical member IDs. Default filters exclude incomplete and whole human-involved runs. Unfinished runs, when included, contribute combat observations but never results. Old random drafts are not assigned to presets retroactively.

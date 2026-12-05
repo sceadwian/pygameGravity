@@ -3,7 +3,7 @@ from collections import defaultdict
 import json
 import sqlite3
 from career_stats import database
-from tactical_metrics import summary, comparison
+from tactical_metrics import summary, comparison, role_table, call_table
 
 
 def load_observations(path, version=None, arena=None, include_partial=False, include_manual=False, character_id=None):
@@ -104,6 +104,7 @@ def compilation_report(path, version=None, arena=None, include_partial=False, in
             if subset: bands.append((f'{attribute} {lo}-{hi}', subset))
         lines += table(bands)+['']
     lines += ['', 'TACTICAL MEASUREMENTS']+summary(rows)+['']+comparison(rows)
+    lines += ['']+role_table(rows)+['']+call_table(rows)
     lines += ['', 'READING THE TABLES',
               'Obs = fighter-run observations, not independent samples. Chars = distinct character IDs.',
               'Hit% = total hits / total shots. Dmg/min and K/min use summed alive simulated time.',

@@ -3,6 +3,9 @@ from pygame import Vector2 as V
 from rifle import clear_line, segment_circle, in_view
 from abilities import can_heal, shield_ready
 from fighter_classes import HEAL_RANGE, RESTOCK_UNTIL
+from roles import (ahead, in_zone, zone_miss, support_miss, IN_ZONE, ADVANCE_LINE, active_role, in_lane,
+                   lane_miss, crossfire, CROSSFIRE)
+from team_call import call_of, shift as call_shift
 
 MENTALITIES = ('Defensive', 'Balanced', 'Aggressive')
 SPACING = ('Compact', 'Balanced', 'Wide')
@@ -19,6 +22,11 @@ SHIELD_SPOT = 45        # where a shielding Tank wants to be: this far from its 
 SHIELD_REACH = 130      # close enough to the ward to raise the shield for it
 DEFAULT_COMMIT = .9
 SWITCH_MARGIN = 8
+# v0.30 team call nudges (Hold adds nothing): intention scores, and preferred fighting range.
+CALL_NUDGES = {'Push': {'Engage': 10, 'Withdraw': -8, 'Regroup': -6},
+               'Fall back': {'Withdraw': 10, 'Regroup': 12, 'Reload safely': 5, 'Engage': -8}}
+CALL_RANGE = {'Push': -60, 'Fall back': 80}
+FALL_BACK_WALL = 80   # Fall back: bonus for spots nearer the own wall (at the wall itself)
 
 
 def nearly_empty(f):
@@ -63,7 +71,8 @@ def choose_ward(world, f, radio, enemies):
                          and q.intention == 'Shield teammate' for q in world.fighters)]
     def value(p):
         return ((50 if p.reload or p.reload_requested else 0)+(1-p.health/p.max_health)*60
-                +(40 if p.beam_target is not None else 0)-(p.pos-f.pos).length()*.05)
+                +(40 if p.beam_target is not None else 0)-(p.pos-f.pos).length()*.05
+                +(80 if p is f.partner else 0))      # v0.29: an Escort Tank shields its partner first
     return max(wards, key=value, default=None)
 
 
@@ -159,6 +168,7 @@ def assess(world, f, dt, observed=False):
     health = f.health/f.max_health
     mentality = world.mentalities[f.team]
     support = world.support[f.team]
+    role = active_role(f)
     low_ammo = low_on_ammo(f, mentality)
     empty = nearly_empty(f)
     surplus = max(0, danger-len(ready)-1)
@@ -173,7 +183,8 @@ def assess(world, f, dt, observed=False):
                   and not any(q is not f and q.alive and q.support_target is p
                               and q.intention == 'Cover teammate' for q in world.fighters)]
     buddy = max(candidates, key=lambda p: (60 if p.reload or p.reload_requested else 0)
-                +(1-p.health/p.max_health)*40-(p.pos-f.pos).length()*.03, default=None)
+                +(1-p.health/p.max_health)*40-(p.pos-f.pos).length()*.03
+                +(80 if role == 'Escort' and p is f.partner else 0), default=None)
     waiting = bool(support and low_ammo and not empty and not f.reload and health >= .2
                    and danger and any(p.reload or p.reload_requested for p in allies))
     if waiting and f.reload_wait_since is None: f.reload_wait_since = world.time
@@ -211,6 +222,11 @@ def assess(world, f, dt, observed=False):
                                      if ward else -100)
         # The shield is the Tank's defence: it stands its ground a little longer than others.
         if shield_ready(f): scores['Withdraw'] -= 15
+    if role != 'Free': role_preferences(world, f, scores, enemies, role)
+    call = call_of(world, f.team)
+    nudges = CALL_NUDGES.get(call, {})
+    for key, amount in nudges.items():
+        if scores.get(key, -100) > -100: scores[key] += amount
     # Breaking line of sight is the point of withdrawing; a remembered threat keeps it valid.
     remembered = any(world.time-seen <= NOTICE_MEMORY for _, seen in f.threat_memory.values())
     if health > .6 or not (enemies or remembered): scores['Withdraw'] = -100
@@ -230,6 +246,7 @@ def assess(world, f, dt, observed=False):
     if choice != f.intention and (emergency or healed_out or held > MIN_COMMIT.get(f.intention, DEFAULT_COMMIT)):
         if emergency or scores[choice] > current+SWITCH_MARGIN or current < 0:
             f.intention, f.intent_since = choice, world.time
+            f.call_swayed = bool(nudges) and max(scores, key=lambda k: scores[k]-nudges.get(k, 0)) != choice
             f.planned_route = []
             if choice == 'Regroup' and f.isolated: f.regroup_pending = True
     if f.fighter_class == 'Healer':
@@ -238,7 +255,9 @@ def assess(world, f, dt, observed=False):
         f.heal_target = None if busy else patient
     f.support_target = buddy if f.intention == 'Cover teammate' else (
         patient if f.intention == 'Heal teammate' else (ward if f.intention == 'Shield teammate' else None))
-    f.regroup_target = min(radio, key=lambda p: (p.pos-f.pos).length(), default=None) if f.intention == 'Regroup' else None
+    f.regroup_target = ((f.partner if role == 'Escort' and f.partner in radio else
+                         min(radio, key=lambda p: (p.pos-f.pos).length(), default=None))
+                        if f.intention == 'Regroup' else None)
     if f.intention == 'Reload safely':
         f.reason = f'{f.ammo} rounds; '+('reloading' if f.reload else ('seeking covered anchor' if danger else 'safe to reload'))
         delay_expired = f.reload_wait_since is not None and world.time-f.reload_wait_since >= 2.5
@@ -299,8 +318,128 @@ def assess(world, f, dt, observed=False):
         f.hold_anchor = not f.exposed and not under_fire
     if support and f.intention == 'Engage' and enemies and health > .35 and not empty:
         if allies and all(p.state == 'drifting' or p.reload for p in allies): f.hold_anchor = True
+    if role != 'Free': role_holding(world, f, enemies, danger, close, health, mentality, role)
     if f.fighter_class == 'Tank':
         tank_shield(world, f, enemies, ward, health, danger, under_fire)
+    if f.call_swayed and call != 'Hold': f.reason = call+' call: '+f.reason
+    if role != 'Free': f.reason = role+': '+f.reason
+    elif f.role == 'Escort': f.reason = 'Escort: partner down; '+f.reason
+
+
+def escort_gap(world, f):
+    """How far an Escort stays from its partner: the team's spacing, at most 300 units."""
+    return min(300, SPACING_DISTANCE[world.spacing[f.team]])
+
+
+def lane_name(f):
+    return 'top' if f.lane < 0 else 'bottom'
+
+
+def role_preferences(world, f, scores, enemies, role):
+    """v0.28 roles shift what a fighter prefers. Options that are not possible (-100) stay impossible."""
+    def bump(key, amount):
+        if scores.get(key, -100) > -100: scores[key] += amount
+    if role == 'Hold':
+        home = in_zone(world, f)
+        bump('Withdraw', -10)
+        bump('Engage', 5 if home else -5)
+        if not home: bump('Reposition', 30 if not enemies else 12)
+        # Leaving the zone to help is still possible, just less attractive.
+        bump('Cover teammate', -10)
+        bump('Regroup', -15)
+    elif role == 'Advance':
+        bump('Engage', 12)
+        bump('Withdraw', -8)
+        bump('Regroup', -10)
+    elif role == 'Flank':
+        lane = in_lane(world, f)
+        bump('Engage', 8 if lane else 2)
+        bump('Withdraw', -4)
+        bump('Regroup', -10)
+        if not lane: bump('Reposition', 25 if not enemies else 8)
+    elif role == 'Escort':
+        far = (f.partner.pos-f.pos).length() > max(420, 2*escort_gap(world, f))
+        bump('Cover teammate', 10)
+        bump('Regroup', 10)
+        if far:
+            bump('Reposition', 30 if not enemies else 12)
+            bump('Engage', -6)
+    elif role == 'Support':
+        bump('Engage', -10)
+        for key in ('Cover teammate', 'Heal teammate', 'Shield teammate'): bump(key, 15)
+        bump('Regroup', 10)
+
+
+def role_holding(world, f, enemies, danger, close, health, mentality, role):
+    """Whether the role wants this fighter to stay on its anchor, and a clearer reason when idle."""
+    if role == 'Hold':
+        if f.intention in ('Engage', 'Reposition'):
+            home = in_zone(world, f)
+            if home and not f.fire_lane_blocked and (not enemies or danger <= 2+mentality):
+                f.hold_anchor = True
+                if not enemies: f.reason = 'In home zone, watching for threats'
+            elif not home and not enemies:
+                f.hold_anchor = False
+                f.reason = 'Heading back to home zone'
+    elif role == 'Flank':
+        if f.intention in ('Engage', 'Reposition'):
+            if not enemies:
+                f.hold_anchor = in_lane(world, f)
+                f.reason = ('Working the ' if f.hold_anchor else 'Moving to the ')+lane_name(f)+' lane'
+            elif f.intention == 'Engage':
+                allies = [p for p in f.radio_allies if p.alive]
+                target = min(enemies, key=lambda p: (p.pos-f.pos).length_squared())
+                if crossfire(f, f.pos, [target.pos], allies)*90 >= CROSSFIRE:
+                    f.reason = 'Crossfire on '+target.short_name+'; '+f.reason
+    elif role == 'Escort':
+        if f.intention in ('Engage', 'Reposition'):
+            gap, desired = (f.partner.pos-f.pos).length(), escort_gap(world, f)
+            name = f.partner.short_name
+            if gap > max(420, 2*desired):
+                f.hold_anchor = False
+                f.reason = 'Catching up with '+name
+            elif not enemies:
+                f.hold_anchor = gap <= desired*1.5
+                f.reason = ('Guarding ' if f.hold_anchor else 'Moving to ')+name
+    elif role == 'Advance':
+        # Keep closing the distance instead of trading shots from far away.
+        if f.intention == 'Engage' and close > 420 and health > .5: f.hold_anchor = False
+        if f.intention in ('Engage', 'Reposition') and not enemies: f.reason = 'Pushing toward the enemy wall'
+    elif role == 'Support':
+        if f.intention in ('Engage', 'Reposition') and not enemies:
+            behind = support_miss(world, f, f.pos) <= 0
+            f.hold_anchor = behind and any((p.pos-f.pos).length() < 420 for p in f.radio_allies if p.alive)
+            f.reason = 'Behind the front line, near teammates' if f.hold_anchor else 'Following the team from behind'
+
+
+ROLE_WEIGHT = {   # how much the role's position preference counts during each kind of intention
+    'safety': dict(Hold=.6, Advance=0, Flank=.4, Escort=.8, Support=1.2),   # withdrawing, reloading: cover first
+    'buddy': dict(Hold=.7, Advance=.3, Flank=.5, Escort=.6, Support=1.2),   # covering, healing, shielding, regrouping
+    'other': dict(Hold=1.8, Advance=1, Flank=1.2, Escort=1.6, Support=1.5),
+}
+
+
+def role_position(world, f, target, threats=None, role=None):
+    """Positive is better: Hold stays in its zone, Advance gains ground, Flank keeps its lane and looks
+    for crossfire, Escort stays at spacing distance from its partner, Support stays behind the front."""
+    role = role or active_role(f)
+    if role == 'Hold':
+        miss = zone_miss(world, f, target)
+        return -miss+(40 if miss <= IN_ZONE else 0)
+    if role == 'Flank':
+        miss = lane_miss(world, f, target)
+        allies = [p for p in f.radio_allies if p.alive]
+        return -miss+(40 if miss <= IN_ZONE else 0)+120*crossfire(f, target, threats, allies)
+    if role == 'Escort':
+        off = abs((f.partner.pos-target).length()-escort_gap(world, f))
+        return -off+(40 if off < 60 else 0)
+    if role == 'Advance':
+        # Further forward is better, up to the advance line (not onto the enemy wall).
+        # v0.30: Push moves the line up; Fall back stops Advance at the middle.
+        line = .5 if call_of(world, f.team) == 'Fall back' else ADVANCE_LINE+call_shift(world, f.team)
+        return min(ahead(world, f.team, target), world.width*line)/world.width*240
+    if role == 'Support': return -support_miss(world, f, target)
+    return 0
 
 
 def tank_shield(world, f, enemies, ward, health, danger, under_fire):
@@ -324,7 +463,25 @@ def destination_score(world, f, target, distance):
     threats = threat_positions(world, f)
     buddy = (f.support_target if f.intention in ('Cover teammate', 'Heal teammate', 'Shield teammate')
              else f.regroup_target)
-    if not threats and buddy is None: return None
+    role = active_role(f)
+    role = role if role != 'Free' else None
+    if not threats and buddy is None:
+        if role is None: return None
+        # v0.28: nothing seen yet. Holders head for their zone, Advance moves up, Support follows behind.
+        travel = distance/max(100, world.settings.power*f.launch_multiplier)
+        allies = [p for p in f.radio_allies if p.alive]
+        near = min(((p.pos-target).length() for p in allies), default=None)
+        spacing = -abs(near-SPACING_DISTANCE[world.spacing[f.team]])*.3 if near is not None else 0
+        return role_position(world, f, target, None, role)*ROLE_WEIGHT['other'][role]+spacing-travel*20
+    if role:
+        kind = ('safety' if f.intention in ('Withdraw', 'Reload safely', 'Restock medkit') else
+                'buddy' if buddy is not None else 'other')
+        extra = role_position(world, f, target, threats, role)*ROLE_WEIGHT[kind][role]
+        return _destination(world, f, target, distance, threats, buddy)+extra
+    return _destination(world, f, target, distance, threats, buddy)
+
+
+def _destination(world, f, target, distance, threats, buddy):
     exposed = sum(clear_line(world, target, p) for p in threats)
     nearest = min(((p-target).length() for p in threats), default=900)
     travel = distance/max(100, world.settings.power*f.launch_multiplier)
@@ -354,7 +511,9 @@ def destination_score(world, f, target, distance):
         connection = 100 if clear_line(world, target, buddy.pos) else -200
         if f.intention == 'Regroup': return -abs(gap-desired)*1.4+connection-exposed*150-travel*25
         return -abs(gap-desired)*.8+connection+(100 if exposed else -130)-max(0, exposed-1)*170-travel*20
-    preferred = 530-110*mentality
+    call = call_of(world, f.team)
+    preferred = 530-110*mentality-(120 if f.role == 'Advance' else 0)+CALL_RANGE.get(call, 0)
+    back = FALL_BACK_WALL*(1-ahead(world, f.team, target)/world.width) if call == 'Fall back' else 0
     blocked = any(segment_circle(target, p, ally.pos, 22) is not None for p in threats for ally in allies)
     return ((80 if exposed else -120)-abs(nearest-preferred)*.55-exposed*(100-35*mentality)
-            -travel*20+spacing-(180 if blocked else 0))
+            -travel*20+spacing-(180 if blocked else 0)+back)

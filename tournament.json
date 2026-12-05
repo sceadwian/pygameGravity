@@ -1,0 +1,335 @@
+{
+  "schema": 1,
+  "id": "22ff1f5cbad843a5af65c611f7ca672e",
+  "name": "Tournament / 6 teams",
+  "teams": {
+    "a813417bfec24a788e4bba0afb91d8d1": {
+      "id": "a813417bfec24a788e4bba0afb91d8d1",
+      "name": "Greeks",
+      "members": [
+        "CHR0043",
+        "CHR0042",
+        "CHR0045",
+        "CHR0041",
+        "CHR0044"
+      ],
+      "classes": [
+        "Assault",
+        "Tank",
+        "Assault",
+        "Healer",
+        "Assault"
+      ],
+      "revision": 1,
+      "color": "Sky",
+      "trim": "Ice",
+      "pattern": "stripe"
+    },
+    "0fd4c6865bb04b31bc087100de54c7c2": {
+      "id": "0fd4c6865bb04b31bc087100de54c7c2",
+      "name": "Konforme",
+      "members": [
+        "CHR0008",
+        "CHR0010",
+        "CHR0101",
+        "CHR0006",
+        "CHR0011"
+      ],
+      "classes": [
+        "Assault",
+        "Healer",
+        "Assault",
+        "Tank",
+        "Assault"
+      ],
+      "revision": 2,
+      "color": "Teal",
+      "trim": "Dark",
+      "pattern": "dots"
+    },
+    "abba0cead81d465e8bcc5dd0579d7ef7": {
+      "id": "abba0cead81d465e8bcc5dd0579d7ef7",
+      "name": "Meme Nigz",
+      "members": [
+        "CHR0013",
+        "CHR0005",
+        "CHR0002",
+        "CHR0003",
+        "CHR0021"
+      ],
+      "classes": [
+        "Assault",
+        "Assault",
+        "Tank",
+        "Assault",
+        "Healer"
+      ],
+      "revision": 3,
+      "color": "Coral",
+      "trim": "White",
+      "pattern": "stripe"
+    },
+    "7c2caa77fff349ec9eee587ede3928d4": {
+      "id": "7c2caa77fff349ec9eee587ede3928d4",
+      "name": "Poop",
+      "members": [
+        "CHR0086",
+        "CHR0075",
+        "CHR0096",
+        "CHR0087",
+        "CHR0097"
+      ],
+      "classes": [
+        "Tank",
+        "Assault",
+        "Assault",
+        "Healer",
+        "Assault"
+      ],
+      "revision": 1,
+      "color": "Lime",
+      "trim": "White",
+      "pattern": "split"
+    },
+    "28764eef66f242e0b4fda3ff9b9b82ff": {
+      "id": "28764eef66f242e0b4fda3ff9b9b82ff",
+      "name": "Simonpere",
+      "members": [
+        "CHR0090",
+        "CHR0065",
+        "CHR0099",
+        "CHR0080",
+        "CHR0094"
+      ],
+      "classes": [
+        "Assault",
+        "Healer",
+        "Assault",
+        "Assault",
+        "Tank"
+      ],
+      "revision": 1,
+      "color": "Ice",
+      "trim": "Black",
+      "pattern": "stripe"
+    },
+    "8a449c1f57bc4ad1be065958c02c2843": {
+      "id": "8a449c1f57bc4ad1be065958c02c2843",
+      "name": "Urine",
+      "members": [
+        "CHR0054",
+        "CHR0107",
+        "CHR0050",
+        "CHR0052",
+        "CHR0055"
+      ],
+      "classes": [
+        "Assault",
+        "Healer",
+        "Assault",
+        "Tank",
+        "Assault"
+      ],
+      "revision": 1,
+      "color": "Gold",
+      "trim": "Dark",
+      "pattern": "band"
+    }
+  },
+  "order": [
+    "a813417bfec24a788e4bba0afb91d8d1",
+    "0fd4c6865bb04b31bc087100de54c7c2",
+    "abba0cead81d465e8bcc5dd0579d7ef7",
+    "7c2caa77fff349ec9eee587ede3928d4",
+    "28764eef66f242e0b4fda3ff9b9b82ff",
+    "8a449c1f57bc4ad1be065958c02c2843"
+  ],
+  "arenas": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9
+  ],
+  "seed": 42,
+  "double": false,
+  "fixtures": [
+    {
+      "stage": "league",
+      "left": "a813417bfec24a788e4bba0afb91d8d1",
+      "right": "8a449c1f57bc4ad1be065958c02c2843",
+      "arena": 0,
+      "seed": 42,
+      "result": {
+        "winner": "a813417bfec24a788e4bba0afb91d8d1",
+        "survivors": [
+          4,
+          0
+        ],
+        "kills": [
+          5,
+          1
+        ],
+        "damage": [
+          1373.7,
+          993.5
+        ],
+        "time": 53.49,
+        "map_name": "Crossroads",
+        "result": "CYAN WINS"
+      }
+    },
+    {
+      "stage": "league",
+      "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+      "right": "0fd4c6865bb04b31bc087100de54c7c2",
+      "arena": 1,
+      "seed": 43,
+      "result": {
+        "winner": "28764eef66f242e0b4fda3ff9b9b82ff",
+        "survivors": [
+          4,
+          0
+        ],
+        "kills": [
+          5,
+          1
+        ],
+        "damage": [
+          1198.2,
+          996.3
+        ],
+        "time": 66.99,
+        "map_name": "Twin Moons",
+        "result": "CYAN WINS"
+      }
+    },
+    {
+      "stage": "league",
+      "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+      "right": "7c2caa77fff349ec9eee587ede3928d4",
+      "arena": 2,
+      "seed": 44,
+      "result": {
+        "winner": "7c2caa77fff349ec9eee587ede3928d4",
+        "survivors": [
+          0,
+          4
+        ],
+        "kills": [
+          1,
+          5
+        ],
+        "damage": [
+          1125.9,
+          1233.1
+        ],
+        "time": 62.1,
+        "map_name": "Slalom",
+        "result": "CORAL WINS"
+      }
+    },
+    {
+      "stage": "league",
+      "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+      "right": "a813417bfec24a788e4bba0afb91d8d1",
+      "arena": 3,
+      "seed": 45,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "8a449c1f57bc4ad1be065958c02c2843",
+      "right": "7c2caa77fff349ec9eee587ede3928d4",
+      "arena": 4,
+      "seed": 46,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "0fd4c6865bb04b31bc087100de54c7c2",
+      "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+      "arena": 5,
+      "seed": 47,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "7c2caa77fff349ec9eee587ede3928d4",
+      "right": "a813417bfec24a788e4bba0afb91d8d1",
+      "arena": 6,
+      "seed": 48,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+      "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+      "arena": 7,
+      "seed": 49,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "8a449c1f57bc4ad1be065958c02c2843",
+      "right": "0fd4c6865bb04b31bc087100de54c7c2",
+      "arena": 8,
+      "seed": 50,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "a813417bfec24a788e4bba0afb91d8d1",
+      "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+      "arena": 9,
+      "seed": 51,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "7c2caa77fff349ec9eee587ede3928d4",
+      "right": "0fd4c6865bb04b31bc087100de54c7c2",
+      "arena": 0,
+      "seed": 52,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "8a449c1f57bc4ad1be065958c02c2843",
+      "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+      "arena": 1,
+      "seed": 53,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "0fd4c6865bb04b31bc087100de54c7c2",
+      "right": "a813417bfec24a788e4bba0afb91d8d1",
+      "arena": 2,
+      "seed": 54,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+      "right": "8a449c1f57bc4ad1be065958c02c2843",
+      "arena": 3,
+      "seed": 55,
+      "result": null
+    },
+    {
+      "stage": "league",
+      "left": "7c2caa77fff349ec9eee587ede3928d4",
+      "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+      "arena": 4,
+      "seed": 56,
+      "result": null
+    }
+  ],
+  "champion": null
+}

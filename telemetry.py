@@ -28,7 +28,8 @@ def fighter_state(f):
                 shield_hp=round(f.shield_hp, 1), shield_up=f.shield_up,
                 damage_blocked=round(f.damage_blocked, 1), shield_breaks=f.shield_breaks,
                 damage_taken=round(f.damage_taken, 1), healing_self=round(f.healing_self, 1),
-                heal_saves=f.heal_saves, shots_blocked=f.shots_blocked, restocking=f.medkit_restocking)
+                heal_saves=f.heal_saves, shots_blocked=f.shots_blocked, restocking=f.medkit_restocking,
+                role=f.role)
 
 
 class Recorder:
@@ -63,6 +64,7 @@ class Recorder:
         self.next_sample = 0
         self.last_tick = -1
         self.manual_ids = set()
+        self.calls_written = 0
         if not self.enabled:
             return
         try:
@@ -84,6 +86,7 @@ class Recorder:
                         map=world.map_name, size=[world.width, world.height], sample_seconds=.5,
                         terrain_polygons=POLYGONS.get(world.map_index, ()),
                         teams=world.team_presets, random_classes=world.random_classes,
+                        roles=[f.role for f in world.fighters], call_mode=world.call_mode[:],
                         roster=[dict(id=f.character_id, name=f.name, fighter_class=f.fighter_class, ratings=f.ratings,
                                      source_attributes=f.source_attributes) for f in world.fighters]))
         self.record(world, 1)
@@ -97,6 +100,10 @@ class Recorder:
         if config != self.config:
             self.write(dict(type='config', t=world.time, **config))
             self.config = config
+        for change in world.call_history[self.calls_written:]:
+            # v0.31: one line per team-call change (time, team, call, reason).
+            self.write(dict(type='call', **change))
+        self.calls_written = len(world.call_history)
         for f in world.fighters:
             if f.human: self.manual_ids.add(f.character_id)
             state = fighter_state(f)

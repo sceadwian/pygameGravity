@@ -8,6 +8,7 @@ import random
 import tempfile
 import uuid
 from fighter_classes import CLASSES, DEFAULT_CLASS, RANDOM_MODES, valid_classes
+from roles import ROLES, valid_roles, valid_partners, fill_partners
 
 
 def preset_classes(team):
@@ -80,6 +81,10 @@ class TeamStore:
                 if 'color' in team and team['color'] not in PALETTE_NAMES: raise ValueError('Unknown team colour.')
                 if 'trim' in team and team['trim'] not in TRIM_NAMES: raise ValueError('Unknown kit trim.')
                 if 'pattern' in team and team['pattern'] not in PATTERNS: raise ValueError('Unknown helmet pattern.')
+                if 'roles' in team and not valid_roles(team['roles']):
+                    raise ValueError('Invalid role list ('+', '.join(ROLES)+' for each player).')
+                if 'partners' in team and not valid_partners(team.get('roles', ['Free']*5), team['partners'], team['members']):
+                    raise ValueError('Invalid escort partners (each Escort guards another member).')
             assignments = data.get('assignments', [None, None])
             if (not isinstance(assignments, list) or len(assignments) != 2
                     or any(x is not None and (not isinstance(x, str) or x not in ids) for x in assignments)):
@@ -115,7 +120,8 @@ class TeamStore:
             if temp is not None and temp.exists(): temp.unlink()
         self.teams, self.assignments = copy.deepcopy(teams), assignments[:]
 
-    def save(self, name, members, team_id=None, classes=None, color=None, trim=None, pattern=None):
+    def save(self, name, members, team_id=None, classes=None, color=None, trim=None, pattern=None, roles=None,
+             partners=None):
         name = name.strip()
         if not name or len(name) > 32: raise ValueError('Enter a team name of 1–32 characters.')
         validate_members(members, self.roster)
@@ -143,6 +149,24 @@ class TeamStore:
         if pattern is not None:
             if pattern not in PATTERNS: raise ValueError('Pick a helmet pattern from the list.')
             team['pattern'] = pattern
+        # v0.28 roles: one per player, in member order. Like the kit, they keep the lineup revision.
+        # Leaving them out keeps the saved roles only while the members are unchanged.
+        if roles is None and old and old.get('roles') and old['members'] == members:
+            roles = old['roles']
+            if partners is None: partners = old.get('partners')
+        if roles is not None:
+            if not valid_roles(roles): raise ValueError('Each player needs a role: '+', '.join(ROLES)+'.')
+            team['roles'] = roles[:]
+            # v0.29 Escort partners (competitor ids); missing ones get the default partner.
+            if 'Escort' in roles:
+                given = partners or [None]*5
+                if any(r == 'Escort' and q is not None and (q not in members or q == m)
+                       for r, q, m in zip(roles, given, members)):
+                    raise ValueError('Each Escort needs a partner: another member of the team.')
+                partners = fill_partners(roles, classes, members, partners)
+                if not valid_partners(roles, partners, members):
+                    raise ValueError('Each Escort needs a partner: another member of the team.')
+                team['partners'] = partners
         teams = [team if t['id'] == team['id'] else t for t in self.teams]
         if not old: teams.append(team)
         # Editing a selected team may create an overlap. Keep the edit, but require

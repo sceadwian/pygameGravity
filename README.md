@@ -1,6 +1,6 @@
 # Gravity Arena — Movement and Rifle Lab
 
-Current version: **0.27.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
+Current version: **0.28.0**. Version history and development notes are in `DEVELOPMENT_LOG.md`.
 
 The game now starts at a **main menu** with previews of all ten arenas. Select a map, then **Start match**, or draft a new roster and start. During play, click **Menu** or press **Esc** to pause the simulation and return here; **Resume match** continues the current match. **Quit** closes the application. Choosing a different map resets the match with the same seed and roster. Browsing maps does not create telemetry runs; recording begins when play starts.
 
@@ -162,6 +162,53 @@ The smoke run uses an offscreen display, runs six simulated seconds, and writes 
 Rifle and character checks also cover cover obstruction, teammate blocking, moving-target hits, reloads, recoil, disabling weapons, repeatable combat, stat mappings, deaths, round completion, and preservation of the source CSV. `balance_check.py` runs eight seeded rounds and prints pacing statistics.
 
 `simulation.py` contains physics and round state; `rifle.py` contains weapons, facing control, and projectile collisions; `arena_maps.py` defines the four layouts; `characters.py` adapts the read-only CSV; `main.py` contains rendering and controls. The wider roadmap is in `PROJECT_SPEC.md`.
+
+## Team roles (v0.28.0, Flank and Escort v0.29.0)
+
+In **Build a team**, click the role chip on each player to give them a job. You can give any role to any class, and repeats are allowed. **Auto roles** suggests a set from the classes. Warnings point out unusual mixes but never block them. Roles only change what fighters prefer; physics, ammunition and emergencies still decide what happens.
+
+- **Free:** decides alone, exactly as before roles existed. This is the default, and random drafts are always Free.
+- **Hold:** keeps a home zone a third of the way from its own wall and returns there after reloading. Select a Holder, or press **D**, to see its zone.
+- **Advance:** moves up toward the enemy wall and fights at closer range.
+- **Flank:** works the top or bottom lane in the middle of the arena and presses the enemy from the side. Flankers on one team spread over both lanes. It leans a little toward side-on angles, but measured crossfire is about the same as a Free fighter's: what it adds is lane presence.
+- **Escort:** stays with a partner and covers them first; a Tank on Escort shields its partner first. The chip shows who it guards ("Escort 4" guards lineup slot 4); right-click the chip to pick another teammate. If the partner goes down, the Escort plays Free for the rest of the round.
+- **Support:** stays behind the front line. Covering, healing and shielding come first.
+
+On the roster cards, a triangle means Advance, a block Hold, a chevron Flank (pointing to its lane), two linked dots Escort and a ring Support. The selected fighter's reason line starts with its role. Select a fighter, or press **D** for everyone, to see Hold zones, flank lanes and escort links.
+
+## Team call (v0.30.0)
+
+Each team can have one shared call: **Push**, **Hold** or **Fall back**. Twice a second the team compares its strength with the enemy's: the health share of each living fighter, with a fighter who is reloading or low on ammo counting 70%. Both sides use only what the scoreboard shows.
+
+| Mentality | Push when the edge is at least | Fall back when the edge is at most |
+| --- | --- | --- |
+| Aggressive | 0 (even or better) | -0.40 |
+| Balanced | +0.20 | -0.25 |
+| Defensive | +0.35 | -0.15 |
+
+The edge is (ours - theirs) / the larger of the two. A call lasts at least 4 s, and the edge must move 0.1 back past a threshold to leave it.
+
+- **Hold:** today's behaviour.
+- **Push:** engaging is a bit more likely and withdrawing or regrouping a bit less; fighters prefer to fight about 60 units closer; Hold zones, the Advance line and flank lanes move 10% of the width forward.
+- **Fall back:** withdrawing, regrouping and safe reloads are more likely and engaging less; fighters prefer to fight about 80 units further away and like spots nearer their own wall; Hold zones and flank lanes move back, and Advance stops at the middle.
+- Every fighter follows the call, Free ones too; roles shape how. A reason line starts with the call (for example "Fall back call: …") when the call tipped the fighter's choice.
+
+**Auto / Off:** the fourth row on the Orders page (**G**). Saved teams with at least one role start on Auto; random drafts and all-Free teams start Off, so they play exactly as before. The switch survives rematches and map changes. The call shows as a chip under the team name (it lights up briefly when it changes; hover it for why), in the sidebar team header, and in the inspector.
+
+## Role sweeps and role telemetry (v0.31.0)
+
+**Sweeps:** double-click `run_role_sweep.bat` (or run `.venv\Scripts\python.exe role_sweep.py`). It plays matches with no window on several processes and writes a text report and a JSON file to `sweep_results/`. It never records telemetry and never touches saved teams, tournaments or the character history.
+
+- Nine setups, all from Team A's side: roles with the call Auto, roles with the call Off, roles vs roles, all Free vs all Free (the control), and each role on its own (the other four Free, call Off).
+- The same seeds in every setup, so the same ten players meet on the same map. Each seed is played twice with the teams swapped left and right.
+- 40 seeds by default: 720 matches, about 70 minutes on this PC (the polygon maps are the slow ones). `--quick` runs 10 seeds (about 20 minutes); `--setups roles_auto,free_vs_free` and `--seeds N` pick less. The first full sweep's results are in DEVELOPMENT_LOG.md (0.31.0).
+- The report gives wins-losses-draws, a score (win 1, draw 1/2) with its noise band, fighters lost per match, match length and call changes, then a role table and a call table per setup.
+
+**New telemetry** (recorded only; it does not change play, and the All-Assault replay hash is unchanged):
+
+- Per fighter: time with a role and time on task (Hold in its zone, Advance at or past its line, Flank in its lane, Escort near its partner, Support behind the front with an ally in reach), Escort distance to its partner, and crossfire: when two teammates fire at one enemy, the angle between their lines.
+- Per team: every call change goes into the match log; the history keeps time in each call, own fighters lost under each call and the number of changes.
+- Career statistics (menu) and the telemetry reader show two new tables, **BY ROLE** and **BY TEAM CALL**. Records from before v0.31.0 show as not measured.
 
 ## Reactions (v0.27.0)
 

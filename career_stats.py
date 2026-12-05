@@ -51,6 +51,10 @@ class CareerStore:
                              # v0.22.1 medkit restocking
                              'restock_time': f.restock_time, 'restock_still_time': f.restock_still_time,
                              'restocks': f.restocks,
+                             # v0.31 roles and team call (call numbers are the fighter's team's)
+                             'role': f.role, 'call_mode': world.call_mode[f.team],
+                             'call_seconds': world.call_seconds[f.team], 'call_losses': world.call_losses[f.team],
+                             'call_changes': sum(c['team'] == f.team for c in world.call_history),
                              **team_context(world, f.team),
                              'source_attributes': f.source_attributes})) for f in world.fighters]
         with database(self.path) as db:
@@ -65,6 +69,7 @@ def team_context(world, side):
                 team_revision=preset['revision'] if preset else None,
                 team_roster=[f.character_id for f in world.fighters if f.team == side],
                 team_classes=[f.fighter_class for f in world.fighters if f.team == side],
+                team_roles=[f.role for f in world.fighters if f.team == side],
                 opponent_name=opponent['name'] if opponent else 'Random draft',
                 winner=world.winner)
 

@@ -1,8 +1,181 @@
 # Development log
 
-Current version: **0.27.0**. Application version lives in `version.py` and appears in the window title and sidebar.
+Current version: **0.31.0**. Application version lives in `version.py` and appears in the window title and sidebar.
 
 Record each user-visible development increment here, newest first, with its version, date, changes, and validation. Keep `version.py` synchronized. Earlier version numbers below were assigned retrospectively from this project's development history; they do not represent Git tags or published releases.
+
+## 0.31.0 — 2026-12-04
+
+Role sweeps and role telemetry, step 3d of Stage 3 (Stage 3 complete). The user approved 3c and the 3d plan.
+
+- **`role_sweep.py`** (+ `run_role_sweep.bat`): headless sweeps on several processes; report and JSON in `sweep_results/`. Builds teams from the roster itself; never records telemetry or touches `team_presets.json`, `tournament.json` or the character history. Nine setups from Team A's side: roles with call Auto, roles with call Off, roles vs roles (both Auto), all Free vs all Free (control), and each role alone (others Free, call Off). Same seeds in every setup, each played twice with sides swapped. Options: `--quick` (10 seeds), `--seeds`, `--first`, `--setups`, `--no-swap`, `--workers`, `--out`.
+- **Role telemetry** (`tactical_metrics.py`, sampled every 0.1 s, AI fighters only): time with a role and time on task, Escort distance to its partner, crossfire (widest angle between two teammates' lines onto the enemy both fired at within 0.5 s; share at 45 degrees or more). Fighters remember their last shot's target and time for this (`rifle.py`).
+- **Call telemetry:** the world keeps seconds in each call and own fighters lost under each call per team; each call change is its own JSONL line; headers carry `roles` and `call_mode`; fighter states carry `role`; SQLite observations add `role`, `call_mode`, `call_seconds`, `call_losses`, `call_changes`.
+- **Reports:** BY ROLE and BY TEAM CALL tables in the compilation (Career statistics page and telemetry reader). Older records show as not measured.
+- Nothing here changes play: no RNG, no decisions read the new numbers.
+
+**First full sweep** (v0.31.0, seeds 1000-1039, 10 maps by seed, sides swapped, 80 matches per setup, 720 matches; Team A Assault x3 / Healer / Tank with Advance / Flank / Escort-the-Healer / Support / Hold). Score = win 1, draw 1/2; noise = two standard errors.
+
+| Setup | W-L-D | Score | Noise | A lost | B lost | Length |
+|---|---|---|---|---|---|---|
+| Roles, call Auto | 41-35-4 | 54% | +-11 | 2.96 | 3.41 | 73 s |
+| Roles, call Off | 42-27-11 | 59% | +-10 | 2.74 | 3.52 | 75 s |
+| Roles vs roles | 34-29-17 | 53% | +-10 | 2.94 | 3.05 | 85 s |
+| All Free (control) | 35-34-11 | 51% | +-10 | 3.21 | 3.29 | 79 s |
+| Only Advance | 39-30-11 | 56% | +-10 | 3.00 | 3.42 | 81 s |
+| Only Flank | 40-35-5 | 53% | +-11 | 3.15 | 3.23 | 74 s |
+| Only Escort | 34-42-4 | 45% | +-11 | 3.38 | 3.06 | 77 s |
+| Only Support | 27-34-19 | 46% | +-10 | 3.34 | 3.14 | 85 s |
+| Only Hold | 39-32-9 | 54% | +-11 | 3.01 | 3.50 | 79 s |
+
+- **Results:** every band overlaps the control's. A full role team (call Off) leans ahead (59% vs 51%, and 2.74 vs 3.21 fighters lost per match) but not beyond noise at 80 matches. The call on Auto does not beat Off (54% vs 59%), matching the 3c measurement. Alone, Escort and Support lean slightly negative; nothing is clear.
+- **Time on task** (roles, call Off): Escort 64%, Support 57%, Hold 33%, Advance 33%, Flank 31%. Hold, Advance and Flank spend about two thirds of their role time off their spot: fights, reloads and withdrawals pull them away, as 3b found for Flank. Escort averages 343 units from its partner (it aims for 240 at Balanced spacing; on task means within 360).
+- **Crossfire:** about half the moments when two teammates fire at one enemy are 45 degrees or more apart, for every role and for Free fighters alike (45-54%); roles do not change it.
+- **Team call** (roles, Auto): time Push 38% / Hold 35% / Fall back 27%; own fighters lost per team-minute 1.1 / 2.1 / 4.8; 3.0 changes per match. Fall back follows losses, so its higher rate is expected, not caused by it.
+- **Run time:** 73 minutes for the 720 matches on 15 processes. The five polygon maps (Bastion, Switchback, Harbour, Crossfire, Shatterbelt) cost 30-70 s of CPU per match against 3-12 s on the circle maps; the new role sampling adds no measurable time (same match timings with it switched off). `--quick` is about a quarter of that.
+- Validation: `test_role_telemetry.py` (9 tests: on-task rules per role and with Fall back, Support isolation, crossfire angle and staleness, a match fills role and call numbers and plays identically, losses counted under the current call, JSONL call lines / header roles / fighter role, BY ROLE and BY TEAM CALL in the compilation, older records not measured, sweep setups and jobs, a one-seed sweep writes only its own two files and leaves `team_presets.json`, `tournament.json` and the history database unchanged). Full suite: 156 tests OK. All-Assault replay hash unchanged.
+
+## 0.30.0 — 2026-12-04
+
+Team call, step 3c of Stage 3. The user approved 3b and the 3c plan.
+
+- **The call** (`team_call.py`): one shared plan per team, **Push**, **Hold** or **Fall back**.
+  - Twice a second the team compares strength: the health share of each living fighter, with a fighter reloading or low on ammo (a quarter of the magazine or less) counting 70%. Both sides use only what the scoreboard shows. Edge = (ours - theirs) / the larger.
+  - Thresholds by mentality: Aggressive pushes at an edge of 0 or more and falls back at -0.40; Balanced +0.20 / -0.25; Defensive +0.35 / -0.15. A call lasts at least 4 s, and the edge must move 0.1 back past a threshold to leave it.
+  - No RNG is used. Each change is kept in `world.call_history` (time, team, call, why, e.g. "2 up, healthier").
+- **What a call does** (`tactics.py`, `roles.py`), small nudges like the role ones:
+  - Push: Engage +10, Withdraw -8, Regroup -6; preferred fighting range 60 closer; Hold zones, the Advance line and flank lanes 10% of the width forward.
+  - Fall back: Withdraw +10, Regroup +12, Reload safely +5, Engage -8; range 80 further; up to 80 for spots nearer the own wall; zones and lanes 10% back, Advance stops at the middle.
+  - Hold: nothing (today's behaviour). Every fighter follows the call, Free ones too; roles still shape how. A reason line gets "Push call: " / "Fall back call: " when the call tipped the choice.
+- **Auto / Off:** a TEAM CALL row on the Orders page (G). Saved teams with at least one role start on Auto; random drafts and all-Free teams start Off, which is exactly the old behaviour. Switching off returns the team to Hold at once. The switch survives rematches and map changes; new teams get their default.
+- **On screen:** a chip under each Auto team's name (lit for a moment after a change; hover for since when and why), the call in the sidebar team header, and a chip on the inspector's intention line.
+- **Measured** (headless, measure only; the same players and seeds with Team A's call on Auto vs Off; 40 seeds per setup, maps 1-9, rounds to the end; descriptive only):
+
+  | Team A vs Team B | A wins-losses-draws, Off | Auto | Call changes per match | Time Push / Hold / Fall back |
+  | --- | --- | --- | --- | --- |
+  | Roles vs Free | 21-12-7 | 23-12-5 | 2.9 | 42% / 34% / 25% |
+  | Roles vs Roles (B Off) | 13-21-6 | 15-20-5 | 3.2 | 26% / 41% / 33% |
+  | All Free vs Free | 16-19-5 | 16-19-5 | 3.0 | 32% / 37% / 31% |
+
+  Fair check (A fighters lost per minute while the edge says "behind", and B fighters lost per minute while it says "ahead", Off vs Auto):
+
+  | Setup | Behind: A lost/min, Off → Auto | Ahead: B lost/min, Off → Auto |
+  | --- | --- | --- |
+  | Roles vs Free | 4.59 → 4.76 | 4.11 → 5.20 |
+  | Roles vs Roles | 4.53 → 4.95 | 5.65 → 4.62 |
+  | All Free vs Free | 5.63 → 5.66 | 5.03 → 4.84 |
+
+  - The call reads well: about 3 changes a match, no flicker.
+  - Outcomes barely move. Falling back does not save fighters when behind, and pushing when ahead does not finish the fight faster on average. Win counts move by one or two in 40, within noise.
+- **Validation:**
+  - New `test_team_call.py` (9 tests): thresholds and margin, defaults, strength and why-line, 4 s minimum with no RNG use, Off holds and switching off returns to Hold, zones / Advance line / lanes move with the call, preferred range and own-side bonus, the Orders row, the scoreboard chip only for Auto teams.
+  - `test_roles.py`: the 3b positioning test now runs with the call Off (it measures roles alone).
+  - All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Full suite: 147 tests OK.
+  - Screenshots are in `ui_screens_v0_30/`.
+
+## 0.29.1 — 2026-12-03
+
+Flank crossfire check. The user asked how to tune Flank crossfire; it was measured, one fix was tried and reverted, and Flank is now described as side-lane pressure. Game behaviour is the same as 0.29.0.
+
+- **Wording:** the Flank note in the team builder and the README now say the Flanker "presses the enemy from the side", not that it looks for crossfire angles.
+- **Measured** (headless, measure only; Team A slot 2 is the Flanker when A has roles; 40 seeds per setup on maps 1-9, rounds to the 120 s limit, sampled 6-90 s). Setups: Free vs Free, roles vs Free, Flanker only vs Free, Free vs roles, roles vs roles.
+  - The 0.29.0 line "the Flanker sees enemies about half as often" was wrong: it compared sample counts over 8 seeds. As a rate it sees enemies 54% of the time vs 58% as Free, and its crossfire is about the same (0.51 vs 0.48).
+  - A 35-degree spot is on offer at about 90% of its push-offs, but most push-offs happen while reloading, withdrawing or repositioning, where safety rightly leads. The Flanker is engaging only about 12% of the time it sees enemies.
+  - Flanker only (the rest of the team Free) changes crossfire hardly at all; time in its lane is 30% vs 11%.
+- **Tried and reverted:** in contact, keep 35% of the lane preference and raise the crossfire bonus from 120 to 250.
+
+  | Roles vs Free | In its lane | Crossfire while engaging | Engaging with a good angle |
+  | --- | --- | --- | --- |
+  | Free vs Free (baseline) | 11% | 0.54 | 61% |
+  | 0.29.0 weights | 34% | 0.49 | 49% |
+  | Tried weights | 21% | 0.54 | 58% |
+
+  - Engage push-offs picked a good angle 89% of the time (58% before), but they are only about 20 of 340 push-offs, so whole-match crossfire only reached Free's level, while lane time fell and the "Flankers keep their lane" test failed. The 0.29.0 weights are kept.
+- **Validation:** All-Assault outcome hash unchanged (`09ce3672…f7c9c4`); full suite: 138 tests OK.
+
+## 0.29.0 — 2026-12-03
+
+Team roles, step 3b of Stage 3. The user approved 3a and the 3b plan. This step adds Flank and Escort; the team call follows in 3c. Roles are still set only in the team builder (changing them during a match was discussed and left for later).
+
+- **Flank** (`roles.py`, `tactics.py`):
+  - Each Flanker gets a lane at match start: the top or bottom 30% of the height, between 36% and 66% of the width out from its own wall. The highest-spawned Flanker takes the lane nearer its spawn (with several Flankers, the top), and the next one takes the other lane, so they spread out. No RNG is used.
+  - It prefers anchors inside its lane, and anchors that see the nearest threat from a different angle than the rest of its team (crossfire: full value at 90 degrees or more).
+  - It engages a little more inside its lane, regroups less, and repositions toward the lane when outside it.
+  - Reasons: "Flank: Working the top lane", "Flank: Moving to the bottom lane", "Flank: Crossfire on SIG; …" (shown when the angle is at least 35 degrees).
+- **Escort:**
+  - Each Escort guards a partner, another member of the team.
+  - It stays at the team's spacing distance from its partner (at most 300 units), covers its partner first when the partner is reloading or hurt, and regroups to its partner rather than to the nearest ally. A Tank on Escort shields its partner first.
+  - If it falls more than 420 units (or twice the spacing) behind, it moves to catch up.
+  - If the partner goes down, the Escort plays as Free for the rest of the round ("Escort: partner down; …").
+  - Reasons: "Escort: Guarding DEH", "Escort: Catching up with DEH".
+- **Saved teams:** an optional `partners` list (competitor ids, None for non-Escorts), saved only when the team has an Escort. Like roles, it keeps the lineup revision. A missing partner gets the default (an unguarded Healer first); a partner that is not another member is refused, and a bad saved list is reported on load.
+- **Team builder:**
+  - The role chip cycles Free / Hold / Advance / Flank / Escort / Support. An Escort's chip shows the slot it guards ("Escort 4"); right-click the chip to pick the next teammate. If the partner leaves the lineup, the Escort gets a new default partner.
+  - **Auto roles** now uses all roles: Healers support; the first Tank holds and a second Tank escorts the Healer; some Assaults hold if no Tank does; the other Assaults take Advance, Flank, then Escort for an unguarded Healer. For 3 Assaults + Healer + Tank: Advance, Flank, Escort (the Healer), Support, Hold. Saved teams keep their roles.
+  - New warnings: two Escorts guarding each other, three or more Flankers, an Escort following an Advancer. Flank now counts as going forward for "No one advances".
+- **In a match:**
+  - Roster shapes: Flank is a chevron pointing to its lane, Escort two linked dots.
+  - The inspector chip reads "FLANK TOP" / "FLANK LOW" or "ESCORT" plus the partner's short name.
+  - Select a Flanker or Escort, or press **D**, to see the flank lane (a band) and the escort link (gold dashes; the green help line is left out when it would cover it).
+- **Measured** (headless sweep, same players and seeds, roles team Advance / Flank / Escort / Support / Hold vs the same team all Free, opponent all Free, 8 seeds x 90 s, 8 maps; descriptive only):
+
+  | Measure | With roles | Same players, all Free |
+  | --- | --- | --- |
+  | Escort within 1.5x spacing of its partner | 60% | 33% |
+  | Flanker inside its lane | 40% | 14% |
+  | Flanker's crossfire while seeing threats (1 = 90 degrees) | 0.45 (35+ degrees 48% of the time) | 0.49 (54%) |
+
+  - Escort and Flank positioning work. Crossfire does not improve yet. (Corrected in 0.29.1: the "sees enemies about half as often" reading here came from sample counts over 8 seeds and was wrong.)
+- **Validation:**
+  - `test_roles.py` now has 11 tests. New: partners saved, kept and checked; builder right-click partner and re-homing; Flank lanes spread and lane / crossfire scoring; Escort spacing scoring and partner-down Free; Escorts stay near their partner and Flankers in their lane clearly more than as Free (pooled over 4 seeds).
+  - All-Assault outcome hash unchanged (`09ce3672…f7c9c4`). Full suite: 138 tests OK.
+  - Screenshots are in `ui_screens_v0_29/`.
+
+## 0.28.0 — 2026-12-03
+
+Team roles, step 3a of Stage 3 (team responsibilities). The user approved the design: six roles, a shared team call and four build steps. This step adds Free, Hold, Advance and Support. Flank and Escort come in 3b, the Push / Hold / Fall back call in 3c, and measurement in 3d.
+
+- **Roles** (`roles.py`): each player gets one role, separate from its class. Roles only shift preferences. They never grant an ability, never override an emergency (empty rifle, under 20% health, surprise hit) and never cancel momentum.
+  - **Free:** the default, exactly the old behaviour.
+  - **Hold:** keeps a home zone on its own side. The zone sits 32% of the width out from its own wall, reaches 10% of the width forward and back, and covers 22% of the height around its starting lane. It holds still there when it can engage, heads back after reloading, withdraws a little later, and is less keen to leave to cover or regroup.
+  - **Advance:** prefers anchors further forward, up to 72% of the width. It engages more, at about 120 units closer range, and keeps closing instead of trading shots from far away.
+  - **Support:** stays at least 110 units behind the most advanced non-Support teammate. Covering, healing, shielding and regrouping score higher; engaging scores lower.
+- **How it works** (`tactics.py`):
+  - Role bonuses only touch intentions that are already possible.
+  - Anchor choice adds a role term. Its weight depends on the situation: weakest while withdrawing or reloading, stronger while helping a teammate, strongest otherwise.
+  - When no enemy has been seen yet, Hold, Advance and Support use their role instead of the old wall-to-wall crossing.
+  - The reason line starts with the role, e.g. "Hold: In home zone, watching for threats".
+- **Saved teams:** an optional `roles` list, one entry per member, in member order. Saving roles keeps the lineup revision, like the kit. Leaving roles out keeps them only while the members stay the same. Older teams and random drafts are all Free. Roles carry into tournaments through the team snapshot. Career records store `team_roles` in the match context.
+- **Team builder:**
+  - Each lineup row has a role chip; click it to cycle Free / Hold / Advance / Support.
+  - **Auto roles** suggests roles from the classes: Healers support, the first Tank holds, Assaults advance, and some Assaults hold if no one else does.
+  - Advisory warnings under the lineup, for example "No one holds" or "A Healer on Advance". Nothing is enforced.
+- **In a match:**
+  - Roster cards show a role shape next to the class letter: a triangle pointing at the enemy wall for Advance, a block for Hold, a ring for Support. Shapes are used because A and H already mean Assault and Healer.
+  - The inspector shows a role chip.
+  - The selected Holder's home zone is outlined; with **D**, every Holder's zone is outlined.
+- **Measured** (headless sweep, same players and seeds, roles team vs the same team all Free, opponent all Free, 12 seeds x 120 s, 4 maps; descriptive only):
+
+  | Measure | With roles | Same players, all Free |
+  | --- | --- | --- |
+  | Holders' time in zone | 27% | 15% |
+  | Holders' time in zone while landed | 33% | 15% |
+  | Advancers' average depth (share of width) | 0.54 (rest of team 0.39) | 0.60 (rest of team 0.55) |
+  | Support Healer's position vs teammates' average | level with it (depth 0.47) | slightly ahead of it (depth 0.55) |
+
+  - Support's effect is mild, because a Healer already stays near its patients.
+  - Single matches vary a lot: early deaths and fights near home can hide the effect. In 60-second runs of seeds 0 and 3, the Advancers were not further forward than the Holders.
+- **Validation:**
+  - The new `test_roles.py` has 7 tests:
+    - roles saved without a new revision
+    - bad roles refused
+    - builder chip, Auto roles and save
+    - Auto roles and warnings rules
+    - an all-Free role list replays identically to no roles
+    - Holders spend clearly more time in their zone than as Free (pooled over 4 seeds)
+    - anchor preferences lean forward for Advance, back for Support and into the zone for Hold
+  - All-Assault outcome hash unchanged (`09ce3672…f7c9c4`).
+  - Screenshots are in `ui_screens_v0_28/`.
 
 ## 0.27.0 — 2026-12-03
 

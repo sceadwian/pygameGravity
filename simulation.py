@@ -7,6 +7,8 @@ from rifle import update_rifles, update_bullets
 from characters import load_roster, apply_character
 from arena_maps import make_map, MAP_SIZES, POLYGONS
 from tactics import assess, destination_score, observe_all, nearby_allies, register_hit
+from roles import preset_roles, preset_partners, home_spot, flank_lanes
+import team_call
 from navigation import choose_route
 from tactical_metrics import new_metrics, accumulate
 from terrain import Rock, key, first_hit
@@ -157,6 +159,13 @@ class Fighter:
     regroup_pending: bool = False
     regroup_contact: float = 0
     tactical: dict = field(default_factory=new_metrics)
+    role: str = 'Free'             # v0.28 team role (responsibility); class stays the equipment
+    home: object = None            # Hold: centre of the home zone
+    partner: object = None         # v0.29 Escort: the teammate it guards
+    lane: int = 0                  # v0.29 Flank: -1 top lane, 1 bottom lane
+    call_swayed: bool = False      # v0.30: the team call tipped the current intention
+    shot_target: object = None     # v0.31 telemetry: the enemy this fighter last fired at...
+    shot_time: float = -9.0        # ...and when (crossfire between teammates on one target)
 
 
 class World:
@@ -175,6 +184,15 @@ class World:
         self.spacing = [1, 1]
         self.support = [1, 1]
         self.order_history = []
+        # v0.30 team call: Hold is today's behaviour; Off teams always hold.
+        self.calls = ['Hold', 'Hold']
+        self.call_mode = [team_call.OFF, team_call.OFF]
+        self.call_since = [-team_call.MIN_HOLD]*2
+        self.call_reason = ['', '']
+        self.call_history = []
+        # v0.31 telemetry: seconds in each call and own fighters lost under it, per team.
+        self.call_seconds = [dict.fromkeys(team_call.CALLS, 0.) for _ in range(2)]
+        self.call_losses = [dict.fromkeys(team_call.CALLS, 0) for _ in range(2)]
         self.sense_timer = 0
         self.settings = settings or Settings()
         self.time = 0
@@ -211,16 +229,27 @@ class World:
             classes = lineup_classes(self.team_presets[side], roster[side*5:side*5+5], self.random_classes)
             for f, cls in zip(self.fighters[side*5:side*5+5], classes):
                 apply_class(f, cls)
+            # Roles do not touch the RNG either; Free (the default) is the pre-v0.28 behaviour.
+            for f, role in zip(self.fighters[side*5:side*5+5], preset_roles(self.team_presets[side])):
+                f.role = role
+                f.home = home_spot(self, side, f.pos.y)
+            team = self.fighters[side*5:side*5+5]
+            by_id = {f.character_id: f for f in team}
+            for f, partner in zip(team, preset_partners(self.team_presets[side], [f.fighter_class for f in team])):
+                f.partner = by_id.get(partner) if f.role == 'Escort' else None
+            flank_lanes(self, side)
+            self.call_mode[side] = team_call.default_mode(self.team_presets[side])
 
     def emit(self, kind, pos, strength=1):
         self.events.append((kind, tuple(pos), strength))
 
     def set_order(self, team, field, value):
-        allowed = {'mentalities': (-1, 0, 1), 'spacing': (0, 1, 2), 'support': (0, 1, 2)}
+        allowed = {'mentalities': (-1, 0, 1), 'spacing': (0, 1, 2), 'support': (0, 1, 2), 'call_mode': (0, 1)}
         if team not in (0, 1) or field not in allowed or value not in allowed[field]:
             raise ValueError('Invalid team instruction')
         if getattr(self, field)[team] == value: return
-        getattr(self, field)[team] = value
+        if field == 'call_mode': team_call.set_mode(self, team, value)
+        else: getattr(self, field)[team] = value
         self.order_history.append(dict(t=self.time, team=team, instruction=field, value=value))
         self.sense_timer = 0
         for f in self.fighters:
@@ -463,6 +492,7 @@ class World:
         if self.settings.shooting and self.sense_timer <= 0:
             observe_all(self)
             self.sense_timer = .35
+        team_call.update(self)
         previous_positions = {id(f): f.pos.copy() for f in self.fighters}
         for f in self.fighters:
             if not f.alive:
@@ -539,6 +569,7 @@ class World:
             victim.rescue_by = None
             attacker.kills_by_class[victim.fighter_class] = attacker.kills_by_class.get(victim.fighter_class, 0)+1
             if not nearby_allies(self, victim): victim.tactical['isolated_deaths'] += 1
+            self.call_losses[victim.team][self.calls[victim.team]] += 1
             victim.alive = False
             victim.state = 'dead'
             victim.last = 'Eliminated by '+attacker.short_name

@@ -198,6 +198,7 @@ def update_rifles(world, dt):
         world.bullets.append(Bullet(f.pos.copy(), direction*BULLET_SPEED+f.vel, f))
         f.ammo -= 1
         f.shots += 1
+        if target is not None and not f.human: f.shot_target, f.shot_time = target, world.time
         f.muzzle = .07
         f.burst += 1
         f.gun_timer = f.burst_interval if f.burst < f.burst_size else f.burst_pause
