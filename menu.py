@@ -1,17 +1,20 @@
 """Arena selection and saved multi-match statistics, independent of match input."""
-import sqlite3
 import textwrap
 import pygame as pg
 import theme as T
+from portrait_manager import portrait_label
 from arena_maps import MAPS, MAP_SIZES, POLYGONS, MAP_DESCRIPTIONS
-from telemetry_trends import compilation_report
 from version import VERSION
 from team_builder import TeamBuilder
 from stats_screen import StatsScreen
 import team_orders
 from tournament_ui import TournamentScreen
+from career_ui import CareerScreen
 from fighter_classes import SHORT as CLASS_SHORT, COLORS as CLASS_COLORS
-from teams import preset_classes
+from match_series import FORMATS, LABELS as FORMAT_LABELS, THREE
+from core_mode import MODES, LABELS as MODE_LABELS, CORE
+import audio
+import impacts
 
 
 class MainMenu:
@@ -25,8 +28,16 @@ class MainMenu:
                                            self.builder.store)
         # v0.23: smaller arena cards leave room for the match-up panel.
         self.cards = [pg.Rect(56+i % 5*268, 206+i//5*172, 252, 160) for i in range(10)]
-        self.buttons = {name: pg.Rect(56+i*191, 712, 180, 50)
-                        for i, name in enumerate(('play', 'new', 'teams', 'tournament', 'orders', 'stats', 'quit'))}
+        # v0.50: eight buttons (Career added).
+        self.buttons = {name: pg.Rect(56+i*167, 712, 160, 50)
+                        for i, name in enumerate(('play', 'new', 'teams', 'tournament', 'career', 'orders', 'stats', 'quit'))}
+        self.career = CareerScreen((team_path or history_path.parent/'team_presets.json').with_name('careers'),
+                                   self.builder.store)   # v0.50: career mode
+        self.format_button = pg.Rect(1118, 567, 250, 28)   # v0.34: single round or three rounds
+        self.mode_button = pg.Rect(918, 567, 190, 28)      # v0.35: Elimination or Core
+        self.sound_button = pg.Rect(1218, 164, 160, 26)     # v0.49: sound volume (O mutes during play)
+        self.effects_button = pg.Rect(1218, 132, 160, 26)   # v0.62: impact effects Full / Light / Off
+        self.shake_button = pg.Rect(1050, 132, 160, 26)     # v0.62: screen shake on blasts (off by default)
 
     # The statistics screen keeps its own state; these keep the older names working.
     back = property(lambda self: self.stats.back)
@@ -48,12 +59,25 @@ class MainMenu:
         if self.page == 'teams': return self.builder.handle(event, mouse)
         if self.page == 'orders': return team_orders.handle(event, mouse)
         if self.page == 'tournament': return self.tournament.handle(event, mouse)
+        if self.page == 'career': return self.career.handle(event, mouse)
         if self.page == 'stats':
             if self.stats.handle(event, mouse) == 'back': self.page = 'teams' if self.stats_team else 'home'
             return None
         if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE: return 'play', None
         if event.type == pg.KEYDOWN and event.key == pg.K_RETURN: return 'play', None
         if mouse is not None and event.type == pg.MOUSEBUTTONDOWN and event.button == 1:
+            if self.format_button.collidepoint(mouse):
+                now = self.builder.store.match_format
+                return 'format', FORMATS[(FORMATS.index(now)+1) % len(FORMATS)]
+            if self.sound_button.collidepoint(mouse):
+                return 'sound', audio.next_volume(self.builder.store.sound_volume)
+            if self.effects_button.collidepoint(mouse):
+                return 'effects', impacts.next_level(self.builder.store.effects_level)
+            if self.shake_button.collidepoint(mouse):
+                return 'shake', not self.builder.store.screen_shake
+            if self.mode_button.collidepoint(mouse):
+                now = self.builder.store.match_mode
+                return 'mode', MODES[(MODES.index(now)+1) % len(MODES)]
             for i, rect in enumerate(self.cards):
                 if rect.collidepoint(mouse): return 'map', i
             for name, rect in self.buttons.items():
@@ -79,6 +103,9 @@ class MainMenu:
         if self.page == 'tournament':
             self.tournament.draw(canvas, world)
             return
+        if self.page == 'career':
+            self.career.draw(canvas, world)
+            return
         if self.page == 'stats':
             self.stats.draw(canvas)
             return
@@ -86,6 +113,12 @@ class MainMenu:
         text('Five against five. Momentum, imperfect landings, and cover that breaks under fire.', (56, 122), 16, muted)
         x = 56+text('SELECT ARENA', (56, 170), 14, accent, 'head')+14
         text('Selecting a different arena resets the match with the same roster.', (x, 171), 13, muted, 'head')
+        volume = self.builder.store.sound_volume     # v0.49
+        canvas.button(self.sound_button, 'Sound:  '+(f'{volume}%' if volume else 'Off'), size=13, align='center')
+        text('O mutes during play', (self.sound_button.x-12, self.sound_button.centery), 11, muted, 'head', 'midright')
+        store = self.builder.store     # v0.62
+        canvas.button(self.effects_button, 'Effects:  '+impacts.LEVEL_NAMES[store.effects_level], size=13, align='center')
+        canvas.button(self.shake_button, 'Screen shake:  '+('On' if store.screen_shake else 'Off'), size=13, align='center')
         for i, rect in enumerate(self.cards):
             chosen = i == world.map_index
             hot = canvas.hover(rect)
@@ -99,7 +132,7 @@ class MainMenu:
         self.draw_matchup(canvas, world)
         for name, label in (('play', 'Resume match' if world.time else 'Start match'),
                             ('new', 'New seed & start'), ('teams', 'Teams & presets'), ('tournament', 'Tournament'),
-                            ('orders', 'Team instructions'), ('stats', 'Career statistics'), ('quit', 'Quit')):
+                            ('career', 'Career'), ('orders', 'Team instructions'), ('stats', 'Statistics'), ('quit', 'Quit')):
             canvas.button(self.buttons[name], label, 'primary' if name == 'play' else ('danger' if name == 'quit' else 'normal'),
                           size=15, align='center')
         if self.tournament.t is not None and not self.tournament.t.finished():
@@ -136,6 +169,13 @@ class MainMenu:
         panel = pg.Rect(56, 560, 1328, 136)
         canvas.panel(panel, title='Current match', radius=10)
         canvas.text('VS', (panel.centerx, panel.centery+8), 22, T.FAINT, 'head', 'center')
+        fmt, mode = self.builder.store.match_format, self.builder.store.match_mode
+        canvas.button(self.mode_button, 'Mode:  '+MODE_LABELS[mode], active=mode == CORE, size=13, align='center')
+        canvas.button(self.format_button, 'Format:  '+FORMAT_LABELS[fmt], active=fmt == THREE, size=13, align='center')
+        notes = ([('core opens at 30 s, 25 s to take it')] if mode == CORE else []) + (
+                 ['survivor points; subs between rounds'] if fmt == THREE else [])
+        canvas.text('  /  '.join(notes) or 'click to change; starts a new match',
+                    (self.mode_button.x-12, self.mode_button.centery), 11, T.MUTED, 'head', 'midright')
         fighters = world.fighters
         for side in (0, 1):
             preset = world.team_presets[side]
@@ -152,5 +192,5 @@ class MainMenu:
                 canvas.rect(T.RAISED, chip, border_radius=6)
                 canvas.rect(T.BORDER, chip, 1, border_radius=6)
                 canvas.text(CLASS_SHORT[f.fighter_class], (chip.x+12, chip.centery), 11, CLASS_COLORS[f.fighter_class], 'head', 'center')
-                canvas.text(f.name[:11], (chip.x+24, chip.centery), 12, T.INK, 'head', 'midleft')
+                portrait_label(canvas, f.character_id, f.name, chip.x+22, chip.centery, 22, chip.right-4, 12, T.INK, gap=4)
                 x += 118

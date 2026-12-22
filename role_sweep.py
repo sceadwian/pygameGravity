@@ -60,7 +60,7 @@ def play(job):
     from simulation import World
     name, seed, swapped = job
     _, roles_a, call_a, roles_b, call_b = SETUPS[name]
-    ids = [c.character_id for c in random.Random(seed).sample(load_roster(), 10)]
+    ids = [c.character_id for c in random.Random(seed).sample(load_roster(extra_path=False), 10)]
     a, b = team('A', ids[:5], roles_a), team('B', ids[5:], roles_b)
     side_a = 1 if swapped else 0
     world = World(seed, map_index=seed % len(MAP_SIZES), teams=[b, a] if swapped else [a, b])

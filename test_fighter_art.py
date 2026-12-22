@@ -21,7 +21,7 @@ class FighterArtTests(unittest.TestCase):
 
     def test_every_class_pose_and_action_draws(self):
         surface = pg.Surface((200, 200))
-        for cls in ('Assault', 'Healer', 'Tank'):
+        for cls in COLORS:     # every class (v0.38 adds the Sniper)
             for pose in art.POSES:
                 for action in (None, 'fire', 'heal', 'shield'):
                     for scale in (0.5, 1.0, 2.0):
@@ -61,7 +61,7 @@ class FighterArtTests(unittest.TestCase):
     def test_reactions_draw(self):
         surface = pg.Surface((200, 200))
         kit = art.kit_for((70, 223, 222))
-        for cls in ('Assault', 'Healer', 'Tank'):
+        for cls in COLORS:     # every class (v0.38 adds the Sniper)
             for react in (dict(flinch=(1.0, 1)), dict(flinch=(.5, -1)), dict(reload=0.05), dict(reload=.6),
                           dict(reload=.95), dict(empty=True, blink=True), dict(empty=True, blink=False)):
                 surface.fill((0, 0, 0))

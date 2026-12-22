@@ -13,12 +13,17 @@ Rules (agreed defaults, v0.23):
   times); after that the team with more damage in the last replay wins.
 - Arenas rotate through the chosen list, one per match; seeds count up from the starting seed.
   In a single league the sides alternate so each team plays about half its matches on each side.
+- v0.34: a tournament is played in single rounds (as before) or three-round matches. Three-round
+  results store survivor points; the table's tiebreak is then point difference instead of survivor
+  difference. Tournaments saved before v0.34 are single rounds.
 """
 import copy
 import itertools
 import json
 import uuid
 from pathlib import Path
+from teams import squad
+from arena_maps import MAPS
 
 POINTS = {'win': 3, 'draw': 1, 'loss': 0}
 MAX_FINAL_REPLAYS = 3
@@ -26,7 +31,8 @@ MIN_TEAMS, MAX_TEAMS = 3, 8
 
 
 def shared_players(a, b):
-    return sorted(set(a['members']) & set(b['members']))
+    """Players in both squads, bench included (v0.33)."""
+    return sorted(set(squad(a)) & set(squad(b)))
 
 
 def check_entrants(teams):
@@ -69,7 +75,7 @@ class Tournament:
 
     # --- creation and persistence ------------------------------------------
     @classmethod
-    def create(cls, name, teams, arenas, seed, double=False):
+    def create(cls, name, teams, arenas, seed, double=False, match_format='single', mode='elimination'):
         problems = check_entrants(teams)
         if problems: raise ValueError(problems[0])
         if not arenas: raise ValueError('Pick at least one arena.')
@@ -78,9 +84,11 @@ class Tournament:
         for i, (a, b) in enumerate(schedule([t['id'] for t in teams], double)):
             fixtures.append(dict(stage='league', left=a, right=b, arena=arenas[i % len(arenas)], seed=seed+i,
                                  result=None))
+        if match_format not in ('single', 'three'): raise ValueError('Unknown match format.')
+        if mode not in ('elimination', 'core'): raise ValueError('Unknown match mode.')
         return cls(dict(schema=1, id=uuid.uuid4().hex, name=name.strip() or 'Tournament', teams=snapshot,
                         order=[t['id'] for t in teams], arenas=list(arenas), seed=seed, double=double,
-                        fixtures=fixtures, champion=None))
+                        fixtures=fixtures, champion=None, format=match_format, mode=mode))
 
     @classmethod
     def load(cls, path):
@@ -150,10 +158,37 @@ class Tournament:
         return sum(fx['result'] is not None for fx in league), len(league)
 
     # --- results -------------------------------------------------------------
-    def record(self, index, world):
-        """Store a finished match. world.team_presets[0] must be the fixture's left team."""
+    @property
+    def format(self):
+        return self.data.get('format', 'single')
+
+    @property
+    def mode(self):
+        """v0.35: 'elimination' or 'core'; tournaments saved before v0.35 are Elimination."""
+        return self.data.get('mode', 'elimination')
+
+    def record(self, index, world, series=None):
+        """Store a finished match. world.team_presets[0] must be the fixture's left team. A three-round
+        match passes its finished series (v0.34); `world` is then its last round. v0.36: with a
+        series, the fixture also keeps its match report (`result['report']`)."""
+        fresh = self._record(index, world, series)
+        if fresh:                                    # v0.66: each player's line, for the stats page
+            from career import result_of
+            try:
+                self.fixtures[index]['result']['stats'] = result_of(world, series)['stats']
+            except (ValueError, KeyError, AttributeError):
+                pass
+        if fresh and series is not None and series.rounds:
+            import match_report
+            from version import VERSION
+            self.fixtures[index]['result']['report'] = match_report.build(series, VERSION)
+        return fresh
+
+    def _record(self, index, world, series=None):
         fx = self.fixtures[index]
         if fx['result'] is not None: return False      # rematches never overwrite a result
+        if series is not None and series.format == 'three':
+            return self._record_series(fx, series)
         if not world.round_over: raise ValueError('The match is not finished.')
         sides = [[f for f in world.fighters if f.team == s] for s in (0, 1)]
         fx['result'] = dict(
@@ -165,6 +200,55 @@ class Tournament:
         if fx['stage'] == 'final' and fx['result']['winner'] is not None:
             self.data['champion'] = fx['result']['winner']
         return True
+
+    def _record_series(self, fx, series):
+        if not series.over(): raise ValueError('The match is not finished.')
+        winner = series.winner()
+        totals = [series.totals(s) for s in (0, 1)]
+        fx['result'] = dict(
+            winner=None if winner is None else (fx['left'], fx['right'])[winner],
+            points=series.points(), survivors=[t['survivors'] for t in totals],
+            kills=[t['kills'] for t in totals], damage=[round(t['damage'], 1) for t in totals],
+            rounds=[dict(winner=r['winner'], points=r['points'], result=r['result'], time=r['time'],
+                         lineups=r['lineups']) for r in series.rounds],
+            time=round(sum(r['time'] for r in series.rounds), 2), map_name=MAPS[fx['arena']][0],
+            result='DRAW' if winner is None else 'WIN')
+        if fx['stage'] == 'final' and winner is not None:
+            self.data['champion'] = fx['result']['winner']
+        return True
+
+    def player_totals(self):
+        """v0.66: {player id: totals line with 'team'} over every played match that kept player lines (from v0.66)."""
+        from league_stats import empty_line, add_line
+        out = {}
+        for fx in self.fixtures:
+            r = fx['result']
+            if r is None or not r.get('stats'): continue
+            for side, tid in enumerate((fx['left'], fx['right'])):
+                outcome = 'drawn' if r['winner'] is None else ('won' if r['winner'] == tid else 'lost')
+                for line in r['stats'][side]:
+                    t = out.setdefault(line['id'], empty_line())
+                    add_line(t, line, outcome)
+                    t['team'] = tid
+        return out
+
+    def team_totals(self):
+        """v0.66: {team id: totals} with played/won/drawn/lost over all played matches, the final included."""
+        from league_stats import empty_line, add_line
+        out = {tid: dict(empty_line(), played=0) for tid in self.data['order']}
+        for fx in self.fixtures:
+            r = fx['result']
+            if r is None: continue
+            for side, tid in enumerate((fx['left'], fx['right'])):
+                t = out.setdefault(tid, dict(empty_line(), played=0))
+                t['played'] += 1
+                t['drawn' if r['winner'] is None else ('won' if r['winner'] == tid else 'lost')] += 1
+                for line in (r.get('stats') or [[], []])[side]: add_line(t, dict(line, matches=0, won=0, drawn=0, lost=0))
+        return out
+
+    def missing_stats(self):
+        """Played matches without player lines (played before v0.66)."""
+        return sum(fx['result'] is not None and not fx['result'].get('stats') for fx in self.fixtures)
 
     def table(self):
         """League standings, best first: dicts with team, played, won, drawn, lost, points, sdiff, ddiff."""
@@ -179,7 +263,8 @@ class Tournament:
                 outcome = 'draw' if r['winner'] is None else ('win' if r['winner'] == tid else 'loss')
                 row[{'win': 'won', 'draw': 'drawn', 'loss': 'lost'}[outcome]] += 1
                 row['points'] += POINTS[outcome]
-                row['sdiff'] += r['survivors'][side]-r['survivors'][1-side]
+                diff = r.get('points', r['survivors'])     # v0.34: point difference in three-round play
+                row['sdiff'] += diff[side]-diff[1-side]
                 row['ddiff'] += r['damage'][side]-r['damage'][1-side]
         def head_to_head(a, b):
             score = 0

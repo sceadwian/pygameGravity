@@ -12,8 +12,11 @@ import sqlite3
 from collections import Counter, defaultdict
 import pygame as pg
 import theme as T
-from telemetry_trends import load_observations, metrics, group_by, compilation_report
+from portrait_manager import draw_portrait, fit_label, portrait_label
+from telemetry_trends import (ANY, BOTH, CURRENT, SIMULATED, WATCHED, compilation_report, group_by, hidden_records,
+                              metrics, read_records, select)
 from teams import team_report
+from career_stats import group_matches
 from fighter_classes import SHORT as CLASS_SHORT, COLORS as CLASS_COLORS
 
 CONTENT = pg.Rect(56, 206, 1328, 554)
@@ -62,17 +65,14 @@ def run_time(run):
 
 
 def team_matches(rows):
-    """One entry per match (oldest first) from a team's observations."""
-    runs = {}
-    for r in rows: runs.setdefault(r['run'], r)
+    """One entry per match (oldest first) from a team's observations. v0.36: the rounds of a
+    three-round match make one match, decided on survivor points."""
     matches = []
-    for run, r in sorted(runs.items()):
-        ctx = r['context']
-        if not r['complete']: outcome = 'UNFINISHED'
-        elif ctx.get('winner') is None: outcome = 'DRAW'
-        else: outcome = 'WIN' if ctx.get('winner') == ctx.get('team') else 'LOSS'
-        matches.append(dict(run=run, outcome=outcome, opponent=ctx.get('opponent_name', 'Random draft'), arena=r['arena'],
-                            seed=r['seed'], revision=ctx.get('team_revision'), version=r['version'],
+    for m in group_matches(rows):
+        ctx = m['context']
+        matches.append(dict(run=m['run'], outcome=m['outcome'], opponent=ctx.get('opponent_name', 'Random draft'),
+                            arena=m['arena'], seed=m['seed'], revision=ctx.get('team_revision'), version=m['version'],
+                            rounds=m['rounds'], points=m['points'],
                             classes=''.join(CLASS_SHORT.get(c, '?') for c in ctx.get('team_classes', ['Assault']*5))))
     return matches
 
@@ -98,15 +98,20 @@ def class_rows(rows):
     return out
 
 
+SOURCES = (BOTH, WATCHED, SIMULATED)
+
+
 class StatsScreen:
     def __init__(self, path):
         self.path = path
         self.team = None
         self.partial = self.manual = False
         self.version = self.arena = None
+        self.engine, self.source = CURRENT, BOTH      # v1.6: this engine's records; watched and simulated matches
+        self.records, self.hidden = [], 0
         self.tab = 'players'
         self.scroll = 0
-        self.lines = []
+        self.error, self._lines = '', []
         self.rows = []
         self.tables = {}
         self.total = None
@@ -116,7 +121,8 @@ class StatsScreen:
         self.versions, self.arenas = [], []
         self.filters = {'partial': pg.Rect(56, 118, 204, 30), 'manual': pg.Rect(270, 118, 222, 30),
                         'version': pg.Rect(502, 118, 196, 30), 'arena': pg.Rect(708, 118, 236, 30),
-                        'refresh': pg.Rect(1264, 118, 120, 30)}
+                        'source': pg.Rect(954, 118, 176, 30), 'engine': pg.Rect(1140, 118, 136, 30),
+                        'refresh': pg.Rect(1286, 118, 98, 30)}
         self.back = pg.Rect(56, 775, 205, 42)
 
     # --- state ---------------------------------------------------------------
@@ -134,23 +140,40 @@ class StatsScreen:
         self.refresh()
 
     def refresh(self):
-        self.scroll = 0
+        """Read the files again (v1.6: the other filters only choose from the records already read)."""
+        error = ''
         try:
-            everything = load_observations(self.path, include_partial=True, include_manual=True)
-            rows = load_observations(self.path, self.version, self.arena, self.partial, self.manual)
-            if self.team:
-                mine = lambda r: r['context'].get('team_id') == self.team['id']
-                everything, rows = [r for r in everything if mine(r)], [r for r in rows if mine(r)]
-                report = team_report(self.path, self.team, self.partial, self.manual, self.version, self.arena)
-            else:
-                report = compilation_report(self.path, self.version, self.arena, self.partial, self.manual)
+            self.records = read_records(self.path, self.engine, self.source)
+            self.hidden = hidden_records(self.path, self.source) if self.engine == CURRENT else 0
         except (OSError, sqlite3.Error) as exc:
-            everything, rows, report = [], [], f'History could not be read: {exc}'
+            self.records, self.hidden, error = [], 0, f'History could not be read: {exc}'
+        self.apply(error)
+
+    def apply(self, error=''):
+        self.scroll = 0
+        everything = self.records
+        if self.team: everything = [r for r in everything if r['context'].get('team_id') == self.team['id']]
         self.versions = sorted({r['version'] for r in everything}, key=version_key)
         self.arenas = sorted({r['arena'] for r in everything})
-        self.rows = rows
-        self.lines = report.splitlines()
+        if self.version not in self.versions: self.version = None
+        if self.arena not in self.arenas: self.arena = None
+        self.rows = select(everything, self.version, self.arena, self.partial, self.manual)
+        self.error, self._lines = error, None
         self.build()
+
+    @property
+    def lines(self):
+        """The text report, written when it is first needed (v1.6: a big pool takes a few seconds)."""
+        if self._lines is None:
+            if self.error: report = self.error
+            elif self.team:
+                report = team_report(self.path, self.team, self.partial, self.manual, self.version, self.arena,
+                                     self.engine, self.source, self.rows)
+            else:
+                report = compilation_report(self.path, self.version, self.arena, self.partial, self.manual,
+                                            engine=self.engine, source=self.source, rows=self.rows)
+            self._lines = report.splitlines()
+        return self._lines
 
     def build(self):
         rows = self.rows
@@ -158,7 +181,7 @@ class StatsScreen:
         players = []
         for cid, data in group_by(rows, lambda r: r['character_id']):
             values = metrics(data)
-            players.append(dict(key=cid, label=data[-1]['name'], sub=cid, color=T.INK, values=values,
+            players.append(dict(key=cid, label=data[-1]['name'], color=T.INK, values=values,
                                 few=values['runs'] < 5, data=data,
                                 classes=Counter(r['context'].get('fighter_class', 'Assault') for r in data)))
         groups = lambda key: [dict(key=k, label=k, color=T.INK, values=metrics(d)) for k, d in group_by(rows, key)]
@@ -241,7 +264,10 @@ class StatsScreen:
                 current = getattr(self, name)
                 i = options.index(current) if current in options else 0
                 setattr(self, name, options[(i+step) % len(options)])
-            self.refresh()
+            elif name == 'source': self.source = SOURCES[(SOURCES.index(self.source)+step) % len(SOURCES)]
+            elif name == 'engine': self.engine = ANY if self.engine == CURRENT else CURRENT
+            if name in ('source', 'engine', 'refresh'): self.refresh()
+            else: self.apply()
             return None
         for key, rect in self.tab_rects().items():
             if rect.collidepoint(mouse) and key != self.tab:
@@ -271,18 +297,24 @@ class StatsScreen:
         w = text('Team statistics  /  ' if self.team else 'Career statistics', (56, 64), 32, T.INK, 'head')
         if self.team: text(self.team['name'], (56+w, 64), 32, T.color_of(self.team.get('color')), 'head')
         if self.total:
-            matches = len({r['run'] for r in self.rows})
-            text(f'{matches} matches  /  {self.total["observations"]} fighter records  /  {self.total["minutes"]:.0f} minutes alive',
+            rounds = len({r['run'] for r in self.rows})
+            text(f'{rounds} rounds  /  {self.total["observations"]} fighter records  /  {self.total["minutes"]:.0f} minutes alive',
                  (1384, 82), 13, T.MUTED, 'head', 'topright')
         chips = dict(partial=('Partial rounds: '+('ON' if self.partial else 'OFF'), self.partial),
                      manual=('Human-involved: '+('ON' if self.manual else 'OFF'), self.manual),
                      version=('Version: '+(self.version or 'All'), self.version is not None),
-                     arena=('Arena: '+(self.arena or 'All'), self.arena is not None))
+                     arena=('Arena: '+(self.arena or 'All'), self.arena is not None),
+                     source=('Matches: '+dict(both='All').get(self.source, self.source.title()), self.source != BOTH),
+                     engine=('Engine: '+self.engine.title(), self.engine == ANY))
         for name, (label, on) in chips.items():
             canvas.chip(self.filters[name], label, T.ACCENT if on else T.MUTED, filled=on, size=13)
         canvas.button(self.filters['refresh'], 'Refresh', size=13, align='center')
         if canvas.hover(self.filters['version']) or canvas.hover(self.filters['arena']):
             canvas.tooltip('Click: next  /  right-click: previous', (self.filters['version'].x, 88))
+        if canvas.hover(self.filters['source']):
+            canvas.tooltip('All, only the matches you watched, or only simulated ones', (self.filters['source'].x-60, 88))
+        if canvas.hover(self.filters['engine']):
+            canvas.tooltip('Current: only records played with the fighting rules as they are now', (self.filters['engine'].x-200, 88))
         for key, rect in self.tab_rects().items():
             canvas.button(rect, dict(self.tabs())[key], active=key == self.tab, size=14, align='center')
         getattr(self, 'draw_'+self.tab)(canvas)
@@ -295,13 +327,18 @@ class StatsScreen:
                      trend='Oldest on the left. The dashed line is the whole selection. Hover a column for details.',
                      overview='Results count once per match; unfinished matches never count as draws or losses.',
                      matches='Newest first. Wheel scrolls.',
-                     report='Wheel / arrows / PgUp / PgDn  |  '
-                            f'Lines {self.scroll+1}-{min(self.scroll+REPORT_LINES, len(self.lines))} of {len(self.lines)}')
+                     report='')
+        if self.tab == 'report':
+            hints['report'] = ('Wheel / arrows / PgUp / PgDn  |  '
+                               f'Lines {self.scroll+1}-{min(self.scroll+REPORT_LINES, len(self.lines))} of {len(self.lines)}')
         text(hints[self.tab], (282, 787), 13, T.MUTED, 'head')
 
     def empty(self, canvas, rect):
-        canvas.text('No matching records. Turn on Partial rounds or Human-involved, or change the version / arena filter.',
+        canvas.text('No matching records. Turn on Partial rounds or Human-involved, or change the other filters.',
                     (rect.x+20, rect.y+50), 14, T.MUTED, 'head')
+        if self.hidden:      # v1.6
+            canvas.text(f'{self.hidden} records from other engines are hidden. Click Engine: Current to see them.',
+                        (rect.x+20, rect.y+74), 14, T.AMBER, 'head')
 
     def draw_table(self, canvas, tab, rect, title=None):
         canvas.panel(rect, radius=10)
@@ -343,8 +380,14 @@ class StatsScreen:
             elif i % 2:
                 canvas.rect(T.mix(T.SURFACE, T.RAISED, .5), line, border_radius=5)
             label = row['label'][:24]
-            w = canvas.text(label, (rect.x+16, y+4), 14, row['color'], 'head')
-            if row.get('sub'): canvas.text(row['sub'], (rect.x+24+w, y+6), 11, T.FAINT, 'mono')
+            if tab == 'players':
+                end = xs[0]-8
+                cid = row['key']
+                room = end-canvas.text_width(cid, 11, 'mono')-8
+                portrait_label(canvas, cid, row['label'], rect.x+16, line.centery, 21, room, 14, row['color'])
+                canvas.text(cid, (end, line.centery), 11, T.FAINT, 'mono', 'midright')
+            else:
+                canvas.text(label, (rect.x+16, y+4), 14, row['color'], 'head')
             if row.get('few'): canvas.text('*', (rect.x+6, y+4), 13, T.AMBER, 'head')
             for (ckey, _, cw, pattern), x in zip(columns, xs):
                 value = row['values'].get(ckey)
@@ -376,8 +419,10 @@ class StatsScreen:
             return
         text = canvas.text
         x = rect.x+16
-        w = text(row['label'], (x, rect.y+34), 22, T.INK, 'head')
-        text(row['key'], (x+w+10, rect.y+42), 12, T.FAINT)
+        draw_portrait(canvas, row['key'], pg.Rect(x, rect.y+29, 34, 34), 6)
+        room = rect.right-x-68-canvas.text_width(row['key'], 12)
+        w = text(fit_label(canvas, row['label'], 22, room), (x+42, rect.y+34), 22, T.INK, 'head')
+        text(row['key'], (x+w+52, rect.y+42), 12, T.FAINT)
         cx = x
         for cls, n in sorted(row['classes'].items(), key=lambda kv: -kv[1]):
             chip = pg.Rect(cx, rect.y+66, 96, 22)
@@ -506,7 +551,7 @@ class StatsScreen:
         rect = CONTENT
         key, label, pattern = next(m for m in TREND_METRICS if m[0] == self.trend_metric)
         size = self.trend_size()
-        canvas.panel(rect, title=f'Trend  /  {label} per '+('match' if size == 1 else f'{size} matches'), radius=10)
+        canvas.panel(rect, title=f'Trend  /  {label} per '+('round' if size == 1 else f'{size} rounds'), radius=10)
         for k, chip in self.trend_chips().items():
             canvas.chip(chip, dict((m[0], m[1]) for m in TREND_METRICS)[k], T.ACCENT if k == key else T.MUTED,
                         filled=k == key, size=12)
@@ -575,10 +620,11 @@ class StatsScreen:
             canvas.text('No team history yet. Assign this preset and play a match.', (left.x+16, left.y+186), 14, T.MUTED, 'head')
         canvas.text('COMBAT PER MINUTE ALIVE', (left.x+16, left.y+232), 11, T.MUTED, 'head')
         m = self.total or {}
-        deaths = sum(r['died'] for r in self.rows)/max(1, len(matches)) if matches else None
+        rounds = len({r['run'] for r in self.rows})
+        deaths = sum(r['died'] for r in self.rows)/rounds if rounds else None   # v0.36: per round, not match
         stats = (('Shots/m', m.get('shots_min'), '{:.1f}'), ('Hit%', m.get('hit_rate'), '{:.1f}'),
                  ('Dmg/m', m.get('damage_min'), '{:.0f}'), ('K/m', m.get('kills_min'), '{:.2f}'),
-                 ('Deaths/match', deaths, '{:.2f}'))
+                 ('Deaths/round', deaths, '{:.2f}'))
         for i, (label, value, pattern) in enumerate(stats):
             tile = pg.Rect(left.x+16+i*158, left.y+252, 148, 64)
             canvas.rect(T.RAISED, tile, border_radius=8)
@@ -590,10 +636,10 @@ class StatsScreen:
         top = max((p['values'].get('damage_min') or 0 for p in players), default=0) or 1
         for i, p in enumerate(players):
             y = left.y+358+i*30
-            canvas.text(p['label'][:20], (left.x+16, y+2), 14, T.INK, 'head')
+            portrait_label(canvas, p['key'], p['label'], left.x+16, y+11, 24, left.x+192, 14, T.INK)
             canvas.bar((left.x+200, y+7, left.w-380, 9), (p['values'].get('damage_min') or 0)/top, T.color_of(self.team.get('color')), T.RAISED)
             canvas.text(fmt(p['values'].get('damage_min'), '{:.0f}'), (left.right-116, y+1), 13, T.INK, 'mono', 'topright')
-            canvas.text(f'{p["values"]["runs"]} matches', (left.right-16, y+2), 12, T.MUTED, 'head', 'topright')
+            canvas.text(f'{p["values"]["runs"]} rounds', (left.right-16, y+2), 12, T.MUTED, 'head', 'topright')
         # Results by opponent.
         right = pg.Rect(CONTENT.x+836, CONTENT.y, CONTENT.w-836, CONTENT.h)
         canvas.panel(right, title='By opponent', radius=10)
@@ -612,7 +658,7 @@ class StatsScreen:
     def draw_matches(self, canvas):
         rect = CONTENT
         canvas.panel(rect, radius=10)
-        heads = (('When (UTC)', 16), ('Result', 196), ('Opponent', 320), ('Arena', 580), ('Seed', 760), ('Rev', 840),
+        heads = (('When (UTC)', 16), ('Result', 196), ('Opponent', 350), ('Arena', 580), ('Seed', 760), ('Rev', 840),
                  ('Classes', 900), ('Version', 1020))
         for label, x in heads: canvas.text(label, (rect.x+x, rect.y+14), 13, T.MUTED, 'head')
         canvas.line(T.BORDER, (rect.x+12, rect.y+38), (rect.right-12, rect.y+38))
@@ -623,7 +669,9 @@ class StatsScreen:
             if i % 2: canvas.rect(T.mix(T.SURFACE, T.RAISED, .5), (rect.x+8, y, rect.w-16, ROW_H-2), border_radius=5)
             canvas.text(run_time(m['run']), (rect.x+16, y+5), 13, T.INK, 'mono')
             canvas.chip((rect.x+196, y+2, 100, ROW_H-6), m['outcome'].title(), OUTCOME_COLORS[m['outcome']], size=11)
-            canvas.text(m['opponent'][:24], (rect.x+320, y+4), 14, T.INK, 'head')
+            if m.get('points'): canvas.text(f'{m["points"][0]}:{m["points"][1]}', (rect.x+304, y+5), 12, T.MUTED, 'mono')
+            elif m.get('rounds', 1) > 1: canvas.text(f'{m["rounds"]} rnd', (rect.x+304, y+5), 12, T.FAINT, 'mono')
+            canvas.text(m['opponent'][:22], (rect.x+350, y+4), 14, T.INK, 'head')
             canvas.text(m['arena'], (rect.x+580, y+4), 14, T.INK, 'head')
             canvas.text(str(m['seed']), (rect.x+760, y+5), 13, T.MUTED, 'mono')
             canvas.text(str(m['revision']), (rect.x+840, y+5), 13, T.MUTED, 'mono')

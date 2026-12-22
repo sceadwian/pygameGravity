@@ -1,25 +1,90 @@
 """Descriptive multi-run compilations from saved character observations."""
 from collections import defaultdict
 import json
+from pathlib import Path
 import sqlite3
 from career_stats import database
-from tactical_metrics import summary, comparison, role_table, call_table
+from engine_mark import current
+from simulation_pool import count, pool_path
+from tactical_metrics import summary, comparison, role_table, call_table, personality_table
 
 
-def load_observations(path, version=None, arena=None, include_partial=False, include_manual=False, character_id=None):
+CURRENT, ANY = 'current', 'all'                      # v1.6 engine choice: this engine's records, or every engine's
+BOTH, WATCHED, SIMULATED = 'both', 'watched', 'simulated'      # v1.6 which matches: the history, the pool, or both
+POOL_LIMIT = 20000      # newest pool records read at once (about 2000 rounds), to keep the screens quick
+
+
+def is_current(row):
+    """v1.6: played with the engine as it is now (records from before v1.6.0 carry no mark)."""
+    return row['context'].get('engine') == current()
+
+
+def _read(path, where='', params=()):
     if not path.exists(): return []
     with database(path) as db:
         db.row_factory = sqlite3.Row
-        rows = [dict(r) for r in db.execute('SELECT * FROM observations ORDER BY run, character_id')]
+        return [dict(r) for r in db.execute('SELECT * FROM observations'+where, params)]
+
+
+def read_records(path, engine=CURRENT, source=BOTH):
+    """Every record of the chosen engine and kind of match, oldest first, with `context` and `attributes` read.
+    path is the character history; the simulation pool (simulation_pool.py) is the file next to it."""
+    path = Path(path)
+    rows = _read(path) if source != SIMULATED else []
+    if source != WATCHED:
+        where, params = (' WHERE engine=?', (current(),)) if engine == CURRENT else ('', ())
+        rows += _read(pool_path(path), where+f' ORDER BY run DESC LIMIT {POOL_LIMIT}', params)
     for r in rows:
-        r['context'] = json.loads(r['settings'])
-        r['attributes'] = json.loads(r['ratings'])
+        r['context'] = json.loads(r.pop('settings'))
+        r['attributes'] = json.loads(r.pop('ratings'))
+        r.setdefault('source', None)      # None: the history of watched matches
+    if engine == CURRENT: rows = [r for r in rows if is_current(r)]
+    return sorted(rows, key=lambda r: (r['run'], r['character_id']))
+
+
+def select(rows, version=None, arena=None, include_partial=False, include_manual=False, character_id=None):
     manual_runs = {r['run'] for r in rows if r['manual'] or r['context'].get('any_manual_play')}
     return [r for r in rows if (include_partial or r['complete'])
             and (include_manual or r['run'] not in manual_runs)
             and (not version or r['version'] == version)
             and (not arena or r['arena'] == arena)
             and (not character_id or r['character_id'] == character_id)]
+
+
+def load_observations(path, version=None, arena=None, include_partial=False, include_manual=False, character_id=None,
+                      engine=CURRENT, source=BOTH):
+    return select(read_records(path, engine, source), version, arena, include_partial, include_manual, character_id)
+
+
+def basic_records(path):
+    """Finished rounds without human players on the current engine, counts only (no context): quick to read."""
+    rows = load_observations(path, source=WATCHED)
+    columns = 'run, character_id, seconds, shots, hits, kills, damage, died'
+    pool = pool_path(path)
+    if pool.exists():
+        with database(pool) as db:
+            db.row_factory = sqlite3.Row
+            rows += [dict(r) for r in db.execute(f'SELECT {columns} FROM observations WHERE engine=? AND complete=1', (current(),))]
+    return rows
+
+
+def hidden_records(path, source=BOTH):
+    """How many saved records the current-engine filter leaves out."""
+    path, hidden = Path(path), 0
+    if source != SIMULATED:
+        hidden += sum(json.loads(r['settings']).get('engine') != current() for r in _read(path))
+    if source != WATCHED: hidden += count(pool_path(path))[1]-count(pool_path(path), current())[1]
+    return hidden
+
+
+def older_note(path, engine, source):
+    hidden = hidden_records(path, source) if engine == CURRENT else 0
+    return [f'{hidden} records from other engines are hidden; choose all engines to see them.'] if hidden else []
+
+
+def scope_line(engine=CURRENT, source=BOTH):
+    return (f'Engine: {"current ("+current()+")" if engine == CURRENT else "ALL engines, old rules included"} | Matches: '
+            +{BOTH: 'watched and simulated', WATCHED: 'watched', SIMULATED: 'simulated'}[source])
 
 
 def metrics(rows):
@@ -51,13 +116,17 @@ def group_by(rows, key):
     return sorted(grouped.items())
 
 
-def compilation_report(path, version=None, arena=None, include_partial=False, include_manual=False, character_id=None):
-    rows = load_observations(path, version, arena, include_partial, include_manual, character_id)
-    lines = ['MULTI-RUN COMPILATION',
+def compilation_report(path, version=None, arena=None, include_partial=False, include_manual=False, character_id=None,
+                       engine=CURRENT, source=BOTH, rows=None):
+    """rows: records already selected with the same choices (the statistics screen reads the files once)."""
+    if rows is None:
+        rows = load_observations(path, version, arena, include_partial, include_manual, character_id, engine, source)
+    lines = ['MULTI-RUN COMPILATION', scope_line(engine, source),
              f'Version: {version or "ALL"} | Map: {arena or "ALL"} | Character: {character_id or "ALL"}',
              f'Partial runs: {include_partial} | Human-involved runs: {include_manual}']
     if not rows:
         return '\n'.join(lines+['', 'No matching records. Play completed rounds or enable Include partial runs.',
+                                *older_note(path, engine, source),
                                 'History starts at v0.10.0; older JSONL files are not backfilled.'])
     runs = {r['run'] for r in rows}
     scenarios = {(r['version'], r['arena'], r['seed']) for r in rows}
@@ -104,7 +173,7 @@ def compilation_report(path, version=None, arena=None, include_partial=False, in
             if subset: bands.append((f'{attribute} {lo}-{hi}', subset))
         lines += table(bands)+['']
     lines += ['', 'TACTICAL MEASUREMENTS']+summary(rows)+['']+comparison(rows)
-    lines += ['']+role_table(rows)+['']+call_table(rows)
+    lines += ['']+role_table(rows)+['']+call_table(rows)+['']+personality_table(rows)
     lines += ['', 'READING THE TABLES',
               'Obs = fighter-run observations, not independent samples. Chars = distinct character IDs.',
               'Hit% = total hits / total shots. Dmg/min and K/min use summed alive simulated time.',

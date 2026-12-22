@@ -1,0 +1,142 @@
+{
+  "schema": 1,
+  "teams": [
+    {
+      "id": "abba0cead81d465e8bcc5dd0579d7ef7",
+      "name": "Meme Nigz",
+      "members": [
+        "CHR0013",
+        "CHR0005",
+        "CHR0002",
+        "CHR0003",
+        "CHR0021"
+      ],
+      "classes": [
+        "Assault",
+        "Assault",
+        "Tank",
+        "Assault",
+        "Healer"
+      ],
+      "revision": 3,
+      "color": "Coral",
+      "trim": "White",
+      "pattern": "stripe"
+    },
+    {
+      "id": "0fd4c6865bb04b31bc087100de54c7c2",
+      "name": "Konforme",
+      "members": [
+        "CHR0008",
+        "CHR0010",
+        "CHR0101",
+        "CHR0006",
+        "CHR0011"
+      ],
+      "classes": [
+        "Assault",
+        "Healer",
+        "Assault",
+        "Tank",
+        "Assault"
+      ],
+      "revision": 2,
+      "color": "Teal",
+      "trim": "Dark",
+      "pattern": "dots"
+    },
+    {
+      "id": "a813417bfec24a788e4bba0afb91d8d1",
+      "name": "Greeks",
+      "members": [
+        "CHR0043",
+        "CHR0042",
+        "CHR0045",
+        "CHR0041",
+        "CHR0044"
+      ],
+      "classes": [
+        "Assault",
+        "Tank",
+        "Assault",
+        "Healer",
+        "Assault"
+      ],
+      "revision": 1,
+      "color": "Sky",
+      "trim": "Ice",
+      "pattern": "stripe"
+    },
+    {
+      "id": "7c2caa77fff349ec9eee587ede3928d4",
+      "name": "Poop",
+      "members": [
+        "CHR0086",
+        "CHR0075",
+        "CHR0096",
+        "CHR0087",
+        "CHR0097"
+      ],
+      "classes": [
+        "Tank",
+        "Assault",
+        "Assault",
+        "Healer",
+        "Assault"
+      ],
+      "revision": 1,
+      "color": "Lime",
+      "trim": "White",
+      "pattern": "split"
+    },
+    {
+      "id": "8a449c1f57bc4ad1be065958c02c2843",
+      "name": "Urine",
+      "members": [
+        "CHR0054",
+        "CHR0107",
+        "CHR0050",
+        "CHR0052",
+        "CHR0055"
+      ],
+      "classes": [
+        "Assault",
+        "Healer",
+        "Assault",
+        "Tank",
+        "Assault"
+      ],
+      "revision": 1,
+      "color": "Gold",
+      "trim": "Dark",
+      "pattern": "band"
+    },
+    {
+      "id": "28764eef66f242e0b4fda3ff9b9b82ff",
+      "name": "Simonpere",
+      "members": [
+        "CHR0090",
+        "CHR0065",
+        "CHR0099",
+        "CHR0080",
+        "CHR0094"
+      ],
+      "classes": [
+        "Assault",
+        "Healer",
+        "Assault",
+        "Assault",
+        "Tank"
+      ],
+      "revision": 1,
+      "color": "Ice",
+      "trim": "Black",
+      "pattern": "stripe"
+    }
+  ],
+  "assignments": [
+    "0fd4c6865bb04b31bc087100de54c7c2",
+    "a813417bfec24a788e4bba0afb91d8d1"
+  ],
+  "random_classes": "mixed"
+}

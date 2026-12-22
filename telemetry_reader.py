@@ -2,8 +2,9 @@
 import argparse
 import json
 from pathlib import Path
+import time
 from career_stats import career_report
-from telemetry_trends import compilation_report
+from telemetry_trends import ANY, BOTH, CURRENT, SIMULATED, WATCHED, compilation_report
 
 DIRECTORY = Path(__file__).resolve().parent / 'telemetry_runs'
 
@@ -79,6 +80,8 @@ def gui():
     partial = tk.BooleanVar(value=False)
     manual = tk.BooleanVar(value=False)
     character = tk.StringVar(value='')
+    engines = tk.StringVar(value=CURRENT)      # v1.6: this engine's records, or every engine's
+    source = tk.StringVar(value=BOTH)          # v1.6: watched matches, simulated ones, or both
     bar = ttk.Frame(root); bar.pack(fill='x')
     filters = ttk.Frame(root); filters.pack(fill='x')
     label = ttk.Label(root, text=''); label.pack(fill='x')
@@ -89,7 +92,10 @@ def gui():
     scroll = ttk.Scrollbar(root, command=box.yview); scroll.pack(side='right', fill='y')
     box.configure(yscrollcommand=scroll.set); box.pack(fill='both', expand=True)
 
+    took = [0.0]      # seconds the last refresh needed
+
     def refresh():
+        started = time.perf_counter()
         path = latest_run() if auto.get() else selected[0]
         try:
             if view.get() == 'Single run':
@@ -98,19 +104,22 @@ def gui():
                 reader = compilation_report if view.get() == 'Compilation' else career_report
                 content = reader(DIRECTORY / 'character_history.sqlite3', version=engine.get().strip() or None,
                                  arena=arena_filter.get().strip() or None, include_partial=partial.get(),
-                                 include_manual=manual.get(), character_id=character.get().strip() or None)
+                                 include_manual=manual.get(), character_id=character.get().strip() or None,
+                                 engine=engines.get(), source=source.get())
         except (OSError, ValueError, KeyError, TypeError) as exc: content = f'Cannot read run: {exc}'
         label.configure(text=str(path or DIRECTORY) if view.get() == 'Single run' else str(DIRECTORY / 'character_history.sqlite3'))
         position = box.yview()[0]
         box.configure(state='normal'); box.delete('1.0', 'end'); box.insert('1.0', content)
         box.configure(state='disabled'); box.yview_moveto(position)
+        took[0] = time.perf_counter()-started
 
     def choose():
         path = filedialog.askopenfilename(initialdir=str(DIRECTORY), filetypes=[('Telemetry runs', '*.jsonl')])
         if path: selected[0] = Path(path); auto.set(False); view.set('Single run'); refresh()
 
     def tick():
-        if auto.get(): refresh()
+        # v1.6: a big simulation pool takes seconds to read, so those views then wait for Refresh.
+        if auto.get() and (view.get() == 'Single run' or took[0] < .5): refresh()
         root.after(2000, tick)
 
     ttk.Button(bar, text='Open run', command=choose).pack(side='left')
@@ -124,6 +133,10 @@ def gui():
         ttk.Label(filters, text=title).pack(side='left')
         entry = ttk.Entry(filters, textvariable=variable, width=13)
         entry.pack(side='left'); entry.bind('<Return>', lambda e: refresh())
+    for title, variable, values in (('Engine:', engines, (CURRENT, ANY)), ('Matches:', source, (BOTH, WATCHED, SIMULATED))):
+        ttk.Label(filters, text=title).pack(side='left')
+        picker = ttk.Combobox(filters, textvariable=variable, values=values, state='readonly', width=10)
+        picker.pack(side='left'); picker.bind('<<ComboboxSelected>>', lambda e: refresh())
     refresh(); root.after(2000, tick); root.mainloop()
 
 
@@ -137,12 +150,15 @@ if __name__ == '__main__':
     parser.add_argument('--version')
     parser.add_argument('--arena')
     parser.add_argument('--character')
+    parser.add_argument('--all-engines', action='store_true', help='include records played with older fighting rules')
+    parser.add_argument('--source', choices=(BOTH, WATCHED, SIMULATED), default=BOTH)
     parser.add_argument('path', nargs='?')
     args = parser.parse_args()
+    chosen = dict(engine=ANY if args.all_engines else CURRENT, source=args.source)
     if args.trends:
-        print(compilation_report(DIRECTORY / 'character_history.sqlite3', args.version, args.arena, args.include_partial, args.include_manual, args.character))
+        print(compilation_report(DIRECTORY / 'character_history.sqlite3', args.version, args.arena, args.include_partial, args.include_manual, args.character, **chosen))
     elif args.careers:
-        print(career_report(DIRECTORY / 'character_history.sqlite3', args.version, args.arena, args.include_partial, args.include_manual, args.character))
+        print(career_report(DIRECTORY / 'character_history.sqlite3', args.version, args.arena, args.include_partial, args.include_manual, args.character, **chosen))
     elif args.summary:
         path = Path(args.path) if args.path else latest_run()
         if not path: parser.exit(1, 'No telemetry runs found. Run main.py first.\n')

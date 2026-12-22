@@ -10,7 +10,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import pygame as pg
-from characters import load_roster
+from characters import load_roster, master_only
 from teams import TeamStore, draft_teams, team_report
 from team_builder import TeamBuilder
 from menu import MainMenu
@@ -66,7 +66,7 @@ class TeamTests(unittest.TestCase):
         self.assertEqual(loaded.matchup()[0]['revision'], 2)
 
     def test_draft_preserves_old_seed_and_excludes_selected_players(self):
-        expected = random.Random(42+310).sample(self.roster, 10)
+        expected = random.Random(42+310).sample(master_only(self.roster), 10)   # v0.51: never the extras
         players, _ = draft_teams(self.roster, 42)
         self.assertEqual(players, expected)
         team = self.store.save('Fixed', self.ids[:5])

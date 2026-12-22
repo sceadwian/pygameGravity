@@ -1,11 +1,15 @@
 """Local perception, short-lived teammate reports, and persistent intentions."""
 from pygame import Vector2 as V
-from rifle import clear_line, segment_circle, in_view
+from rifle import clear_line, segment_circle, in_view, fight_point
 from abilities import can_heal, shield_ready
-from fighter_classes import HEAL_RANGE, RESTOCK_UNTIL
-from roles import (ahead, in_zone, zone_miss, support_miss, IN_ZONE, ADVANCE_LINE, active_role, in_lane,
-                   lane_miss, crossfire, CROSSFIRE)
-from team_call import call_of, shift as call_shift
+from fighter_classes import (HEAL_RANGE, RESTOCK_UNTIL, SNIPER_CLOSE, GRENADE_SAFE, LUNGE_RANGE, MELEE_RANGE, ARC_RANGE,
+                             SHOCK_RANGE, SLING_CLOSE, SLINGER_RANGE)
+from roles import (lunge_wait, ahead, zone_miss, support_miss, IN_ZONE, active_role, lane_miss, crossfire, CROSSFIRE, STICKY,
+                   ADVANCE_AT, advance_miss, on_spot)
+from team_call import call_of
+import personality as P
+import core_mode
+import focus
 
 MENTALITIES = ('Defensive', 'Balanced', 'Aggressive')
 SPACING = ('Compact', 'Balanced', 'Wide')
@@ -27,16 +31,32 @@ CALL_NUDGES = {'Push': {'Engage': 10, 'Withdraw': -8, 'Regroup': -6},
                'Fall back': {'Withdraw': 10, 'Regroup': 12, 'Reload safely': 5, 'Engage': -8}}
 CALL_RANGE = {'Push': -60, 'Fall back': 80}
 FALL_BACK_WALL = 80   # Fall back: bonus for spots nearer the own wall (at the wall itself)
+QUIET_HUNT = 10.0     # v0.61: seconds with no attack from either side before waiting players go hunting
+HUNT_OPENING = 20.0   # v0.61: ... but not before this far into the round (the opening approach is left alone)
+QUIET_ROLE = 20.0     # v1.13: Hold, Advance and Flank keep to their spot this long before they hunt too
+QUIET_WATCH = 8.0     # v0.64: seconds holding with no enemy in sight, while teammates fight out of view, before moving up
+SNIPER_RANGE = 880    # v0.38: the distance a Sniper likes to fight from (Balanced; the rifle's is 530)
+GRENADIER_RANGE = 450  # v0.39: the Grenadier's (inside its 620 reach, well outside its own blast)
+# v0.39: classes that keep their distance: (too close, preferred distance, what the reason line says)
+# v0.42: the Slinger too, a little closer than the Grenadier.
+RANGED = {'Sniper': (SNIPER_CLOSE, SNIPER_RANGE, 'Sniping'), 'Grenadier': (GRENADE_SAFE, GRENADIER_RANGE, 'Lobbing grenades'),
+          'Slinger': (SLING_CLOSE, SLINGER_RANGE, 'Slinging')}
+
+
+def sight_range(f):
+    """How far a fighter can pick out enemies: the Sniper's scope reaches as far as its long rifle."""
+    return max(SIGHT_RANGE, f.weapon_range)
 
 
 def nearly_empty(f):
-    """Last rounds of the magazine: 3 for the rifle, 1 for the sidearm."""
-    return f.ammo <= max(1, f.magazine//10)
+    """Last rounds of the magazine: 3 for the rifle, 1 for the sidearm. A blade (v0.40) never runs out, and
+    an arc cell (v0.41) recharges by itself in about two seconds, so neither sends the fighter off to reload."""
+    return f.weapon not in ('Blade', 'Arc') and f.ammo <= max(1, f.magazine//10)
 
 
 def low_on_ammo(f, mentality):
     # Rifle thresholds (12/9/6 rounds) scaled to the fighter's magazine.
-    return f.ammo <= (12-3*mentality)*f.magazine/30
+    return f.weapon not in ('Blade', 'Arc') and f.ammo <= (12-3*mentality)*f.magazine/30
 
 
 def healer_bonus(world, f, target):
@@ -83,7 +103,8 @@ def choose_patient(world, f, radio, support):
                and not any(q is not f and q.alive and q.heal_target is p for q in world.fighters)]
     def urgency(p):
         return ((1-p.health/p.max_health)*100+(25 if can_heal(world, f, p) else 0)
-                +(20 if world.time-p.last_hit_time <= UNDER_FIRE else 0)-(p.pos-f.pos).length()*.04)
+                +(20 if world.time-p.last_hit_time <= UNDER_FIRE else 0)-(p.pos-f.pos).length()*.04
+                +(30 if f.role == 'Flank' and p.role == 'Flank' else 0))      # v1.13: its fellow Flanker first
     return max(injured, key=urgency, default=None)
 
 
@@ -117,8 +138,9 @@ def observe_all(world):
     """Sample everybody before decisions; reports contain positions, not live tracking."""
     for f in world.fighters:
         if not f.alive: continue
+        sight = sight_range(f)
         in_sight = [p for p in world.fighters if p.alive and p.team != f.team
-                    and (p.pos-f.pos).length() <= SIGHT_RANGE and clear_line(world, f.pos, p.pos)]
+                    and (p.pos-f.pos).length() <= sight and clear_line(world, f.pos, p.pos)]
         # Line of sight is not enough: an enemy must be inside the view cone, very close,
         # or noticed recently (seen earlier or revealed by being shot).
         for p in in_sight:
@@ -160,6 +182,7 @@ def assess(world, f, dt, observed=False):
     f.think_timer = .35
     if not observed: observe_all(world)
     enemies = [p for p in f.known_threats if p.alive]
+    if enemies: f.last_contact = world.time
     allies = [p for p in f.local_allies if p.alive]
     radio = [p for p in f.radio_allies if p.alive]
     danger = len(enemies)
@@ -203,6 +226,9 @@ def assess(world, f, dt, observed=False):
                           if buddy and support and not empty and not f.reload and health >= .35 else -100,
     }
     patient = choose_patient(world, f, radio, support) if health >= .25 else None
+    if f.fighter_class in RANGED: ranged_preferences(world, f, scores, enemies, close)
+    if f.fighter_class == 'Melee': melee_preferences(world, f, scores, enemies, close)
+    if f.fighter_class == 'Shock': shock_preferences(world, f, scores, enemies, close)
     if f.fighter_class == 'Healer':
         # The sidearm is weak: a Healer prefers healing to trading shots.
         scores['Engage'] -= 15
@@ -222,7 +248,9 @@ def assess(world, f, dt, observed=False):
                                      if ward else -100)
         # The shield is the Tank's defence: it stands its ground a little longer than others.
         if shield_ready(f): scores['Withdraw'] -= 15
-    if role != 'Free': role_preferences(world, f, scores, enemies, role)
+    if role != 'Free': role_preferences(world, f, scores, enemies, role, buddy, ward)
+    core = core_mode.is_open(world)   # v0.35: only in Core mode, once the zone is open
+    if core: core_mode.preferences(world, f, scores, enemies, role)
     call = call_of(world, f.team)
     nudges = CALL_NUDGES.get(call, {})
     for key, amount in nudges.items():
@@ -239,16 +267,34 @@ def assess(world, f, dt, observed=False):
     choice = max(scores, key=scores.get)
     emergency = empty or (health < .2 and danger > 0) or bool(f.reload) or surprised
     if health < .2 and danger and not empty and not f.reload: choice = 'Withdraw'
+    # v0.32: a cornered fighter with low discipline and composure may panic (the only time it ignores
+    # its orders): charge the nearest enemy, or bolt into the open.
+    panic = P.desperation(world, f, health, enemies, close) if not (f.reload or empty) else ''
+    if panic:
+        choice = 'Engage' if panic == 'charge' else 'Withdraw'
+        emergency = True
     current = scores.get(f.intention, -999)
     held = world.time-f.intent_since
     # A finished patient frees the Healer at once instead of holding a pointless commitment.
     healed_out = f.intention in ('Heal teammate', 'Shield teammate', 'Restock medkit') and current < 0
-    if choice != f.intention and (emergency or healed_out or held > MIN_COMMIT.get(f.intention, DEFAULT_COMMIT)):
-        if emergency or scores[choice] > current+SWITCH_MARGIN or current < 0:
-            f.intention, f.intent_since = choice, world.time
-            f.call_swayed = bool(nudges) and max(scores, key=lambda k: scores[k]-nudges.get(k, 0)) != choice
-            f.planned_route = []
-            if choice == 'Regroup' and f.isolated: f.regroup_pending = True
+    base_commit = MIN_COMMIT.get(f.intention, DEFAULT_COMMIT)
+    commit, margin = P.commit_time(world, f, base_commit), P.switch_margin(world, f, SWITCH_MARGIN)
+    def switching(wait, need):
+        return choice != f.intention and (emergency or healed_out or held > wait) and (
+            emergency or scores[choice] > current+need or current < 0)
+    if switching(commit, margin):
+        average_would = switching(base_commit, SWITCH_MARGIN)
+        f.intention, f.intent_since = choice, world.time
+        f.tactical['switches'] += 1
+        f.call_swayed = bool(nudges) and max(scores, key=lambda k: scores[k]-nudges.get(k, 0)) != choice
+        f.trait_note = '' if emergency else (P.aggression_note(world, f, scores, choice)
+                                             or ('' if average_would else 'Impatient'))
+        f.planned_route = []
+        if choice == 'Regroup' and f.isolated: f.regroup_pending = True
+    elif world.personality and switching(base_commit, SWITCH_MARGIN) and f.trait_note != 'Patient':
+        # An average fighter would have changed plan by now; this one keeps it a little longer.
+        f.trait_note = 'Patient'
+        f.tactical['patient_holds'] += 1
     if f.fighter_class == 'Healer':
         # The beam works during most intentions (even reloading); not while fleeing or at point-blank range.
         busy = f.intention == 'Withdraw' or (f.intention == 'Engage' and close < 220)
@@ -318,12 +364,124 @@ def assess(world, f, dt, observed=False):
         f.hold_anchor = not f.exposed and not under_fire
     if support and f.intention == 'Engage' and enemies and health > .35 and not empty:
         if allies and all(p.state == 'drifting' or p.reload for p in allies): f.hold_anchor = True
+    if f.fighter_class in RANGED: ranged_holding(world, f, enemies, danger, close, mentality)
+    if f.fighter_class == 'Melee': melee_holding(world, f, enemies, close)
+    if f.fighter_class == 'Shock': shock_holding(world, f, enemies, danger, close, mentality)
     if role != 'Free': role_holding(world, f, enemies, danger, close, health, mentality, role)
+    if core: core_mode.holding(world, f, enemies, danger, mentality, role)
+    watching(world, f, enemies)
+    if hunting(world, f) and not enemies and f.intention in ('Engage', 'Reposition'):
+        # v0.61: nobody has attacked for a while; stop waiting (Hold zone, Support, lanes) and search.
+        f.hold_anchor = False
+        f.reason = f'No contact for {QUIET_HUNT:.0f} s: hunting'
     if f.fighter_class == 'Tank':
         tank_shield(world, f, enemies, ward, health, danger, under_fire)
+    f.reason = P.reason_prefix(f)+f.reason
     if f.call_swayed and call != 'Hold': f.reason = call+' call: '+f.reason
     if role != 'Free': f.reason = role+': '+f.reason
     elif f.role == 'Escort': f.reason = 'Escort: partner down; '+f.reason
+    if panic:
+        # Panic drops the plan: no anchor, no role, no call. Shown plainly so the viewer can tell.
+        f.hold_anchor = panic == 'charge' and close < 160
+        target = min(enemies, key=lambda p: (p.pos-f.pos).length_squared(), default=None)
+        f.reason = (f'Desperate at {health:.0%}: '+(f'charging {target.short_name}' if panic == 'charge' and target
+                    else 'charging blindly' if panic == 'charge' else f'bolting into the open away from {danger} threats'))
+
+
+def watching(world, f, enemies):
+    """v0.64: a fighter holding its spot (zone, lane, escort, support, Core) with no enemy in sight for
+    QUIET_WATCH seconds, while teammates fight somewhere it cannot see, moves to another spot its role
+    allows that is closer to the fight and has a view of it. Orders still decide where it may go."""
+    if f.watch_point is not None:
+        if f.launches != f.watch_launches or enemies or f.intention not in ('Engage', 'Reposition'):
+            f.watch_point = None                 # moved (or the fight came to it): done
+        else:
+            f.hold_anchor = False                # still waiting for the push-off
+            f.reason = 'Fight out of view: moving up to see it'
+            return
+    if (enemies or not f.hold_anchor or f.state != 'anchored' or f.intention not in ('Engage', 'Reposition')
+            or world.time-f.last_contact < QUIET_WATCH or world.time-f.watch_moved < QUIET_WATCH): return
+    spot = fight_point(world, f)
+    if spot is None or clear_line(world, f.pos, spot): return
+    f.watch_point, f.watch_launches, f.watch_moved = spot, f.launches, world.time
+    f.hold_anchor = False
+    f.reason = 'Fight out of view: moving up to see it'
+
+
+def watch_bonus(world, f, target):
+    """v0.64: while moving up, spots with a view of the fight, and nearer to it, are better."""
+    if f.watch_point is None: return 0
+    near = 1-min((f.watch_point-target).length(), 1500)/1500
+    return (30 if clear_line(world, target, f.watch_point) else 0)+20*near
+
+
+def hunting(world, f=None):
+    """v0.61: true after QUIET_HUNT seconds in which nobody on either side fired, lunged or struck
+    (from HUNT_OPENING seconds into the round on). An Escort with a living partner keeps escorting: it
+    follows its partner, who hunts."""
+    if f is not None and active_role(f) == 'Escort': return False
+    quiet = QUIET_ROLE if f is not None and f.role in STICKY else QUIET_HUNT
+    return world.settings.shooting and world.time >= HUNT_OPENING and world.time-world.last_attack >= quiet
+
+
+def ranged_preferences(world, f, scores, enemies, close):
+    """v0.38 Sniper, v0.39 Grenadier: fight from range. A target inside the weapon's reach (but not too
+    close) makes engaging attractive; an enemy closing in makes moving back to range the better plan."""
+    too_close = RANGED[f.fighter_class][0]
+    if scores['Engage'] > -100:
+        scores['Engage'] += -18*(close < 650)+(18 if too_close <= close < f.weapon_range else 0)
+    if enemies and close < too_close:
+        scores['Engage'] -= 20
+        scores['Reposition'] += 35
+
+
+def ranged_holding(world, f, enemies, danger, close, mentality):
+    """Stay on the anchor while a target is in reach, the lane is clear and the enemy is not too close."""
+    if f.intention not in ('Engage', 'Reposition'): return
+    too_close, _, doing = RANGED[f.fighter_class]
+    if enemies and close < too_close:
+        f.hold_anchor = False
+        f.reason = f'Enemy {close:.0f} units away: too close, moving back to range'
+    elif f.intention == 'Engage' and enemies and close < f.weapon_range:
+        f.hold_anchor = not f.fire_lane_blocked and danger <= 2+mentality
+        if f.hold_anchor: f.reason = f'{doing} from {close:.0f} units; {danger} in sight'
+
+
+def melee_preferences(world, f, scores, enemies, close):
+    """v0.40 Melee: no gun, so a blocked firing lane means nothing and covering fire is not possible;
+    an enemy within reach of a lunge or two makes engaging attractive."""
+    if f.fire_lane_blocked: scores['Reposition'] -= 45
+    if scores['Cover teammate'] > -100: scores['Cover teammate'] -= 25
+    if scores['Engage'] > -100 and enemies and close < 2*LUNGE_RANGE: scores['Engage'] += 12
+
+
+def melee_holding(world, f, enemies, close):
+    """Wait on the anchor for the next lunge when an enemy is in reach; otherwise keep moving in."""
+    if f.intention != 'Engage': return
+    if enemies and close <= LUNGE_RANGE:
+        f.hold_anchor = True
+        f.reason = (f'Enemy {close:.0f} units away; next lunge in {lunge_wait(f):.1f}s' if f.lunge_timer > 0
+                    else f'Enemy {close:.0f} units away; waiting for a clear line to lunge')
+    else:
+        f.hold_anchor = False
+        f.reason = f'Closing in: target {close:.0f} units away' if enemies else 'Hunting for a target'
+
+
+def shock_preferences(world, f, scores, enemies, close):
+    """v0.41 Shock: a short arc, so an enemy within a hop or two makes engaging attractive."""
+    if scores['Engage'] > -100 and enemies and close < 2*ARC_RANGE: scores['Engage'] += 10
+
+
+def shock_holding(world, f, enemies, danger, close, mentality):
+    """Stay on the anchor and arc while an enemy is in reach; otherwise keep closing in (the general rule
+    would hold at 650, far outside the arc's reach)."""
+    if f.intention != 'Engage': return
+    if enemies and close <= ARC_RANGE:
+        f.hold_anchor = not f.fire_lane_blocked and danger <= 2+mentality
+        if f.hold_anchor: f.reason = f'Arcing from {close:.0f} units; {danger} in sight'
+    elif enemies:
+        f.hold_anchor = False
+        f.reason = f'Closing to arc range: target {close:.0f} units away'
 
 
 def escort_gap(world, f):
@@ -335,28 +493,27 @@ def lane_name(f):
     return 'top' if f.lane < 0 else 'bottom'
 
 
-def role_preferences(world, f, scores, enemies, role):
+BADLY_HURT = .4      # v1.13: Hold, Advance and Flank withdraw below this share of their health
+HELP_NEAR = 350      # ... and leave their spot for a teammate in trouble this close
+
+
+def role_preferences(world, f, scores, enemies, role, buddy=None, ward=None):
     """v0.28 roles shift what a fighter prefers. Options that are not possible (-100) stay impossible."""
     def bump(key, amount):
         if scores.get(key, -100) > -100: scores[key] += amount
-    if role == 'Hold':
-        home = in_zone(world, f)
-        bump('Withdraw', -10)
-        bump('Engage', 5 if home else -5)
-        if not home: bump('Reposition', 30 if not enemies else 12)
-        # Leaving the zone to help is still possible, just less attractive.
-        bump('Cover teammate', -10)
-        bump('Regroup', -15)
-    elif role == 'Advance':
-        bump('Engage', 12)
-        bump('Withdraw', -8)
-        bump('Regroup', -10)
-    elif role == 'Flank':
-        lane = in_lane(world, f)
-        bump('Engage', 8 if lane else 2)
-        bump('Withdraw', -4)
-        bump('Regroup', -10)
-        if not lane: bump('Reposition', 25 if not enemies else 8)
+    if role in STICKY:
+        # v1.13: on the spot, fight from it; off it, go back first. Only three things may pull it away: being
+        # badly hurt, a reload, and a teammate in trouble close by.
+        home = on_spot(world, f)
+        near = min(((p.pos-f.pos).length() for p in enemies), default=9999)
+        busy = role == 'Advance' and near <= CLOSE_FIGHT
+        bump('Engage', 12 if home or busy else -10)
+        if not home and not busy: bump('Reposition', 40 if not enemies else 25)
+        if f.health > BADLY_HURT*f.max_health: scores['Withdraw'] = -100
+        bump('Regroup', -60)
+        if buddy is not None and (buddy.pos-f.pos).length() > HELP_NEAR: scores['Cover teammate'] = -100
+        else: bump('Cover teammate', -10)
+        if ward is not None and (ward.pos-f.pos).length() > HELP_NEAR: scores['Shield teammate'] = -100
     elif role == 'Escort':
         far = (f.partner.pos-f.pos).length() > max(420, 2*escort_gap(world, f))
         bump('Cover teammate', 10)
@@ -370,27 +527,50 @@ def role_preferences(world, f, scores, enemies, role):
         bump('Regroup', 10)
 
 
+PLACE = dict(Hold='home zone', Advance='forward line')
+CLOSE_FIGHT = 420     # an Advance on the way up stops to fight an enemy this close
+SPOT_REACH = {'Shock': ARC_RANGE, 'Melee': LUNGE_RANGE}    # these must get this close before standing still helps
+
+
+def sticky_holding(world, f, enemies, danger, close, mentality, role):
+    """v1.13: whether a fighter on Hold, Advance or Flank stays on its anchor. On its spot it stands and fights as
+    long as something is in reach; off its spot it moves on toward it. Moving within the spot stays possible."""
+    place = PLACE.get(role) or lane_name(f)+' lane'
+    home = on_spot(world, f)
+    if f.intention == 'Reload safely':
+        if home and (not f.exposed or danger <= 1): f.hold_anchor = True       # no need to leave
+        return
+    if f.intention not in ('Engage', 'Reposition'): return
+    if not home:
+        if (role == 'Advance' and enemies and close <= min(CLOSE_FIGHT, SPOT_REACH.get(f.fighter_class, CLOSE_FIGHT))
+                and f.intention == 'Engage' and not f.fire_lane_blocked and danger <= 2+mentality):
+            f.hold_anchor = True
+            f.reason = f'Fighting at close range on the way up: target {close:.0f} units away'
+            return
+        lunge = f.fighter_class == 'Melee' and enemies and close <= LUNGE_RANGE and f.intention == 'Engage'
+        f.hold_anchor = bool(lunge)
+        if not lunge: f.reason = ('Heading back to' if f.been_home else 'Moving to')+' the '+place+(', firing on the way' if enemies else '')
+        return
+    f.been_home = True
+    if not enemies:
+        # An Advance on its line keeps looking for the fight; the others watch.
+        f.hold_anchor = role != 'Advance' or f.fighter_class in ('Sniper', 'Healer')
+        f.reason = f'On the {place}, '+('watching for threats' if f.hold_anchor else 'pressing on')
+        return
+    crowded = f.fighter_class in RANGED and close < RANGED[f.fighter_class][0]
+    f.hold_anchor = (not f.fire_lane_blocked and not crowded and danger <= 3+mentality
+                     and close <= SPOT_REACH.get(f.fighter_class, f.weapon_range))
+    if f.hold_anchor: f.reason = f'Fighting from the {place}: target {close:.0f} units away'
+    if role == 'Flank':
+        allies = [p for p in f.radio_allies if p.alive]
+        target = min(enemies, key=lambda p: (p.pos-f.pos).length_squared())
+        if crossfire(f, f.pos, [target.pos], allies)*90 >= CROSSFIRE:
+            f.reason = 'Crossfire on '+target.short_name+'; '+f.reason
+
+
 def role_holding(world, f, enemies, danger, close, health, mentality, role):
     """Whether the role wants this fighter to stay on its anchor, and a clearer reason when idle."""
-    if role == 'Hold':
-        if f.intention in ('Engage', 'Reposition'):
-            home = in_zone(world, f)
-            if home and not f.fire_lane_blocked and (not enemies or danger <= 2+mentality):
-                f.hold_anchor = True
-                if not enemies: f.reason = 'In home zone, watching for threats'
-            elif not home and not enemies:
-                f.hold_anchor = False
-                f.reason = 'Heading back to home zone'
-    elif role == 'Flank':
-        if f.intention in ('Engage', 'Reposition'):
-            if not enemies:
-                f.hold_anchor = in_lane(world, f)
-                f.reason = ('Working the ' if f.hold_anchor else 'Moving to the ')+lane_name(f)+' lane'
-            elif f.intention == 'Engage':
-                allies = [p for p in f.radio_allies if p.alive]
-                target = min(enemies, key=lambda p: (p.pos-f.pos).length_squared())
-                if crossfire(f, f.pos, [target.pos], allies)*90 >= CROSSFIRE:
-                    f.reason = 'Crossfire on '+target.short_name+'; '+f.reason
+    if role in STICKY: sticky_holding(world, f, enemies, danger, close, mentality, role)
     elif role == 'Escort':
         if f.intention in ('Engage', 'Reposition'):
             gap, desired = (f.partner.pos-f.pos).length(), escort_gap(world, f)
@@ -401,10 +581,6 @@ def role_holding(world, f, enemies, danger, close, health, mentality, role):
             elif not enemies:
                 f.hold_anchor = gap <= desired*1.5
                 f.reason = ('Guarding ' if f.hold_anchor else 'Moving to ')+name
-    elif role == 'Advance':
-        # Keep closing the distance instead of trading shots from far away.
-        if f.intention == 'Engage' and close > 420 and health > .5: f.hold_anchor = False
-        if f.intention in ('Engage', 'Reposition') and not enemies: f.reason = 'Pushing toward the enemy wall'
     elif role == 'Support':
         if f.intention in ('Engage', 'Reposition') and not enemies:
             behind = support_miss(world, f, f.pos) <= 0
@@ -413,10 +589,21 @@ def role_holding(world, f, enemies, danger, close, health, mentality, role):
 
 
 ROLE_WEIGHT = {   # how much the role's position preference counts during each kind of intention
-    'safety': dict(Hold=.6, Advance=0, Flank=.4, Escort=.8, Support=1.2),   # withdrawing, reloading: cover first
-    'buddy': dict(Hold=.7, Advance=.3, Flank=.5, Escort=.6, Support=1.2),   # covering, healing, shielding, regrouping
-    'other': dict(Hold=1.8, Advance=1, Flank=1.2, Escort=1.6, Support=1.5),
+    'safety': dict(Hold=.6, Advance=.2, Flank=.4, Escort=.8, Support=1.2),   # withdrawing: cover first
+    'reload': dict(Hold=1.6, Advance=1.2, Flank=1.6, Escort=.8, Support=1.2),   # v1.13: reload in cover nearby
+    'buddy': dict(Hold=1.2, Advance=.8, Flank=1.2, Escort=.6, Support=1.2),   # covering, healing, shielding, regrouping
+    'other': dict(Hold=3, Advance=2, Flank=3, Escort=1.6, Support=1.5),      # v1.13: 1.8 / 1 / 1.2 before
 }
+
+
+CROSSFIRE_PULL = {'Sniper': 75, 'Grenadier': 75, 'Slinger': 75}   # v1.13: these work the angle; others 50
+
+
+def long_view(world, f, target):
+    """v1.13: a Hold Sniper likes the spot in its zone that sees furthest toward the enemy (0 to 30)."""
+    if zone_miss(world, f, target) > IN_ZONE: return 0
+    forward = V(1 if f.team == 0 else -1, 0)
+    return 30*sum(min(1200, world.ray_surface(target, forward.rotate(a))[1]) for a in (-20, 0, 20))/3600
 
 
 def role_position(world, f, target, threats=None, role=None):
@@ -425,19 +612,18 @@ def role_position(world, f, target, threats=None, role=None):
     role = role or active_role(f)
     if role == 'Hold':
         miss = zone_miss(world, f, target)
-        return -miss+(40 if miss <= IN_ZONE else 0)
+        return -miss+(40 if miss <= IN_ZONE else 0)+(long_view(world, f, target) if f.fighter_class == 'Sniper' else 0)
     if role == 'Flank':
         miss = lane_miss(world, f, target)
         allies = [p for p in f.radio_allies if p.alive]
-        return -miss+(40 if miss <= IN_ZONE else 0)+120*crossfire(f, target, threats, allies)
+        return -miss+(40 if miss <= IN_ZONE else 0)+CROSSFIRE_PULL.get(f.fighter_class, 50)*crossfire(f, target, threats, allies)
     if role == 'Escort':
         off = abs((f.partner.pos-target).length()-escort_gap(world, f))
         return -off+(40 if off < 60 else 0)
     if role == 'Advance':
         # Further forward is better, up to the advance line (not onto the enemy wall).
-        # v0.30: Push moves the line up; Fall back stops Advance at the middle.
-        line = .5 if call_of(world, f.team) == 'Fall back' else ADVANCE_LINE+call_shift(world, f.team)
-        return min(ahead(world, f.team, target), world.width*line)/world.width*240
+        # v0.30: Push moves the line up; Fall back stops Advance at the middle. v1.13: by the unit, as Hold and Flank.
+        return -.6*advance_miss(world, f, target)
     if role == 'Support': return -support_miss(world, f, target)
     return 0
 
@@ -453,6 +639,10 @@ def tank_shield(world, f, enemies, ward, health, danger, under_fire):
     if f.intention == 'Shield teammate' and in_place and enemies: reasons.append('covering '+ward.short_name)
     if pressed and enemies and health < .35: reasons.append('under heavy fire')
     if f.reload and enemies: reasons.append('reloading behind it')
+    # v1.13: a Tank on Hold blocks for its zone when shot at; one on Advance leads the way up behind its shield.
+    if f.role == 'Hold' and pressed and enemies and on_spot(world, f): reasons.append('blocking for the zone')
+    if f.role == 'Advance' and enemies and f.intention in ('Engage', 'Reposition') and not on_spot(world, f):
+        reasons.append('leading the way')
     f.shield_wanted = bool(reasons) and (f.shield_raise > 0 or shield_ready(f))
     if f.intention == 'Shield teammate':
         f.hold_anchor = in_place
@@ -460,21 +650,45 @@ def tank_shield(world, f, enemies, ward, health, danger, under_fire):
 
 
 def destination_score(world, f, target, distance):
+    score = _role_destination(world, f, target, distance)
+    if f.desperate or not core_mode.is_open(world): return score
+    # v0.35 Core mode: spots inside the zone gain value as the round goes on.
+    role = active_role(f)
+    kind = ('safety' if f.intention in ('Withdraw', 'Reload safely', 'Restock medkit') else
+            'buddy' if f.intention in ('Cover teammate', 'Heal teammate', 'Shield teammate', 'Regroup') else 'other')
+    core = core_mode.spot_value(world, target)*core_mode.pull(world, f, role)*core_mode.KIND_WEIGHT[kind]
+    if score is None:
+        travel = distance/max(100, world.settings.power*f.launch_multiplier)
+        allies = [p for p in f.radio_allies if p.alive]
+        near = min(((p.pos-target).length() for p in allies), default=None)
+        spacing = -abs(near-SPACING_DISTANCE[world.spacing[f.team]])*.3 if near is not None else 0
+        score = spacing-travel*20+watch_bonus(world, f, target)
+    return score+core
+
+
+def _role_destination(world, f, target, distance):
     threats = threat_positions(world, f)
     buddy = (f.support_target if f.intention in ('Cover teammate', 'Heal teammate', 'Shield teammate')
              else f.regroup_target)
     role = active_role(f)
-    role = role if role != 'Free' else None
+    role = role if role != 'Free' and not f.desperate else None
+    if f.desperate and threats:
+        nearest = min((p-target).length() for p in threats)
+        travel = distance/max(100, world.settings.power*f.launch_multiplier)
+        if f.desperate == 'charge': return -abs(nearest-120)*.8-travel*10
+        return min(nearest, 1200)*.8-travel*12   # as far as possible, cover or not
     if not threats and buddy is None:
-        if role is None: return None
+        if role is None or hunting(world, f): return None    # v0.61: hunting roams the arena like a Free player
         # v0.28: nothing seen yet. Holders head for their zone, Advance moves up, Support follows behind.
         travel = distance/max(100, world.settings.power*f.launch_multiplier)
         allies = [p for p in f.radio_allies if p.alive]
         near = min(((p.pos-target).length() for p in allies), default=None)
         spacing = -abs(near-SPACING_DISTANCE[world.spacing[f.team]])*.3 if near is not None else 0
-        return role_position(world, f, target, None, role)*ROLE_WEIGHT['other'][role]+spacing-travel*20
+        return (role_position(world, f, target, None, role)*ROLE_WEIGHT['other'][role]+spacing-travel*20
+                +watch_bonus(world, f, target))
     if role:
-        kind = ('safety' if f.intention in ('Withdraw', 'Reload safely', 'Restock medkit') else
+        kind = ('reload' if f.intention in ('Reload safely', 'Restock medkit') and role in STICKY else
+                'safety' if f.intention in ('Withdraw', 'Reload safely', 'Restock medkit') else
                 'buddy' if buddy is not None else 'other')
         extra = role_position(world, f, target, threats, role)*ROLE_WEIGHT[kind][role]
         return _destination(world, f, target, distance, threats, buddy)+extra
@@ -512,8 +726,22 @@ def _destination(world, f, target, distance, threats, buddy):
         if f.intention == 'Regroup': return -abs(gap-desired)*1.4+connection-exposed*150-travel*25
         return -abs(gap-desired)*.8+connection+(100 if exposed else -130)-max(0, exposed-1)*170-travel*20
     call = call_of(world, f.team)
-    preferred = 530-110*mentality-(120 if f.role == 'Advance' else 0)+CALL_RANGE.get(call, 0)
     back = FALL_BACK_WALL*(1-ahead(world, f.team, target)/world.width) if call == 'Fall back' else 0
+    if f.fighter_class == 'Melee':
+        # v0.40: land close (a lunge away) and seen by one enemy at most, ideally from cover.
+        preferred = MELEE_RANGE-40*mentality-(60 if f.role == 'Advance' else 0)+CALL_RANGE.get(call, 0)
+        spacing += focus.spot_bonus(world, f, target)      # v1.13
+        sight = 40 if exposed == 1 else (-60 if not exposed else 0)
+        return sight-max(0, exposed-1)*140-abs(nearest-preferred)*.7-travel*15+spacing+back
+    base = RANGED[f.fighter_class][1] if f.fighter_class in RANGED else 530
+    # v1.13: a Sniper or Grenadier on Advance moves up but keeps its range.
+    closer = 120 if f.role == 'Advance' and f.fighter_class not in ADVANCE_AT else 0
+    preferred = base-110*mentality-closer+CALL_RANGE.get(call, 0)
+    spacing += focus.spot_bonus(world, f, target)
+    if f.fighter_class == 'Shock':     # v0.41: inside the arc's reach, not as far forward as a Melee
+        preferred = SHOCK_RANGE-30*mentality-(80 if f.role == 'Advance' else 0)+CALL_RANGE.get(call, 0)*.5
     blocked = any(segment_circle(target, p, ally.pos, 22) is not None for p in threats for ally in allies)
+    # v0.38: a Sniper wants one clear line, not to be seen from everywhere.
+    crowd = max(0, exposed-1)*80 if f.fighter_class == 'Sniper' else 0
     return ((80 if exposed else -120)-abs(nearest-preferred)*.55-exposed*(100-35*mentality)
-            -travel*20+spacing-(180 if blocked else 0)+back)
+            -travel*20+spacing-(180 if blocked else 0)+back-crowd)

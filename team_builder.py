@@ -2,13 +2,15 @@
 import sqlite3
 import pygame as pg
 import theme as T
+from portrait_manager import portrait_label
 import fighter_art as art
 from characters import load_roster
-from teams import TeamStore, preset_classes
+from teams import TeamStore, preset_classes, preset_bench, BENCH_SIZE
 import roles as R
-from telemetry_trends import load_observations, metrics
+import focus as F
+from telemetry_trends import basic_records, metrics
 from fighter_classes import (CLASSES, DEFAULT_CLASS, RANDOM_MODES, RANDOM_MODE_LABELS, fit, best_fit,
-                             COLORS as CLASS_COLORS)
+                             COLORS as CLASS_COLORS, SHORT as CLASS_SHORT)
 
 
 def class_chip(i):
@@ -21,10 +23,30 @@ def role_chip(i):
     return pg.Rect(1150, 252+i*32, 82, 26)
 
 
+def bench_card(i):
+    """v0.33: a substitute's row under the lineup (click it to remove the player)."""
+    return pg.Rect(994, 438+i*30, 390, 28)
+
+
+def bench_class_chip(i):
+    return pg.Rect(1236, 440+i*30, 104, 24)
+
+
+def bench_up_chip(i):
+    """Moves the substitute into the lineup when a starting slot is free."""
+    return pg.Rect(1150, 440+i*30, 82, 24)
+
+
 # Roster columns (v0.23): sort key, header, x. Click a header to sort; click again to reverse.
-COLUMNS = (('name', 'Competitor', 327), ('aim', 'Aim', 520), ('grip', 'Grip', 562), ('launch', 'Jump', 604),
-           ('judgment', 'Judge', 646), ('aggression', 'Aggro', 696), ('fit:Assault', 'Asl', 752),
-           ('fit:Healer', 'Heal', 794), ('fit:Tank', 'Tank', 840), ('id', 'ID', 892))
+# v0.41: the rating columns moved left a little to make room for the Shock's fit column (v0.42: and the Slinger's).
+RATING_X = (('aim', 512), ('grip', 548), ('launch', 584), ('judgment', 620), ('aggression', 662))
+FIT_X = (('Assault', 704), ('Healer', 733), ('Tank', 762), ('Sniper', 791), ('Grenadier', 820), ('Melee', 849),
+         ('Shock', 878), ('Slinger', 907))
+COLUMNS = (('name', 'Competitor', 327), ('aim', 'Aim', 512), ('grip', 'Grip', 548), ('launch', 'Jump', 584),
+           ('judgment', 'Judge', 620), ('aggression', 'Aggro', 662), ('fit:Assault', 'Asl', 704),
+           ('fit:Healer', 'Heal', 733), ('fit:Tank', 'Tank', 762), ('fit:Sniper', 'Snp', 791),
+           ('fit:Grenadier', 'Grn', 820), ('fit:Melee', 'Mel', 849), ('fit:Shock', 'Shk', 878),
+           ('fit:Slinger', 'Sln', 907), ('id', 'ID', 945))
 
 
 def header_rect(i):
@@ -34,19 +56,24 @@ def header_rect(i):
 
 
 # Kit picker (v0.26): one popup under the KIT button with colour, trim, helmet pattern and a preview.
-KIT_BOX = pg.Rect(700, 205, 692, 306)
+# v1.3.0: 24 colours, an away colour row, 27 trims and 12 patterns, so the popup is taller.
+KIT_BOX = pg.Rect(700, 205, 692, 552)
 
 
 def swatch_rect(i):
-    return pg.Rect(916+(i % 5)*94, 234+(i//5)*34, 90, 30)
+    return pg.Rect(916+(i % 6)*78, 234+(i//6)*29, 75, 26)
+
+
+def away_rect(i):
+    return pg.Rect(916+(i % 12)*39, 374+(i//12)*29, 36, 26)
 
 
 def trim_rect(i):
-    return pg.Rect(916+(i % 7)*67, 324+(i//7)*30, 64, 26)
+    return pg.Rect(916+(i % 7)*67, 456+(i//7)*28, 64, 25)
 
 
 def pattern_rect(i):
-    return pg.Rect(916+i*78, 404, 74, 76)
+    return pg.Rect(916+(i % 6)*78, 592+(i//6)*70, 74, 66)
 
 
 class TeamBuilder:
@@ -62,34 +89,39 @@ class TeamBuilder:
         self.classes = []
         self.roles = []            # v0.28: one role per member, in member order
         self.partners = []         # v0.29: the member id each Escort guards (None for other roles)
+        self.sides = {}            # v1.13: member id -> Top / Bottom for a Flanker (missing: Auto)
+        self.focus_rule = F.DEFAULT_RULE   # v1.13: the team's focus-fire rule
+        self.bench = []            # v0.33: up to three substitutes (competitor ids)
+        self.bench_classes = []    # the class each substitute would play
         self.team_id = None
         self.inspected = None
         self.focus = 'search'
         self.scroll = self.saved_scroll = 0
-        self.message = self.store.error or 'Pick five competitors, name your team, then save it.'
+        self.message = self.store.error or 'Pick five starters (and up to three substitutes), name your team, then save it.'
         self.search_box = pg.Rect(318, 171, 650, 36)
         self.name_box = pg.Rect(994, 171, 256, 36)
         self.color_button = pg.Rect(1258, 171, 126, 36)
         self.color = None          # draft team colour (palette name); None: suggest a free one
         self.trim = self.pattern = None   # draft kit trim / helmet pattern; None: the defaults
+        self.away = None           # v1.3.0 draft away colour; None: picked automatically (theme.default_away)
         self.color_open = False
         self.sort, self.sort_desc = 'name', False
         self.saved_area = pg.Rect(56, 220, 236, 450)
         self.roster_area = pg.Rect(318, 252, 650, 432)
         self.buttons = {
             'new': pg.Rect(56, 171, 236, 36),
-            'save': pg.Rect(994, 445, 185, 38), 'clear': pg.Rect(1190, 445, 194, 38),
+            'save': pg.Rect(994, 560, 185, 36), 'clear': pg.Rect(1190, 560, 194, 36),
             'cyan': pg.Rect(56, 704, 225, 38), 'coral': pg.Rect(296, 704, 225, 38),
             'random_cyan': pg.Rect(536, 704, 225, 38), 'random_coral': pg.Rect(776, 704, 225, 38),
             'history': pg.Rect(1016, 704, 368, 38),
             'random_classes': pg.Rect(1016, 748, 368, 30),
-            'auto_roles': pg.Rect(1290, 221, 94, 24),
+            'auto_roles': pg.Rect(1290, 221, 94, 24), 'focus': pg.Rect(1190, 601, 194, 22),
             'back': pg.Rect(56, 792, 236, 38), 'apply': pg.Rect(1054, 792, 330, 38),
         }
 
     def refresh_history(self):
         try:
-            self.history = load_observations(self.history_path)
+            self.history = basic_records(self.history_path)      # v1.6: current engine, watched and simulated
         except (OSError, sqlite3.Error) as exc:
             self.history = []
             self.message = f'Player history unavailable: {exc}'
@@ -102,6 +134,12 @@ class TeamBuilder:
         elif self.sort.startswith('fit:'): key = lambda c: fit(c, self.sort[4:])
         else: key = lambda c: c.ratings[self.sort]
         return sorted(found, key=key, reverse=self.sort_desc)
+
+    def taken_by(self):
+        """v1.4 (the user): {player id: team name} for players already on another saved team (starters and bench).
+        Those players cannot be picked again, so careers never find one player on two teams."""
+        return {cid: t['name'] for t in self.store.teams if t['id'] != self.team_id
+                for cid in t['members']+preset_bench(t)[0]}
 
     def colors_taken(self):
         return {t.get('color') for t in self.store.teams if t['id'] != self.team_id and t.get('color')}
@@ -121,6 +159,16 @@ class TeamBuilder:
     def draft_kit(self):
         return art.kit_for(T.color_of(self.draft_color()), T.trim_rgb(self.draft_trim()), self.draft_pattern())
 
+    def draft_away(self):
+        """v1.3.0: the chosen away colour, or the automatic one while none is chosen."""
+        if self.away and not T.clash(self.draft_color(), self.away): return self.away
+        return T.default_away(self.draft_color(), self.draft_trim())
+
+    def away_kit(self):
+        away, trim = self.draft_away(), self.draft_trim()
+        if T.trim_clash(away, trim): trim = T.DEFAULT_TRIM      # as in a match: a vanishing trim falls back to Dark
+        return art.kit_for(T.color_of(away), T.trim_rgb(trim), self.draft_pattern())
+
     def pick_kit(self, mouse):
         """A click inside the open kit picker: colour, trim or pattern."""
         for i, name in enumerate(T.PALETTE_NAMES):
@@ -130,6 +178,19 @@ class TeamBuilder:
                 if T.trim_clash(name, self.draft_trim()):
                     self.message = f'Team colour {name}; {self.draft_trim()} trim is too close to it, so the trim is back to Dark.'
                     self.trim = T.DEFAULT_TRIM
+                if self.away and T.clash(name, self.away):
+                    self.message = f'Team colour {name}; away colour {self.away} is too close to it, so the away colour is automatic again.'
+                    self.away = None
+        for i, name in enumerate(T.PALETTE_NAMES):
+            if away_rect(i).collidepoint(mouse):
+                if T.clash(self.draft_color(), name):
+                    self.message = f'Away colour {name} is too close to {self.draft_color()}: it could not tell the teams apart. Pick another.'
+                elif self.away == name:
+                    self.away = None
+                    self.message = f'Away colour automatic again ({self.draft_away()}). Save team to keep it.'
+                else:
+                    self.away = name
+                    self.message = f'Away colour {name}: worn when the other team\'s colour is too close. Save team to keep it.'
         for i, name in enumerate(T.TRIM_NAMES):
             if trim_rect(i).collidepoint(mouse):
                 if T.trim_clash(self.draft_color(), name):
@@ -150,23 +211,65 @@ class TeamBuilder:
         self.classes = preset_classes(team)
         self.roles = R.preset_roles(team)
         self.partners = R.preset_partners(team, self.classes)
+        self.sides = {m: s for m, s in zip(team['members'], R.preset_sides(team)) if s != 'Auto'}
+        self.focus_rule = F.preset_rule(team)
+        self.bench, self.bench_classes = preset_bench(team)
         self.color = team.get('color')
         self.trim, self.pattern = team.get('trim'), team.get('pattern')
+        self.away = team.get('away')
         self.message = f'Editing {team["name"]} / lineup revision {team["revision"]}.'
 
     def saved_draft(self):
         team = self.store.get(self.team_id)
         if (not team or team['name'] != self.name.strip() or team['members'] != self.members
                 or preset_classes(team) != self.classes or R.preset_roles(team) != self.roles
-                or R.preset_partners(team, preset_classes(team)) != self.partners):
+                or R.preset_partners(team, preset_classes(team)) != self.partners
+                or R.preset_sides(team) != self.side_list() or F.preset_rule(team) != self.focus_rule
+                or preset_bench(team) != (self.bench, self.bench_classes)):
             raise ValueError('Save your team changes first.')
         return team
+
+    def side_list(self):
+        return [self.sides.get(m, 'Auto') if r == 'Flank' else 'Auto' for m, r in zip(self.members, self.roles)]
+
+    def cycle_side(self, i):
+        """v1.13: right-click a Flank chip to pick its lane: Auto, Top or Bottom."""
+        side = R.SIDES[(R.SIDES.index(self.sides.get(self.members[i], 'Auto'))+1) % len(R.SIDES)]
+        self.sides[self.members[i]] = side
+        c = self.by_id.get(self.members[i])
+        self.message = (f'{c.name if c else self.members[i]} (Flank): '+('side Auto, the one with fewer enemies.' if side == 'Auto'
+                        else f'{side.lower()} lane.')+' Save to keep.')
 
     def add_member(self, cid):
         self.members.append(cid)
         self.classes.append(DEFAULT_CLASS)
         self.roles.append(R.DEFAULT_ROLE)
         self.partners.append(None)
+
+    def add_sub(self, cid):
+        self.bench.append(cid)
+        self.bench_classes.append(DEFAULT_CLASS)
+
+    def remove_sub(self, i):
+        self.bench_classes.pop(i)
+        return self.bench.pop(i)
+
+    def promote(self, i):
+        """v0.33: move a substitute into a free starting slot (they start Free; set the role after)."""
+        c = self.by_id.get(self.bench[i])
+        name = c.name if c else self.bench[i]
+        if len(self.members) >= 5:
+            self.message = f'Lineup full: remove a starter (x) first, then move {name} up.'
+            return
+        cls = self.bench_classes[i]
+        self.add_member(self.remove_sub(i))
+        self.classes[-1] = cls
+        self.message = f'{name} now starts (slot {len(self.members)}, role Free). Save to keep.'
+
+    def cycle_bench_class(self, i):
+        self.bench_classes[i] = CLASSES[(CLASSES.index(self.bench_classes[i])+1) % len(CLASSES)]
+        c = self.by_id.get(self.bench[i])
+        if c: self.message = f'{c.name} (substitute): {self.bench_classes[i]} (fit {fit(c, self.bench_classes[i]):.0f}; best fit {best_fit(c)}). Save to keep.'
 
     def remove_member(self, i):
         self.classes.pop(i)
@@ -187,6 +290,7 @@ class TeamBuilder:
         c = self.by_id.get(self.members[i])
         self.message = f'{c.name if c else self.members[i]}: {self.roles[i]}. {R.NOTES[self.roles[i]]}'
         if self.roles[i] == 'Escort': self.message += self.guards(i)
+        if self.roles[i] == 'Flank': self.message += ' Right-click picks the side.'
 
     def guards(self, i):
         partner = self.by_id.get(self.partners[i]) if self.partners[i] else None
@@ -195,7 +299,7 @@ class TeamBuilder:
     def cycle_partner(self, i):
         """v0.29: right-click an Escort's role chip to pick the next teammate it guards."""
         if self.roles[i] != 'Escort':
-            self.message = 'Right-click works on an Escort: it picks the teammate the Escort guards.'
+            self.message = 'Right-click works on an Escort (whom it guards) and on a Flank (its side).'
             return
         others = [j for j in range(len(self.members)) if j != i]
         if not others: return
@@ -246,7 +350,8 @@ class TeamBuilder:
             for i in range(len(self.members)):
                 if role_chip(i).collidepoint(mouse):
                     self.inspected = self.members[i]
-                    self.cycle_partner(i)
+                    if self.roles[i] == 'Flank': self.cycle_side(i)
+                    else: self.cycle_partner(i)
             return
         if event.type != pg.MOUSEBUTTONDOWN or event.button != 1 or mouse is None: return
         if self.color_open:
@@ -274,9 +379,16 @@ class TeamBuilder:
             if index < len(self.filtered()):
                 c = self.filtered()[index]
                 self.inspected = c.character_id
+                taken = self.taken_by()
                 if c.character_id in self.members: self.remove_member(self.members.index(c.character_id))
+                elif c.character_id in self.bench: self.remove_sub(self.bench.index(c.character_id))
+                elif c.character_id in taken:
+                    self.message = f'{c.name} already plays for {taken[c.character_id]}. A player can be on one saved team only.'
                 elif len(self.members) < 5: self.add_member(c.character_id)
-                else: self.message = 'Team is full. Click a selected player to remove them before adding another.'
+                elif len(self.bench) < BENCH_SIZE:
+                    self.add_sub(c.character_id)
+                    self.message = f'{c.name} joins the bench ({len(self.bench)}/{BENCH_SIZE}). Save to keep.'
+                else: self.message = 'Squad is full (5 starters, 3 substitutes). Click a selected player to remove them first.'
         for i in range(len(self.members)):
             if role_chip(i).collidepoint(mouse):
                 self.inspected = self.members[i]
@@ -289,26 +401,52 @@ class TeamBuilder:
             if pg.Rect(994, 250+i*32, 390, 30).collidepoint(mouse):
                 self.inspected = self.remove_member(i)
                 break
+        for i in range(len(self.bench)):
+            if bench_up_chip(i).collidepoint(mouse):
+                self.inspected = self.bench[i]
+                self.promote(i)
+                break
+            if bench_class_chip(i).collidepoint(mouse):
+                self.inspected = self.bench[i]
+                self.cycle_bench_class(i)
+                break
+            if bench_card(i).collidepoint(mouse):
+                self.inspected = self.remove_sub(i)
+                break
         for action, rect in self.buttons.items():
             if not rect.collidepoint(mouse): continue
             if action == 'new':
                 self.team_id, self.name, self.members, self.classes, self.roles, self.partners = None, '', [], [], [], []
-                self.color = self.trim = self.pattern = None
+                self.sides, self.focus_rule = {}, F.DEFAULT_RULE
+                self.bench, self.bench_classes = [], []
+                self.color = self.trim = self.pattern = self.away = None
                 self.focus = 'name'
                 self.message = 'New preset. Pick five competitors and enter a unique team name.'
-            elif action == 'clear': self.members, self.classes, self.roles, self.partners = [], [], [], []
+            elif action == 'clear':
+                self.members, self.classes, self.roles, self.partners = [], [], [], []
+                self.bench, self.bench_classes = [], []
             elif action == 'auto_roles': self.auto_roles()
             elif action == 'save':
+                taken = self.taken_by()
+                clash = [self.by_id[cid].name if cid in self.by_id else cid for cid in self.members+self.bench if cid in taken]
+                if clash:
+                    self.message = f'Already on another team: {", ".join(clash)}. Remove them before saving.'
+                    return
                 self.select(self.store.save(self.name, self.members, self.team_id, self.classes, self.draft_color(),
                                             self.draft_trim(), self.draft_pattern(),
                                             self.roles if len(self.roles) == 5 else None,
-                                            self.partners if len(self.partners) == 5 else None))
+                                            self.partners if len(self.partners) == 5 else None,
+                                            self.bench, self.bench_classes, self.away or '',
+                                            self.side_list() if len(self.members) == 5 else None, self.focus_rule))
                 self.message = 'Saved. Assign this preset to the left or right side below.'
+            elif action == 'focus':
+                self.focus_rule = F.RULES[(F.RULES.index(self.focus_rule)+1) % len(F.RULES)]
+                self.message = f'Focus fire {F.LABELS[self.focus_rule]}: {F.NOTES[self.focus_rule]} Save to keep.'
             elif action == 'random_classes':
                 mode = RANDOM_MODES[(RANDOM_MODES.index(self.store.random_classes)+1) % len(RANDOM_MODES)]
                 self.store.set_random_classes(mode)
                 self.message = ('Random sides: everyone Assault (comparable with older history).' if mode == 'assault' else
-                                'Random sides: best healer fit plays Healer, best tank fit plays Tank, rest Assault.')
+                                'Random sides: best healer fit heals, best tank fit tanks, the rest play their best attack class.')
                 self.message += ' Applies at the next reset.'
             elif action in ('cyan', 'coral'):
                 team = self.saved_draft()
@@ -327,7 +465,7 @@ class TeamBuilder:
         def text(value, pos, size=14, color=ink, family='mono', anchor='topleft'):
             return canvas.text(value, pos, size, color, family, anchor)
         text('Build a team', (56, 70), 32, ink, 'head')
-        text('Five active players per preset. Click competitors to add or remove; click a column to sort.', (56, 113), 16, muted)
+        text('Five starters and up to three substitutes per preset. Click competitors to add or remove; click a column to sort.', (56, 113), 16, muted)
         text('SAVED PRESETS / wheel to scroll', (56, 145), 12, muted, 'head')
         text('SEARCH COMPETITORS / name or ID', (318, 145), 12, muted, 'head')
         text('TEAM NAME', (994, 145), 12, muted, 'head')
@@ -365,6 +503,7 @@ class TeamBuilder:
                 cx = x+w+7
                 canvas.polygon(T.ACCENT, [(cx-3, 232-2*d), (cx+3, 232-2*d), (cx, 232+2*d)])
         candidates = self.filtered()
+        taken = self.taken_by()
         for i, c in enumerate(candidates[self.scroll:self.scroll+18]):
             y = 252+i*24
             row = pg.Rect(318, y, 650, 23)
@@ -372,22 +511,26 @@ class TeamBuilder:
             if chosen:
                 canvas.rect(T.mix(T.SURFACE, mine, .18), row, border_radius=5)
                 canvas.rect(mine, (row.x, row.y+4, 3, row.h-8), border_radius=1)
+            elif c.character_id in self.bench:
+                canvas.rect(T.mix(T.SURFACE, mine, .08), row, border_radius=5)
+                canvas.rect(T.mix(T.SURFACE, mine, .55), row, 1, border_radius=5)
             elif canvas.hover(row):
                 canvas.rect(T.HOVER, row, border_radius=5)
             elif i % 2:
                 canvas.rect(T.mix(T.SURFACE, T.RAISED, .5), row, border_radius=5)
-            text(c.name[:21], (330, y+4), 14, ink)
+            other = c.character_id in taken and not chosen and c.character_id not in self.bench
+            portrait_label(canvas, c.character_id, c.name, 326, row.centery, 21, 504, 14, T.FAINT if other else ink)     # v1.4: on another saved team
             # Ratings on a soft shaded bar behind each number (1-99 potentials).
-            for attr, x in (('aim', 520), ('grip', 562), ('launch', 604), ('judgment', 646), ('aggression', 696)):
+            for attr, x in RATING_X:
                 value = c.ratings[attr]
                 canvas.rect(T.mix(T.SURFACE, T.ACCENT, .20 if value >= 70 else .09),
-                            (x-4, y+3, max(2, 36*value/99), 17), border_radius=4)
+                            (x-4, y+3, max(2, 34*value/99), 17), border_radius=4)
                 text(f'{value:.0f}', (x, y+3), 14, ink if value >= 70 else muted)
             # Class fit: the best fit is shown in its class colour, the others muted.
             best = best_fit(c)
-            for cls, x in (('Assault', 752), ('Healer', 794), ('Tank', 840)):
+            for cls, x in FIT_X:
                 text(f'{fit(c, cls):.0f}', (x, y+3), 14, CLASS_COLORS[cls] if cls == best else T.FAINT)
-            text(c.character_id, (892, y+5), 12, T.FAINT)
+            text(c.character_id, (965, y+5), 9, T.FAINT, 'mono', 'topright')
         if not candidates: text('No competitors match your search.', (330, 270), 14, muted)
         text(f'LINEUP {len(self.members)}/5', (994, 226), 14, mine, 'head')
         text('click role / class to change', (1096, 228), 12, muted, 'head')
@@ -397,11 +540,13 @@ class TeamBuilder:
             canvas.rect(T.HOVER if canvas.hover(card) else T.RAISED, card, border_radius=6)
             canvas.rect(T.BORDER, card, 1, border_radius=6)
             canvas.rect(mine, (card.x+1, card.y+6, 3, card.h-12), border_radius=1)
-            text(f'{i+1}  '+(c.name if c else 'MISSING: '+cid)[:14], (1006, card.centery), 14, ink, 'head', 'midleft')
+            text(f'{i+1}  ', (1002, card.centery), 12, muted, 'head', 'midleft')
+            portrait_label(canvas, cid, c.name if c else 'MISSING: '+cid, 1024, card.centery, 24, 1146, 13, ink)
             role = self.roles[i]
             label = role
             if role == 'Escort' and self.partners[i] in self.members:
                 label = f'Escort {self.members.index(self.partners[i])+1}'     # guards that lineup slot
+            if role == 'Flank' and self.sides.get(cid, 'Auto') != 'Auto': label = 'Flank '+('top' if self.sides[cid] == 'Top' else 'low')
             canvas.chip(role_chip(i), label, R.COLORS[role] if role != 'Free' else T.FAINT, size=11)
             cls = self.classes[i]
             chip = class_chip(i)
@@ -413,32 +558,54 @@ class TeamBuilder:
             text(f'{i+1}  empty slot', (1006, card.centery), 13, T.FAINT, 'head', 'midleft')
         notes = (R.warnings(self.roles, self.classes, R.partner_slots(self.roles, self.partners, self.members))
                  if len(self.members) == 5 else [])
+        # v0.33 bench: up to three substitutes, swapped in between rounds.
+        x = 994+text(f'BENCH {len(self.bench)}/{BENCH_SIZE}', (994, 416), 14, mine, 'head')+10
+        text('substitutes, swapped in between rounds', (x, 418), 12, muted, 'head')
+        for i, cid in enumerate(self.bench):
+            c = self.by_id.get(cid)
+            card = bench_card(i)
+            canvas.rect(T.HOVER if canvas.hover(card) else T.mix(T.SURFACE, T.RAISED, .5), card, border_radius=6)
+            canvas.rect(T.BORDER, card, 1, border_radius=6)
+            canvas.rect(T.mix(T.SURFACE, mine, .55), (card.x+1, card.y+6, 3, card.h-12), border_radius=1)
+            text('S'+str(i+1)+' ', (1002, card.centery), 12, muted, 'head', 'midleft')
+            portrait_label(canvas, cid, c.name if c else 'MISSING: '+cid, 1024, card.centery, 24, 1146, 13, ink)
+            canvas.chip(bench_up_chip(i), 'To lineup', T.ACCENT if len(self.members) < 5 else T.FAINT, size=11)
+            cls = self.bench_classes[i]
+            canvas.chip(bench_class_chip(i), f'{cls} {fit(c, cls):.0f}' if c else cls, CLASS_COLORS[cls], size=11)
+            text('x', (1362, card.centery), 14, T.DANGER, 'head', 'midleft')
+        for i in range(len(self.bench), BENCH_SIZE):
+            card = bench_card(i)
+            canvas.rect(T.BORDER, card, 1, border_radius=6)
+            text(f'S{i+1} empty / optional', (1006, card.centery), 13, T.FAINT, 'head', 'midleft')
         for i, note in enumerate(notes[:2]):
-            text(('! ' if i == 0 else '  ')+note[:64], (994, 413+i*14), 11, T.AMBER, 'head')
+            text(('! ' if i == 0 else '  ')+note[:64], (994, 530+i*13), 11, T.AMBER, 'head')
         selected = [self.by_id[cid] for cid in self.members if cid in self.by_id]
-        text('AVERAGE RATINGS / potentials 1–99', (994, 500), 13, muted, 'head')
-        for i, attr in enumerate(('aim', 'grip', 'launch', 'judgment', 'mobility', 'handling', 'durability', 'aggression')):
+        text('AVERAGE RATINGS / starters', (994, 606), 12, muted, 'head')
+        for i, (attr, label) in enumerate((('aim', 'Aim'), ('grip', 'Grip'), ('launch', 'Launch'), ('judgment', 'Judge'),
+                                           ('mobility', 'Mobil'), ('handling', 'Handl'), ('durability', 'Durab'),
+                                           ('aggression', 'Aggro'))):
             avg = sum(c.ratings[attr] for c in selected)/len(selected) if selected else None
-            bx, by = 994+(i % 2)*200, 524+i//2*22
-            text(attr.title(), (bx, by), 13, muted, 'head')
-            canvas.bar((bx+82, by+7, 76, 5), (avg or 0)/99, mine, T.PRESSED)
-            text(f'{avg:.0f}' if avg is not None else '--', (bx+190, by), 14, ink, 'mono', 'topright')
+            bx, by = 994+(i % 4)*98, 624+i//4*20
+            text(label, (bx, by), 12, muted, 'head')
+            text(f'{avg:.0f}' if avg is not None else '--', (bx+64, by), 13, ink, 'mono', 'topright')
+            canvas.bar((bx+68, by+7, 22, 5), (avg or 0)/99, mine, T.PRESSED)
         if self.inspected in self.by_id:
             c = self.by_id[self.inspected]
             rows = [r for r in self.history if r['character_id'] == c.character_id]
             m = metrics(rows)
             rate = f'{m["hit_rate"]:.1f}%' if m['hit_rate'] is not None else '--'
-            text(c.name[:30]+f'  / best fit {best_fit(c)}', (994, 625), 14, ink, 'head')
+            x = 994+text(c.name[:16], (994, 668), 13, ink, 'head')+10
+            # v0.40: class letters (as on the match badges) keep the line inside the panel (v0.41: seven).
+            text('Fit '+' '.join(f'{CLASS_SHORT[cls]}{fit(c, cls):.0f}' for cls in CLASSES), (x, 669), 12,
+                 CLASS_COLORS[best_fit(c)])
             kpm = f'{m["kills_min"]:.2f}' if m['kills_min'] is not None else '--'
             dpm = f'{m["damage_min"]:.0f}' if m['damage_min'] is not None else '--'
-            text(f'Career: {m["runs"]} matches / Hit {rate} / Kills/min {kpm} / Dmg/min {dpm} (completed AI)', (994, 649), 12, muted)
-            text('Fit  '+'   '.join(f'{cls} {fit(c, cls):.0f}' for cls in CLASSES)+'  (advisory)', (994, 673), 12,
-                 CLASS_COLORS[best_fit(c)])
+            text(f'Career: {m["runs"]} rounds / Hit {rate} / Kills/min {kpm} / Dmg/min {dpm}', (994, 686), 12, muted)
         labels = dict(new='New preset', save='Save team', clear='Clear lineup', cyan='Assign to left side',
                       coral='Assign to right side', random_cyan='Random left', random_coral='Random right',
                       history='Selected team statistics', back='Back to menu', apply='Apply matchup / reset round',
                       random_classes='Random-side classes: '+RANDOM_MODE_LABELS[self.store.random_classes],
-                      auto_roles='Auto roles')
+                      auto_roles='Auto roles', focus='Focus: '+F.LABELS[self.focus_rule])
         variants = dict(save='primary', apply='primary', clear='danger')
         for action, rect in self.buttons.items():
             canvas.button(rect, labels[action], variants.get(action, 'normal'), size=14)
@@ -458,14 +625,29 @@ class TeamBuilder:
         canvas.rect(T.SHADOW, box.move(0, 6), border_radius=12)
         canvas.panel(box, color=T.BG_TOP, border=T.BORDER_HI, radius=12)
         kit, mine = self.draft_kit(), T.color_of(self.draft_color())
-        # Preview: Assault, Healer and Tank at 3x, then at true match size.
+        # Preview: every class at 2.2x in rows of three (v0.39), then all of them at true match size.
         text('PREVIEW', (716, 218), 11, muted, 'head')
         canvas.rect(T.mix(T.BG, T.SURFACE, .5), (712, 238, 186, 260), border_radius=8)
-        for j, cls in enumerate(('Assault', 'Healer', 'Tank')):
-            for scale, pos in ((3, (745+j*60, 350)), (1, (775+j*30, 452))):
+        for j, cls in enumerate(CLASSES):
+            row, col = divmod(j, 3)
+            in_row = min(3, len(CLASSES)-row*3)
+            big = (805-(in_row-1)*30+col*60, 300+row*84)
+            small = (805-(len(CLASSES)-1)*12+j*24, 462)
+            for scale, pos in ((2.2, big), (1, small)):
                 art.draw(canvas.surface, canvas.at(pos), -90, canvas.scale*scale, cls, kit, 'drifting',
                          class_color=CLASS_COLORS[cls])
-        text('true size', (805, 474), 10, T.FAINT, 'head', 'midtop')
+        text('true size', (805, 480), 10, T.FAINT, 'head', 'midtop')
+        # v1.3.0 away kit preview.
+        away = self.draft_away()
+        text('AWAY  /  '+away+('' if self.away else ' (automatic)'), (716, 512), 11, muted, 'head')
+        canvas.rect(T.mix(T.BG, T.SURFACE, .5), (712, 532, 186, 196), border_radius=8)
+        away_kit = self.away_kit()
+        for j, cls in enumerate(CLASSES):
+            row, col = divmod(j, 4)
+            art.draw(canvas.surface, canvas.at((739+col*44, 572+row*66)), -90, canvas.scale*1.6, cls, away_kit, 'drifting',
+                     class_color=CLASS_COLORS[cls])
+        text('worn when the other team\'s', (805, 690), 10, T.FAINT, 'head', 'midtop')
+        text('colour is too close', (805, 704), 10, T.FAINT, 'head', 'midtop')
         # Colour.
         taken = self.colors_taken()
         text('TEAM COLOUR  /  dot: used by another team', (916, 216), 11, muted, 'head')
@@ -474,11 +656,22 @@ class TeamBuilder:
             chosen, hot = name == self.draft_color(), canvas.hover(sr)
             canvas.rect(T.mix(T.RAISED, rgb, .22 if hot or chosen else .08), sr, border_radius=6)
             canvas.rect(rgb if hot or chosen else T.BORDER, sr, 2 if chosen else 1, border_radius=6)
-            canvas.circle(rgb, (sr.x+14, sr.centery), 7)
-            text(name, (sr.x+27, sr.centery), 12, ink if hot or chosen else muted, 'head', 'midleft')
-            if name in taken: canvas.circle(T.MUTED, (sr.right-8, sr.y+8), 3)
+            canvas.circle(rgb, (sr.x+11, sr.centery), 6)
+            text(name, (sr.x+21, sr.centery), 11 if len(name) <= 7 else 10, ink if hot or chosen else muted, 'head', 'midleft')
+            if name in taken: canvas.circle(T.MUTED, (sr.right-6, sr.y+6), 2)
+        # v1.3.0 away colour: small swatches; a crossed one is too close to the team colour.
+        text('AWAY COLOUR  /  click the chosen one again for automatic', (916, 356), 11, muted, 'head')
+        for i, (name, rgb) in enumerate(T.PALETTE):
+            ar = away_rect(i)
+            off = T.clash(self.draft_color(), name)
+            chosen, hot = name == away, canvas.hover(ar) and not off
+            canvas.rect(T.mix(T.RAISED, rgb, .25 if hot or chosen else .06), ar, border_radius=5)
+            canvas.rect(T.INK if chosen and self.away else (rgb if chosen or hot else T.BORDER), ar,
+                        2 if chosen else 1, border_radius=5)
+            canvas.circle(T.dim(rgb, .45) if off else rgb, ar.center, 7)
+            if off: canvas.line(T.FAINT, (ar.x+6, ar.bottom-6), (ar.right-6, ar.y+6))
         # Trim.
-        text('TRIM  /  helmet pattern and back of the shoulders', (916, 306), 11, muted, 'head')
+        text('TRIM  /  helmet pattern and back of the shoulders', (916, 438), 11, muted, 'head')
         for i, (name, rgb) in enumerate(T.TRIMS):
             tr = trim_rect(i)
             swatch = rgb or T.mix(mine, (12, 18, 30), .62)
@@ -488,16 +681,16 @@ class TeamBuilder:
             canvas.rect(T.INK if chosen else (T.BORDER_HI if hot else T.BORDER), tr, 2 if chosen else 1, border_radius=6)
             canvas.circle(T.BORDER_HI, (tr.x+12, tr.centery), 7)
             canvas.circle(swatch, (tr.x+12, tr.centery), 6)
-            text(name, (tr.x+22, tr.centery), 10, T.FAINT if off else (ink if hot or chosen else muted), 'head', 'midleft')
+            text(name, (tr.x+22, tr.centery), 10 if len(name) <= 7 else 8, T.FAINT if off else (ink if hot or chosen else muted), 'head', 'midleft')
             if off: canvas.line(T.FAINT, (tr.x+5, tr.centery), (tr.right-5, tr.centery))
         # Helmet pattern: each chip shows the helmet in this kit.
-        text('HELMET PATTERN', (916, 388), 11, muted, 'head')
+        text('HELMET PATTERN', (916, 574), 11, muted, 'head')
         for i, name in enumerate(T.PATTERNS):
             pr = pattern_rect(i)
             chosen, hot = name == self.draft_pattern(), canvas.hover(pr)
             canvas.rect(T.HOVER if hot or chosen else T.RAISED, pr, border_radius=7)
             canvas.rect(T.INK if chosen else T.BORDER, pr, 2 if chosen else 1, border_radius=7)
-            art.draw(canvas.surface, canvas.at((pr.centerx, pr.y+36)), -90, canvas.scale*1.8, 'Assault',
+            art.draw(canvas.surface, canvas.at((pr.centerx, pr.y+30)), -90, canvas.scale*1.8, 'Assault',
                      dict(kit, pattern=name), 'drifting')
             text(name, (pr.centerx, pr.bottom-9), 11, ink if hot or chosen else muted, 'head', 'center')
-        text('Click outside to close. Save team to keep the kit.', (916, 488), 11, T.FAINT, 'head')
+        text('Click outside to close. Save team to keep the kit.', (916, 734), 11, T.FAINT, 'head')

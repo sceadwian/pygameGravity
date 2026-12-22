@@ -28,6 +28,8 @@ All scores below are weighted averages on the schema's **1–99 scale**, not pro
 | Rifle handling | 45% dexterity + 30% technical_aptitude + 25% discipline | Reload seconds = 9.00 - 3.00n |
 | Movement judgment | 40% tactical_awareness + 35% risk_assessment + 25% perception | Reduces noise in scoring potential launch destinations |
 | Aggression | aggression | More aggressive fighters leave anchors sooner and prefer shared central routes more strongly |
+| Patience (v0.32) | patience | Plans held and anchor waits stretched by up to 15% either way; switch margin 5-11 (8 average) |
+| Steadiness (v0.32) | 50% discipline + 50% composure | Under 50, a cornered fighter (under 20% health, enemy within 600) may panic: up to 40% per spell at the lowest |
 
 Actual shooting spread is `±[0.6 + (1 - aim_control) × 5 + drift_penalty]` degrees; drift adds 1.6 degrees. Targets are led, but shots can still miss or hit terrain. The displayed **Hit%** is observed hits divided by shots, distinct from the derived **Aim** rating.
 
@@ -35,7 +37,7 @@ Rifle direction, including spread, is limited to ±90 degrees from body facing. 
 
 Aggression is a tendency with tradeoffs, not a damage bonus; it also biases engagement scores. Judgment affects route consistency. The shared intention evaluator scores cover and firing opportunities, while team mentality biases risk and preferred engagement range. Intelligent flanking and team coordination remain future work. All characters use equal-mass circular bodies for now; physical measurements, species, age, and identity fields do not alter combat. Identity fields provide names and IDs only.
 
-Empathy, loyalty, recovery, stamina depletion, and other unused ratings are reserved for future teammate rescue, healing, fatigue, and role systems. They do not have hidden effects. Blank used ratings default to neutral 50; missing required columns, duplicate IDs, and out-of-range ratings fail validation. Restarting reloads the roster, so intentional edits made externally are picked up.
+Personality (v0.32) never makes a fighter disobey its role or the team call; the one exception is panic when nearly dead, described in `personality.py`. Loyalty is deliberately not used for obedience. Empathy, loyalty, recovery, stamina depletion, and other unused ratings are reserved for future teammate rescue, healing, fatigue, and role systems. They do not have hidden effects. Blank used ratings default to neutral 50; missing required columns, duplicate IDs, and out-of-range ratings fail validation. Restarting reloads the roster, so intentional edits made externally are picked up.
 
 ## Inspecting a fighter
 

@@ -1,0 +1,2762 @@
+{
+  "CHR0001": {
+    "image": "images/CHR0001.png",
+    "style": "Wraith"
+  },
+  "CHR0002": {
+    "image": "images/CHR0002.png",
+    "style": "Human"
+  },
+  "CHR0003": {
+    "image": "images/CHR0003.png",
+    "style": "Celestial"
+  },
+  "CHR0004": {
+    "image": "images/CHR0004.png",
+    "style": "Human"
+  },
+  "CHR0005": {
+    "image": "images/CHR0005.png",
+    "style": "Human"
+  },
+  "CHR0006": {
+    "image": "images/CHR0006.png",
+    "style": "Catperson"
+  },
+  "CHR0007": {
+    "image": "images/CHR0007.png",
+    "style": "Human"
+  },
+  "CHR0008": {
+    "image": "images/CHR0008.png",
+    "style": "Human"
+  },
+  "CHR0009": {
+    "image": "images/CHR0009.png",
+    "style": "Human"
+  },
+  "CHR0010": {
+    "image": "images/CHR0010.png",
+    "style": "Human"
+  },
+  "CHR0011": {
+    "image": "images/CHR0011.png",
+    "style": "Human"
+  },
+  "CHR0012": {
+    "image": "images/CHR0012.png",
+    "style": "Mossfolk"
+  },
+  "CHR0013": {
+    "image": "images/CHR0013.png",
+    "style": "Sea lion"
+  },
+  "CHR0014": {
+    "image": "images/CHR0014.png",
+    "style": "Frox"
+  },
+  "CHR0015": {
+    "image": "images/CHR0015.png",
+    "style": "Human"
+  },
+  "CHR0016": {
+    "image": "images/CHR0016.png",
+    "style": "Human"
+  },
+  "CHR0017": {
+    "image": "images/CHR0017.png",
+    "style": "Human"
+  },
+  "CHR0018": {
+    "image": "images/CHR0018.png",
+    "style": "Fly"
+  },
+  "CHR0019": {
+    "image": "images/CHR0019.png",
+    "style": "Fly"
+  },
+  "CHR0020": {
+    "image": "images/CHR0020.png",
+    "style": "Human"
+  },
+  "CHR0021": {
+    "image": "images/CHR0021.png",
+    "style": "Spirit"
+  },
+  "CHR0022": {
+    "image": "images/CHR0022.png",
+    "style": "Devil"
+  },
+  "CHR0023": {
+    "image": "images/CHR0023.png",
+    "style": "Dwarf"
+  },
+  "CHR0024": {
+    "image": "images/CHR0024.png",
+    "style": "Pokemon"
+  },
+  "CHR0025": {
+    "image": "images/CHR0025.png",
+    "style": "Human"
+  },
+  "CHR0026": {
+    "image": "images/CHR0026.png",
+    "style": "Frog"
+  },
+  "CHR0027": {
+    "image": "images/CHR0027.png",
+    "style": "Owl"
+  },
+  "CHR0028": {
+    "image": "images/CHR0028.png",
+    "style": "Human"
+  },
+  "CHR0029": {
+    "image": "images/CHR0029.png",
+    "style": "Human"
+  },
+  "CHR0030": {
+    "image": "images/CHR0030.png",
+    "style": "Human"
+  },
+  "CHR0031": {
+    "image": "images/CHR0031.png",
+    "style": "Human"
+  },
+  "CHR0032": {
+    "image": "images/CHR0032.png",
+    "style": "Human"
+  },
+  "CHR0033": {
+    "image": "images/CHR0033.png",
+    "style": "Human"
+  },
+  "CHR0034": {
+    "image": "images/CHR0034.png",
+    "style": "Human"
+  },
+  "CHR0035": {
+    "image": "images/CHR0035.png",
+    "style": "Human"
+  },
+  "CHR0036": {
+    "image": "images/CHR0036.png",
+    "style": "Mouse"
+  },
+  "CHR0037": {
+    "image": "images/CHR0037.png",
+    "style": "Construct"
+  },
+  "CHR0038": {
+    "image": "images/CHR0038.png",
+    "style": "Human"
+  },
+  "CHR0039": {
+    "image": "images/CHR0039.png",
+    "style": "Human"
+  },
+  "CHR0040": {
+    "image": "images/CHR0040.png",
+    "style": "Alien"
+  },
+  "CHR0041": {
+    "image": "images/CHR0041.png",
+    "style": "Ghost"
+  },
+  "CHR0042": {
+    "image": "images/CHR0042.png",
+    "style": "Ghost"
+  },
+  "CHR0043": {
+    "image": "images/CHR0043.png",
+    "style": "Ghost"
+  },
+  "CHR0044": {
+    "image": "images/CHR0044.png",
+    "style": "Ghost"
+  },
+  "CHR0045": {
+    "image": "images/CHR0045.png",
+    "style": "Ghost"
+  },
+  "CHR0046": {
+    "image": "images/CHR0046.png",
+    "style": "Cat"
+  },
+  "CHR0047": {
+    "image": "images/CHR0047.png",
+    "style": "Human"
+  },
+  "CHR0048": {
+    "image": "images/CHR0048.png",
+    "style": "Undead"
+  },
+  "CHR0049": {
+    "image": "images/CHR0049.png",
+    "style": "Human"
+  },
+  "CHR0050": {
+    "image": "images/CHR0050.png",
+    "style": "Human"
+  },
+  "CHR0051": {
+    "image": "images/CHR0051.png",
+    "style": "Human"
+  },
+  "CHR0052": {
+    "image": "images/CHR0052.png",
+    "style": "Human"
+  },
+  "CHR0053": {
+    "image": "images/CHR0053.png",
+    "style": "Human"
+  },
+  "CHR0054": {
+    "image": "images/CHR0054.png",
+    "style": "Human"
+  },
+  "CHR0055": {
+    "image": "images/CHR0055.png",
+    "style": "Human"
+  },
+  "CHR0056": {
+    "image": "images/CHR0056.png",
+    "style": "Human"
+  },
+  "CHR0057": {
+    "image": "images/CHR0057.png",
+    "style": "Human"
+  },
+  "CHR0058": {
+    "image": "images/CHR0058.png",
+    "style": "Human"
+  },
+  "CHR0059": {
+    "image": "images/CHR0059.png",
+    "style": "Human"
+  },
+  "CHR0060": {
+    "image": "images/CHR0060.png",
+    "style": "Human"
+  },
+  "CHR0061": {
+    "image": "images/CHR0061.png",
+    "style": "Turtle"
+  },
+  "CHR0062": {
+    "image": "images/CHR0062.png",
+    "style": "Turtle"
+  },
+  "CHR0063": {
+    "image": "images/CHR0063.png",
+    "style": "Turtle"
+  },
+  "CHR0064": {
+    "image": "images/CHR0064.png",
+    "style": "Turtle"
+  },
+  "CHR0065": {
+    "image": "images/CHR0065.png",
+    "style": "Rat"
+  },
+  "CHR0066": {
+    "image": "images/CHR0066.png",
+    "style": "Human"
+  },
+  "CHR0067": {
+    "image": "images/CHR0067.png",
+    "style": "Human"
+  },
+  "CHR0068": {
+    "image": "images/CHR0068.png",
+    "style": "Elephant"
+  },
+  "CHR0069": {
+    "image": "images/CHR0069.png",
+    "style": "Mouse"
+  },
+  "CHR0070": {
+    "image": "images/CHR0070.png",
+    "style": "Dog"
+  },
+  "CHR0071": {
+    "image": "images/CHR0071.png",
+    "style": "Dog"
+  },
+  "CHR0072": {
+    "image": "images/CHR0072.png",
+    "style": "Human"
+  },
+  "CHR0073": {
+    "image": "images/CHR0073.png",
+    "style": "God"
+  },
+  "CHR0074": {
+    "image": "images/CHR0074.png",
+    "style": "Koopa"
+  },
+  "CHR0075": {
+    "image": "images/CHR0075.png",
+    "style": "Gorilla"
+  },
+  "CHR0076": {
+    "image": "images/CHR0076.png",
+    "style": "Human"
+  },
+  "CHR0077": {
+    "image": "images/CHR0077.png",
+    "style": "Human"
+  },
+  "CHR0078": {
+    "image": "images/CHR0078.png",
+    "style": "Human"
+  },
+  "CHR0079": {
+    "image": "images/CHR0079.png",
+    "style": "Human"
+  },
+  "CHR0080": {
+    "image": "images/CHR0080.png",
+    "style": "Human"
+  },
+  "CHR0081": {
+    "image": "images/CHR0081.png",
+    "style": "Human"
+  },
+  "CHR0082": {
+    "image": "images/CHR0082.png",
+    "style": "Human"
+  },
+  "CHR0083": {
+    "image": "images/CHR0083.png",
+    "style": "Human"
+  },
+  "CHR0084": {
+    "image": "images/CHR0084.png",
+    "style": "Human"
+  },
+  "CHR0085": {
+    "image": "images/CHR0085.png",
+    "style": "Elf"
+  },
+  "CHR0086": {
+    "image": "images/CHR0086.png",
+    "style": "Human"
+  },
+  "CHR0087": {
+    "image": "images/CHR0087.png",
+    "style": "Human"
+  },
+  "CHR0088": {
+    "image": "images/CHR0088.png",
+    "style": "Rabbit"
+  },
+  "CHR0089": {
+    "image": "images/CHR0089.png",
+    "style": "Human"
+  },
+  "CHR0090": {
+    "image": "images/CHR0090.png",
+    "style": "Dog"
+  },
+  "CHR0091": {
+    "image": "images/CHR0091.png",
+    "style": "Human"
+  },
+  "CHR0092": {
+    "image": "images/CHR0092.png",
+    "style": "Human"
+  },
+  "CHR0093": {
+    "image": "images/CHR0093.png",
+    "style": "Hedgehog"
+  },
+  "CHR0094": {
+    "image": "images/CHR0094.png",
+    "style": "Human"
+  },
+  "CHR0095": {
+    "image": "images/CHR0095.png",
+    "style": "Undead"
+  },
+  "CHR0096": {
+    "image": "images/CHR0096.png",
+    "style": "Human"
+  },
+  "CHR0097": {
+    "image": "images/CHR0097.png",
+    "style": "Human"
+  },
+  "CHR0098": {
+    "image": "images/CHR0098.png",
+    "style": "Human"
+  },
+  "CHR0099": {
+    "image": "images/CHR0099.png",
+    "style": "Human"
+  },
+  "CHR0100": {
+    "image": "images/CHR0100.png",
+    "style": "Human"
+  },
+  "CHR0101": {
+    "image": "images/CHR0101.png",
+    "style": "Monster"
+  },
+  "CHR0102": {
+    "image": "images/CHR0102.png",
+    "style": "Human"
+  },
+  "CHR0103": {
+    "image": "images/CHR0103.png",
+    "style": "Buzzy"
+  },
+  "CHR0104": {
+    "image": "images/CHR0104.png",
+    "style": "Fly"
+  },
+  "CHR0105": {
+    "image": "images/CHR0105.png",
+    "style": "Human"
+  },
+  "CHR0106": {
+    "image": "images/CHR0106.png",
+    "style": "Dryad"
+  },
+  "CHR0107": {
+    "image": "images/CHR0107.png",
+    "style": "Human"
+  },
+  "CHR0108": {
+    "image": "images/CHR0108.png",
+    "style": "Mossfolk"
+  },
+  "CHR0109": {
+    "image": "images/CHR0109.png",
+    "style": "Elf"
+  },
+  "CHR0110": {
+    "image": "images/CHR0110.png",
+    "style": "Mossfolk"
+  },
+  "CHR0111": {
+    "image": "images/CHR0111.png",
+    "style": "Mossfolk"
+  },
+  "CHR0112": {
+    "image": "images/CHR0112.png",
+    "style": "Mossfolk"
+  },
+  "CHR0113": {
+    "image": "images/CHR0113.png",
+    "style": "Mossfolk"
+  },
+  "CHR0114": {
+    "image": "images/CHR0114.png",
+    "style": "Mossfolk"
+  },
+  "CHR0115": {
+    "image": "images/CHR0115.png",
+    "style": "Mossfolk"
+  },
+  "CHR0116": {
+    "image": "images/CHR0116.png",
+    "style": "Mossfolk"
+  },
+  "CHR0117": {
+    "image": "images/CHR0117.png",
+    "style": "Mossfolk"
+  },
+  "CHR0118": {
+    "image": "images/CHR0118.png",
+    "style": "Elf"
+  },
+  "CHR0119": {
+    "image": "images/CHR0119.png",
+    "style": "Elf"
+  },
+  "CHR0120": {
+    "image": "images/CHR0120.png",
+    "style": "Elf"
+  },
+  "CHR0121": {
+    "image": "images/CHR0121.png",
+    "style": "Dwarf"
+  },
+  "CHR0122": {
+    "image": "images/CHR0122.png",
+    "style": "Dwarf"
+  },
+  "CHR0123": {
+    "image": "images/CHR0123.png",
+    "style": "Dwarf"
+  },
+  "GAX003": {
+    "image": "images/GAX003.png",
+    "style": "Mossfolk"
+  },
+  "GAX004": {
+    "image": "images/GAX004.png",
+    "style": "Mossfolk"
+  },
+  "GAX006": {
+    "image": "images/GAX006.png",
+    "style": "Elf"
+  },
+  "GAX010": {
+    "image": "images/GAX010.png",
+    "style": "Fly"
+  },
+  "GAX014": {
+    "image": "images/GAX014.png",
+    "style": "Turtle"
+  },
+  "GAX018": {
+    "image": "images/GAX018.png",
+    "style": "Dwarf"
+  },
+  "GAX019": {
+    "image": "images/GAX019.png",
+    "style": "Turtle"
+  },
+  "GAX020": {
+    "image": "images/GAX020.png",
+    "style": "Elf"
+  },
+  "GAX021": {
+    "image": "images/GAX021.png",
+    "style": "Wooden"
+  },
+  "GAX022": {
+    "image": "images/GAX022.png",
+    "style": "Mossfolk"
+  },
+  "GAX024": {
+    "image": "images/GAX024.png",
+    "style": "Dwarf"
+  },
+  "GAX025": {
+    "image": "images/GAX025.png",
+    "style": "Ghost"
+  },
+  "GAX027": {
+    "image": "images/GAX027.png",
+    "style": "Elf"
+  },
+  "GAX031": {
+    "image": "images/GAX031.png",
+    "style": "Mossfolk"
+  },
+  "GAX035": {
+    "image": "images/GAX035.png",
+    "style": "Dwarf"
+  },
+  "GAX036": {
+    "image": "images/GAX036.png",
+    "style": "Elf"
+  },
+  "GAX037": {
+    "image": "images/GAX037.png",
+    "style": "Owl"
+  },
+  "GAX041": {
+    "image": "images/GAX041.png",
+    "style": "Elf"
+  },
+  "GAX042": {
+    "image": "images/GAX042.png",
+    "style": "Orc"
+  },
+  "GAX043": {
+    "image": "images/GAX043.png",
+    "style": "Elf"
+  },
+  "GAX049": {
+    "image": "images/GAX049.png",
+    "style": "Frox"
+  },
+  "GAX055": {
+    "image": "images/GAX055.png",
+    "style": "Elf"
+  },
+  "GAX059": {
+    "image": "images/GAX059.png",
+    "style": "Mossfolk"
+  },
+  "GAX060": {
+    "image": "images/GAX060.png",
+    "style": "Elf"
+  },
+  "GAX075": {
+    "image": "images/GAX075.png",
+    "style": "Reindeer"
+  },
+  "GAX080": {
+    "image": "images/GAX080.png",
+    "style": "Dwarf"
+  },
+  "GAX083": {
+    "image": "images/GAX083.png",
+    "style": "Elf"
+  },
+  "GAX085": {
+    "image": "images/GAX085.png",
+    "style": "Elf"
+  },
+  "GAX089": {
+    "image": "images/GAX089.png",
+    "style": "Mossfolk"
+  },
+  "GAX091": {
+    "image": "images/GAX091.png",
+    "style": "Mossfolk"
+  },
+  "GAX092": {
+    "image": "images/GAX092.png",
+    "style": "Robot"
+  },
+  "GAX093": {
+    "image": "images/GAX093.png",
+    "style": "Mossfolk"
+  },
+  "GAX094": {
+    "image": "images/GAX094.png",
+    "style": "Mossfolk"
+  },
+  "GAX096": {
+    "image": "images/GAX096.png",
+    "style": "Elf"
+  },
+  "GAX098": {
+    "image": "images/GAX098.png",
+    "style": "Ghost"
+  },
+  "GAX100": {
+    "image": "images/GAX100.png",
+    "style": "Mossfolk"
+  },
+  "GAX101": {
+    "image": "images/GAX101.png",
+    "style": "Human"
+  },
+  "GAX102": {
+    "image": "images/GAX102.png",
+    "style": "Celestial"
+  },
+  "GAX103": {
+    "image": "images/GAX103.png",
+    "style": "Human"
+  },
+  "GAX104": {
+    "image": "images/GAX104.png",
+    "style": "Spectre"
+  },
+  "GAX105": {
+    "image": "images/GAX105.png",
+    "style": "Human"
+  },
+  "GAX106": {
+    "image": "images/GAX106.png",
+    "style": "Human"
+  },
+  "GAX107": {
+    "image": "images/GAX107.png",
+    "style": "Human"
+  },
+  "GAX108": {
+    "image": "images/GAX108.png",
+    "style": "Human"
+  },
+  "GAX109": {
+    "image": "images/GAX109.png",
+    "style": "Human"
+  },
+  "GAX110": {
+    "image": "images/GAX110.png",
+    "style": "Dog"
+  },
+  "GAX111": {
+    "image": "images/GAX111.png",
+    "style": "Oglodi"
+  },
+  "GAX112": {
+    "image": "images/GAX112.png",
+    "style": "Human"
+  },
+  "GAX113": {
+    "image": "images/GAX113.png",
+    "style": "Hivemind"
+  },
+  "GAX114": {
+    "image": "images/GAX114.png",
+    "style": "Human"
+  },
+  "GAX115": {
+    "image": "images/GAX115.png",
+    "style": "Human"
+  },
+  "GAX116": {
+    "image": "images/GAX116.png",
+    "style": "Human"
+  },
+  "GAX117": {
+    "image": "images/GAX117.png",
+    "style": "Human"
+  },
+  "GAX118": {
+    "image": "images/GAX118.png",
+    "style": "Human"
+  },
+  "GAX119": {
+    "image": "images/GAX119.png",
+    "style": "Alien"
+  },
+  "GAX120": {
+    "image": "images/GAX120.png",
+    "style": "Spirit"
+  },
+  "GAX121": {
+    "image": "images/GAX121.png",
+    "style": "Human"
+  },
+  "GAX122": {
+    "image": "images/GAX122.png",
+    "style": "Human"
+  },
+  "GAX123": {
+    "image": "images/GAX123.png",
+    "style": "Cylon"
+  },
+  "GAX124": {
+    "image": "images/GAX124.png",
+    "style": "Human"
+  },
+  "GAX125": {
+    "image": "images/GAX125.png",
+    "style": "Human"
+  },
+  "GAX126": {
+    "image": "images/GAX126.png",
+    "style": "Human"
+  },
+  "GAX127": {
+    "image": "images/GAX127.png",
+    "style": "Monster"
+  },
+  "GAX128": {
+    "image": "images/GAX128.png",
+    "style": "Human"
+  },
+  "GAX129": {
+    "image": "images/GAX129.png",
+    "style": "Human"
+  },
+  "GAX130": {
+    "image": "images/GAX130.png",
+    "style": "Human"
+  },
+  "GAX131": {
+    "image": "images/GAX131.png",
+    "style": "Human"
+  },
+  "GAX132": {
+    "image": "images/GAX132.png",
+    "style": "Human"
+  },
+  "GAX133": {
+    "image": "images/GAX133.png",
+    "style": "Human"
+  },
+  "GAX134": {
+    "image": "images/GAX134.png",
+    "style": "Human"
+  },
+  "GAX135": {
+    "image": "images/GAX135.png",
+    "style": "Human"
+  },
+  "GAX136": {
+    "image": "images/GAX136.png",
+    "style": "Human"
+  },
+  "GAX137": {
+    "image": "images/GAX137.png",
+    "style": "Birdperson"
+  },
+  "GAX138": {
+    "image": "images/GAX138.png",
+    "style": "Human"
+  },
+  "GAX139": {
+    "image": "images/GAX139.png",
+    "style": "Human"
+  },
+  "GAX140": {
+    "image": "images/GAX140.png",
+    "style": "Human"
+  },
+  "GAX141": {
+    "image": "images/GAX141.png",
+    "style": "Cylon"
+  },
+  "GAX142": {
+    "image": "images/GAX142.png",
+    "style": "Cylon"
+  },
+  "GAX143": {
+    "image": "images/GAX143.png",
+    "style": "Human"
+  },
+  "GAX144": {
+    "image": "images/GAX144.png",
+    "style": "Robot"
+  },
+  "GAX145": {
+    "image": "images/GAX145.png",
+    "style": "Human"
+  },
+  "GAX146": {
+    "image": "images/GAX146.png",
+    "style": "Human"
+  },
+  "GAX147": {
+    "image": "images/GAX147.png",
+    "style": "Cylon"
+  },
+  "GAX148": {
+    "image": "images/GAX148.png",
+    "style": "Cylon"
+  },
+  "GAX149": {
+    "image": "images/GAX149.png",
+    "style": "Human"
+  },
+  "GAX150": {
+    "image": "images/GAX150.png",
+    "style": "Human"
+  },
+  "GAX151": {
+    "image": "images/GAX151.png",
+    "style": "Human"
+  },
+  "GAX152": {
+    "image": "images/GAX152.png",
+    "style": "Human"
+  },
+  "GAX153": {
+    "image": "images/GAX153.png",
+    "style": "Human"
+  },
+  "GAX154": {
+    "image": "images/GAX154.png",
+    "style": "Human"
+  },
+  "GAX155": {
+    "image": "images/GAX155.png",
+    "style": "Reindeer"
+  },
+  "GAX156": {
+    "image": "images/GAX156.png",
+    "style": "Fiend"
+  },
+  "GAX157": {
+    "image": "images/GAX157.png",
+    "style": "Fiend"
+  },
+  "GAX158": {
+    "image": "images/GAX158.png",
+    "style": "Human"
+  },
+  "GAX159": {
+    "image": "images/GAX159.png",
+    "style": "Devil"
+  },
+  "GAX160": {
+    "image": "images/GAX160.png",
+    "style": "Human"
+  },
+  "GAX161": {
+    "image": "images/GAX161.png",
+    "style": "Monster"
+  },
+  "GAX162": {
+    "image": "images/GAX162.png",
+    "style": "Human"
+  },
+  "GAX163": {
+    "image": "images/GAX163.png",
+    "style": "Human"
+  },
+  "GAX164": {
+    "image": "images/GAX164.png",
+    "style": "Human"
+  },
+  "GAX165": {
+    "image": "images/GAX165.png",
+    "style": "Human"
+  },
+  "GAX166": {
+    "image": "images/GAX166.png",
+    "style": "Human"
+  },
+  "GAX167": {
+    "image": "images/GAX167.png",
+    "style": "Human"
+  },
+  "GAX168": {
+    "image": "images/GAX168.png",
+    "style": "Human"
+  },
+  "GAX169": {
+    "image": "images/GAX169.png",
+    "style": "Human"
+  },
+  "GAX170": {
+    "image": "images/GAX170.png",
+    "style": "Human"
+  },
+  "GAX171": {
+    "image": "images/GAX171.png",
+    "style": "Human"
+  },
+  "GAX172": {
+    "image": "images/GAX172.png",
+    "style": "Human"
+  },
+  "GAX173": {
+    "image": "images/GAX173.png",
+    "style": "Human"
+  },
+  "GAX174": {
+    "image": "images/GAX174.png",
+    "style": "Spectre"
+  },
+  "GAX175": {
+    "image": "images/GAX175.png",
+    "style": "Human"
+  },
+  "GAX176": {
+    "image": "images/GAX176.png",
+    "style": "Human"
+  },
+  "GAX177": {
+    "image": "images/GAX177.png",
+    "style": "Human"
+  },
+  "GAX178": {
+    "image": "images/GAX178.png",
+    "style": "Human"
+  },
+  "GAX179": {
+    "image": "images/GAX179.png",
+    "style": "Wookiee"
+  },
+  "GAX180": {
+    "image": "images/GAX180.png",
+    "style": "Wraith"
+  },
+  "GAX181": {
+    "image": "images/GAX181.png",
+    "style": "Hobbit"
+  },
+  "GAX182": {
+    "image": "images/GAX182.png",
+    "style": "Hobbit"
+  },
+  "GAX183": {
+    "image": "images/GAX183.png",
+    "style": "Maia"
+  },
+  "GAX184": {
+    "image": "images/GAX184.png",
+    "style": "Human"
+  },
+  "GAX185": {
+    "image": "images/GAX185.png",
+    "style": "Elf"
+  },
+  "GAX186": {
+    "image": "images/GAX186.png",
+    "style": "Dwarf"
+  },
+  "GAX187": {
+    "image": "images/GAX187.png",
+    "style": "Human"
+  },
+  "GAX188": {
+    "image": "images/GAX188.png",
+    "style": "Hobbit"
+  },
+  "GAX189": {
+    "image": "images/GAX189.png",
+    "style": "Elf"
+  },
+  "GAX190": {
+    "image": "images/GAX190.png",
+    "style": "Human"
+  },
+  "GAX191": {
+    "image": "images/GAX191.png",
+    "style": "Witcher"
+  },
+  "GAX192": {
+    "image": "images/GAX192.png",
+    "style": "Fiend"
+  },
+  "GAX193": {
+    "image": "images/GAX193.png",
+    "style": "Elf"
+  },
+  "GAX194": {
+    "image": "images/GAX194.png",
+    "style": "Human"
+  },
+  "GAX195": {
+    "image": "images/GAX195.png",
+    "style": "Human"
+  },
+  "GAX196": {
+    "image": "images/GAX196.png",
+    "style": "Human"
+  },
+  "GAX197": {
+    "image": "images/GAX197.png",
+    "style": "Human"
+  },
+  "GAX198": {
+    "image": "images/GAX198.png",
+    "style": "Human"
+  },
+  "GAX199": {
+    "image": "images/GAX199.png",
+    "style": "Human"
+  },
+  "GAX200": {
+    "image": "images/GAX200.png",
+    "style": "Human"
+  },
+  "GAX201": {
+    "image": "images/GAX201.png",
+    "style": "Human"
+  },
+  "GAX202": {
+    "image": "images/GAX202.png",
+    "style": "Human"
+  },
+  "GAX203": {
+    "image": "images/GAX203.png",
+    "style": "Human"
+  },
+  "GAX204": {
+    "image": "images/GAX204.png",
+    "style": "Human"
+  },
+  "GAX205": {
+    "image": "images/GAX205.png",
+    "style": "Human"
+  },
+  "GAX206": {
+    "image": "images/GAX206.png",
+    "style": "Human"
+  },
+  "GAX207": {
+    "image": "images/GAX207.png",
+    "style": "Human"
+  },
+  "GAX208": {
+    "image": "images/GAX208.png",
+    "style": "Human"
+  },
+  "GAX209": {
+    "image": "images/GAX209.png",
+    "style": "Ghost"
+  },
+  "GAX210": {
+    "image": "images/GAX210.png",
+    "style": "Human"
+  },
+  "GAX211": {
+    "image": "images/GAX211.png",
+    "style": "Human"
+  },
+  "GAX212": {
+    "image": "images/GAX212.png",
+    "style": "Human"
+  },
+  "GAX213": {
+    "image": "images/GAX213.png",
+    "style": "Human"
+  },
+  "GAX214": {
+    "image": "images/GAX214.png",
+    "style": "Towel"
+  },
+  "GAX215": {
+    "image": "images/GAX215.png",
+    "style": "Human"
+  },
+  "GAX216": {
+    "image": "images/GAX216.png",
+    "style": "Undead"
+  },
+  "GAX217": {
+    "image": "images/GAX217.png",
+    "style": "Oglodi"
+  },
+  "GAX218": {
+    "image": "images/GAX218.png",
+    "style": "Spirit"
+  },
+  "GAX219": {
+    "image": "images/GAX219.png",
+    "style": "Maia"
+  },
+  "GAX220": {
+    "image": "images/GAX220.png",
+    "style": "Construct"
+  },
+  "GAX221": {
+    "image": "images/GAX221.png",
+    "style": "Keen"
+  },
+  "GAX222": {
+    "image": "images/GAX222.png",
+    "style": "Devil"
+  },
+  "GAX223": {
+    "image": "images/GAX223.png",
+    "style": "Spirit"
+  },
+  "GAX224": {
+    "image": "images/GAX224.png",
+    "style": "Elf"
+  },
+  "GAX225": {
+    "image": "images/GAX225.png",
+    "style": "Wraith"
+  },
+  "GAX226": {
+    "image": "images/GAX226.png",
+    "style": "Orc"
+  },
+  "GAX227": {
+    "image": "images/GAX227.png",
+    "style": "Human"
+  },
+  "GAX228": {
+    "image": "images/GAX228.png",
+    "style": "Undead"
+  },
+  "GAX229": {
+    "image": "images/GAX229.png",
+    "style": "Undead"
+  },
+  "GAX230": {
+    "image": "images/GAX230.png",
+    "style": "Elf"
+  },
+  "GAX231": {
+    "image": "images/GAX231.png",
+    "style": "Human"
+  },
+  "GAX232": {
+    "image": "images/GAX232.png",
+    "style": "Human"
+  },
+  "GAX233": {
+    "image": "images/GAX233.png",
+    "style": "Human"
+  },
+  "GAX234": {
+    "image": "images/GAX234.png",
+    "style": "Human"
+  },
+  "GAX235": {
+    "image": "images/GAX235.png",
+    "style": "Human"
+  },
+  "GAX236": {
+    "image": "images/GAX236.png",
+    "style": "Human"
+  },
+  "GAX237": {
+    "image": "images/GAX237.png",
+    "style": "Human"
+  },
+  "GAX238": {
+    "image": "images/GAX238.png",
+    "style": "Human"
+  },
+  "GAX239": {
+    "image": "images/GAX239.png",
+    "style": "Human"
+  },
+  "GAX240": {
+    "image": "images/GAX240.png",
+    "style": "Human"
+  },
+  "GAX241": {
+    "image": "images/GAX241.png",
+    "style": "Human"
+  },
+  "GAX242": {
+    "image": "images/GAX242.png",
+    "style": "Human"
+  },
+  "GAX243": {
+    "image": "images/GAX243.png",
+    "style": "Human"
+  },
+  "GAX244": {
+    "image": "images/GAX244.png",
+    "style": "Human"
+  },
+  "GAX245": {
+    "image": "images/GAX245.png",
+    "style": "Human"
+  },
+  "GAX246": {
+    "image": "images/GAX246.png",
+    "style": "Human"
+  },
+  "GAX247": {
+    "image": "images/GAX247.png",
+    "style": "Human"
+  },
+  "GAX248": {
+    "image": "images/GAX248.png",
+    "style": "Human"
+  },
+  "GAX249": {
+    "image": "images/GAX249.png",
+    "style": "Human"
+  },
+  "GAX250": {
+    "image": "images/GAX250.png",
+    "style": "Human"
+  },
+  "GAX251": {
+    "image": "images/GAX251.png",
+    "style": "Human"
+  },
+  "GAX252": {
+    "image": "images/GAX252.png",
+    "style": "Human"
+  },
+  "GAX253": {
+    "image": "images/GAX253.png",
+    "style": "Human"
+  },
+  "GAX254": {
+    "image": "images/GAX254.png",
+    "style": "Human"
+  },
+  "GAX255": {
+    "image": "images/GAX255.png",
+    "style": "Human"
+  },
+  "GAX256": {
+    "image": "images/GAX256.png",
+    "style": "Human"
+  },
+  "GAX257": {
+    "image": "images/GAX257.png",
+    "style": "Human"
+  },
+  "GAX258": {
+    "image": "images/GAX258.png",
+    "style": "Human"
+  },
+  "GAX259": {
+    "image": "images/GAX259.png",
+    "style": "Human"
+  },
+  "GAX260": {
+    "image": "images/GAX260.png",
+    "style": "Human"
+  },
+  "GAX261": {
+    "image": "images/GAX261.png",
+    "style": "Human"
+  },
+  "GAX262": {
+    "image": "images/GAX262.png",
+    "style": "Human"
+  },
+  "GAX263": {
+    "image": "images/GAX263.png",
+    "style": "Human"
+  },
+  "GAX264": {
+    "image": "images/GAX264.png",
+    "style": "Human"
+  },
+  "GAX265": {
+    "image": "images/GAX265.png",
+    "style": "Human"
+  },
+  "GAX266": {
+    "image": "images/GAX266.png",
+    "style": "Human"
+  },
+  "GAX267": {
+    "image": "images/GAX267.png",
+    "style": "Human"
+  },
+  "GAX268": {
+    "image": "images/GAX268.png",
+    "style": "Human"
+  },
+  "GAX269": {
+    "image": "images/GAX269.png",
+    "style": "Human"
+  },
+  "GAX270": {
+    "image": "images/GAX270.png",
+    "style": "Human"
+  },
+  "GAX271": {
+    "image": "images/GAX271.png",
+    "style": "Human"
+  },
+  "GAX272": {
+    "image": "images/GAX272.png",
+    "style": "Dog"
+  },
+  "GAX273": {
+    "image": "images/GAX273.png",
+    "style": "Human"
+  },
+  "GAX274": {
+    "image": "images/GAX274.png",
+    "style": "Human"
+  },
+  "GAX275": {
+    "image": "images/GAX275.png",
+    "style": "Human"
+  },
+  "GAX276": {
+    "image": "images/GAX276.png",
+    "style": "Human"
+  },
+  "GAX277": {
+    "image": "images/GAX277.png",
+    "style": "Human"
+  },
+  "GAX278": {
+    "image": "images/GAX278.png",
+    "style": "Human"
+  },
+  "GAX279": {
+    "image": "images/GAX279.png",
+    "style": "Human"
+  },
+  "GAX280": {
+    "image": "images/GAX280.png",
+    "style": "Human"
+  },
+  "GAX281": {
+    "image": "images/GAX281.png",
+    "style": "Birdperson"
+  },
+  "GAX282": {
+    "image": "images/GAX282.png",
+    "style": "Catperson"
+  },
+  "GAX283": {
+    "image": "images/GAX283.png",
+    "style": "Poopybutthole"
+  },
+  "GAX284": {
+    "image": "images/GAX284.png",
+    "style": "Human"
+  },
+  "GAX285": {
+    "image": "images/GAX285.png",
+    "style": "Meeseeks"
+  },
+  "GAX286": {
+    "image": "images/GAX286.png",
+    "style": "Hivemind"
+  },
+  "GAX287": {
+    "image": "images/GAX287.png",
+    "style": "Gromflomite"
+  },
+  "GAX288": {
+    "image": "images/GAX288.png",
+    "style": "Monster"
+  },
+  "GAX289": {
+    "image": "images/GAX289.png",
+    "style": "Alien"
+  },
+  "GAX290": {
+    "image": "images/GAX290.png",
+    "style": "Human"
+  },
+  "GAX291": {
+    "image": "images/GAX291.png",
+    "style": "Human"
+  },
+  "GAX292": {
+    "image": "images/GAX292.png",
+    "style": "Human"
+  },
+  "GAX293": {
+    "image": "images/GAX293.png",
+    "style": "Human"
+  },
+  "GAX294": {
+    "image": "images/GAX294.png",
+    "style": "Human"
+  },
+  "GAX295": {
+    "image": "images/GAX295.png",
+    "style": "Human"
+  },
+  "GAX296": {
+    "image": "images/GAX296.png",
+    "style": "Human"
+  },
+  "GAX297": {
+    "image": "images/GAX297.png",
+    "style": "Human"
+  },
+  "GAX298": {
+    "image": "images/GAX298.png",
+    "style": "Human"
+  },
+  "GAX299": {
+    "image": "images/GAX299.png",
+    "style": "Human"
+  },
+  "GAX300": {
+    "image": "images/GAX300.png",
+    "style": "Human"
+  },
+  "GAX301": {
+    "image": "images/GAX301.png",
+    "style": "Human"
+  },
+  "GAX302": {
+    "image": "images/GAX302.png",
+    "style": "Human"
+  },
+  "GAX303": {
+    "image": "images/GAX303.png",
+    "style": "Human"
+  },
+  "GAX304": {
+    "image": "images/GAX304.png",
+    "style": "Human"
+  },
+  "GAX305": {
+    "image": "images/GAX305.png",
+    "style": "Human"
+  },
+  "GAX306": {
+    "image": "images/GAX306.png",
+    "style": "Human"
+  },
+  "GAX307": {
+    "image": "images/GAX307.png",
+    "style": "Human"
+  },
+  "GAX308": {
+    "image": "images/GAX308.png",
+    "style": "Human"
+  },
+  "GAX309": {
+    "image": "images/GAX309.png",
+    "style": "Human"
+  },
+  "GAX310": {
+    "image": "images/GAX310.png",
+    "style": "Human"
+  },
+  "GAX311": {
+    "image": "images/GAX311.png",
+    "style": "Human"
+  },
+  "GAX312": {
+    "image": "images/GAX312.png",
+    "style": "Human"
+  },
+  "GAX313": {
+    "image": "images/GAX313.png",
+    "style": "Human"
+  },
+  "GAX314": {
+    "image": "images/GAX314.png",
+    "style": "Human"
+  },
+  "GAX315": {
+    "image": "images/GAX315.png",
+    "style": "Spectre"
+  },
+  "GAX316": {
+    "image": "images/GAX316.png",
+    "style": "Human"
+  },
+  "GAX317": {
+    "image": "images/GAX317.png",
+    "style": "God"
+  },
+  "GAX318": {
+    "image": "images/GAX318.png",
+    "style": "Human"
+  },
+  "GAX319": {
+    "image": "images/GAX319.png",
+    "style": "Human"
+  },
+  "GAX320": {
+    "image": "images/GAX320.png",
+    "style": "Human"
+  },
+  "GAX321": {
+    "image": "images/GAX321.png",
+    "style": "Human"
+  },
+  "GAX322": {
+    "image": "images/GAX322.png",
+    "style": "Human"
+  },
+  "GAX323": {
+    "image": "images/GAX323.png",
+    "style": "Human"
+  },
+  "GAX324": {
+    "image": "images/GAX324.png",
+    "style": "Human"
+  },
+  "GAX325": {
+    "image": "images/GAX325.png",
+    "style": "Human"
+  },
+  "GAX326": {
+    "image": "images/GAX326.png",
+    "style": "Human"
+  },
+  "GAX327": {
+    "image": "images/GAX327.png",
+    "style": "Human"
+  },
+  "GAX328": {
+    "image": "images/GAX328.png",
+    "style": "Dwarf"
+  },
+  "GAX329": {
+    "image": "images/GAX329.png",
+    "style": "Dryad"
+  },
+  "GAX330": {
+    "image": "images/GAX330.png",
+    "style": "Human"
+  },
+  "GAX331": {
+    "image": "images/GAX331.png",
+    "style": "Human"
+  },
+  "GAX332": {
+    "image": "images/GAX332.png",
+    "style": "Human"
+  },
+  "GAX333": {
+    "image": "images/GAX333.png",
+    "style": "Human"
+  },
+  "GAX334": {
+    "image": "images/GAX334.png",
+    "style": "Robot"
+  },
+  "GAX335": {
+    "image": "images/GAX335.png",
+    "style": "Human"
+  },
+  "GAX336": {
+    "image": "images/GAX336.png",
+    "style": "Human"
+  },
+  "GAX337": {
+    "image": "images/GAX337.png",
+    "style": "Human"
+  },
+  "GAX338": {
+    "image": "images/GAX338.png",
+    "style": "Human"
+  },
+  "GAX339": {
+    "image": "images/GAX339.png",
+    "style": "Human"
+  },
+  "GAX340": {
+    "image": "images/GAX340.png",
+    "style": "Human"
+  },
+  "GAX341": {
+    "image": "images/GAX341.png",
+    "style": "Human"
+  },
+  "GAX342": {
+    "image": "images/GAX342.png",
+    "style": "Human"
+  },
+  "GAX343": {
+    "image": "images/GAX343.png",
+    "style": "Human"
+  },
+  "GAX344": {
+    "image": "images/GAX344.png",
+    "style": "Human"
+  },
+  "GAX345": {
+    "image": "images/GAX345.png",
+    "style": "Human"
+  },
+  "GAX346": {
+    "image": "images/GAX346.png",
+    "style": "Human"
+  },
+  "GAX347": {
+    "image": "images/GAX347.png",
+    "style": "Human"
+  },
+  "GAX348": {
+    "image": "images/GAX348.png",
+    "style": "Human"
+  },
+  "GAX349": {
+    "image": "images/GAX349.png",
+    "style": "Human"
+  },
+  "GAX350": {
+    "image": "images/GAX350.png",
+    "style": "Human"
+  },
+  "GAX351": {
+    "image": "images/GAX351.png",
+    "style": "Human"
+  },
+  "GAX352": {
+    "image": "images/GAX352.png",
+    "style": "Human"
+  },
+  "GAX353": {
+    "image": "images/GAX353.png",
+    "style": "Human"
+  },
+  "GAX354": {
+    "image": "images/GAX354.png",
+    "style": "Human"
+  },
+  "GAX355": {
+    "image": "images/GAX355.png",
+    "style": "Human"
+  },
+  "GAX356": {
+    "image": "images/GAX356.png",
+    "style": "Human"
+  },
+  "GAX357": {
+    "image": "images/GAX357.png",
+    "style": "Human"
+  },
+  "GAX358": {
+    "image": "images/GAX358.png",
+    "style": "Human"
+  },
+  "GAX359": {
+    "image": "images/GAX359.png",
+    "style": "Human"
+  },
+  "GAX360": {
+    "image": "images/GAX360.png",
+    "style": "Human"
+  },
+  "GAX361": {
+    "image": "images/GAX361.png",
+    "style": "Human"
+  },
+  "GAX362": {
+    "image": "images/GAX362.png",
+    "style": "Human"
+  },
+  "GAX363": {
+    "image": "images/GAX363.png",
+    "style": "Human"
+  },
+  "GAX364": {
+    "image": "images/GAX364.png",
+    "style": "Human"
+  },
+  "GAX365": {
+    "image": "images/GAX365.png",
+    "style": "Human"
+  },
+  "GAX366": {
+    "image": "images/GAX366.png",
+    "style": "Human"
+  },
+  "GAX367": {
+    "image": "images/GAX367.png",
+    "style": "Human"
+  },
+  "GAX368": {
+    "image": "images/GAX368.png",
+    "style": "Human"
+  },
+  "GAX369": {
+    "image": "images/GAX369.png",
+    "style": "Human"
+  },
+  "GAX370": {
+    "image": "images/GAX370.png",
+    "style": "Human"
+  },
+  "GAX371": {
+    "image": "images/GAX371.png",
+    "style": "Human"
+  },
+  "GAX372": {
+    "image": "images/GAX372.png",
+    "style": "Human"
+  },
+  "GAX373": {
+    "image": "images/GAX373.png",
+    "style": "Human"
+  },
+  "GAX374": {
+    "image": "images/GAX374.png",
+    "style": "Human"
+  },
+  "GAX375": {
+    "image": "images/GAX375.png",
+    "style": "Human"
+  },
+  "GAX376": {
+    "image": "images/GAX376.png",
+    "style": "Human"
+  },
+  "GAX377": {
+    "image": "images/GAX377.png",
+    "style": "Human"
+  },
+  "GAX378": {
+    "image": "images/GAX378.png",
+    "style": "Human"
+  },
+  "GAX379": {
+    "image": "images/GAX379.png",
+    "style": "Human"
+  },
+  "GAX380": {
+    "image": "images/GAX380.png",
+    "style": "Human"
+  },
+  "GAX381": {
+    "image": "images/GAX381.png",
+    "style": "Human"
+  },
+  "GAX382": {
+    "image": "images/GAX382.png",
+    "style": "Human"
+  },
+  "GAX383": {
+    "image": "images/GAX383.png",
+    "style": "Human"
+  },
+  "GAX384": {
+    "image": "images/GAX384.png",
+    "style": "Human"
+  },
+  "GAX385": {
+    "image": "images/GAX385.png",
+    "style": "Human"
+  },
+  "GAX386": {
+    "image": "images/GAX386.png",
+    "style": "Human"
+  },
+  "GAX387": {
+    "image": "images/GAX387.png",
+    "style": "Human"
+  },
+  "GAX388": {
+    "image": "images/GAX388.png",
+    "style": "Human"
+  },
+  "GAX389": {
+    "image": "images/GAX389.png",
+    "style": "Human"
+  },
+  "GAX390": {
+    "image": "images/GAX390.png",
+    "style": "Human"
+  },
+  "GAX391": {
+    "image": "images/GAX391.png",
+    "style": "Human"
+  },
+  "GAX392": {
+    "image": "images/GAX392.png",
+    "style": "Human"
+  },
+  "GAX393": {
+    "image": "images/GAX393.png",
+    "style": "Human"
+  },
+  "GAX394": {
+    "image": "images/GAX394.png",
+    "style": "Human"
+  },
+  "GAX395": {
+    "image": "images/GAX395.png",
+    "style": "Human"
+  },
+  "GAX396": {
+    "image": "images/GAX396.png",
+    "style": "Human"
+  },
+  "GAX397": {
+    "image": "images/GAX397.png",
+    "style": "Human"
+  },
+  "GAX398": {
+    "image": "images/GAX398.png",
+    "style": "Human"
+  },
+  "GAX399": {
+    "image": "images/GAX399.png",
+    "style": "Human"
+  },
+  "GAX400": {
+    "image": "images/GAX400.png",
+    "style": "Human"
+  },
+  "GAX401": {
+    "image": "images/GAX401.png",
+    "style": "Human"
+  },
+  "GAX402": {
+    "image": "images/GAX402.png",
+    "style": "Human"
+  },
+  "GAX403": {
+    "image": "images/GAX403.png",
+    "style": "Vanara"
+  },
+  "GAX404": {
+    "image": "images/GAX404.png",
+    "style": "Monkey"
+  },
+  "GAX405": {
+    "image": "images/GAX405.png",
+    "style": "Human"
+  },
+  "GAX406": {
+    "image": "images/GAX406.png",
+    "style": "God"
+  },
+  "GAX407": {
+    "image": "images/GAX407.png",
+    "style": "God"
+  },
+  "GAX408": {
+    "image": "images/GAX408.png",
+    "style": "God"
+  },
+  "GAX409": {
+    "image": "images/GAX409.png",
+    "style": "God"
+  },
+  "GAX410": {
+    "image": "images/GAX410.png",
+    "style": "God"
+  },
+  "GAX411": {
+    "image": "images/GAX411.png",
+    "style": "God"
+  },
+  "GAX412": {
+    "image": "images/GAX412.png",
+    "style": "God"
+  },
+  "GAX413": {
+    "image": "images/GAX413.png",
+    "style": "Human"
+  },
+  "GAX414": {
+    "image": "images/GAX414.png",
+    "style": "Human"
+  },
+  "GAX415": {
+    "image": "images/GAX415.png",
+    "style": "Dwarf"
+  },
+  "GAX416": {
+    "image": "images/GAX416.png",
+    "style": "Dwarf"
+  },
+  "GAX417": {
+    "image": "images/GAX417.png",
+    "style": "Dwarf"
+  },
+  "GAX418": {
+    "image": "images/GAX418.png",
+    "style": "Dwarf"
+  },
+  "GAX419": {
+    "image": "images/GAX419.png",
+    "style": "Dwarf"
+  },
+  "GAX420": {
+    "image": "images/GAX420.png",
+    "style": "Dwarf"
+  },
+  "GAX421": {
+    "image": "images/GAX421.png",
+    "style": "Dwarf"
+  },
+  "GAX422": {
+    "image": "images/GAX422.png",
+    "style": "Dwarf"
+  },
+  "GAX423": {
+    "image": "images/GAX423.png",
+    "style": "Dwarf"
+  },
+  "GAX424": {
+    "image": "images/GAX424.png",
+    "style": "Dwarf"
+  },
+  "GAX425": {
+    "image": "images/GAX425.png",
+    "style": "Dwarf"
+  },
+  "GAX426": {
+    "image": "images/GAX426.png",
+    "style": "Dwarf"
+  },
+  "GAX427": {
+    "image": "images/GAX427.png",
+    "style": "Dwarf"
+  },
+  "GAX428": {
+    "image": "images/GAX428.png",
+    "style": "Dwarf"
+  },
+  "GAX429": {
+    "image": "images/GAX429.png",
+    "style": "Dwarf"
+  },
+  "GAX430": {
+    "image": "images/GAX430.png",
+    "style": "Elf"
+  },
+  "GAX431": {
+    "image": "images/GAX431.png",
+    "style": "Elf"
+  },
+  "GAX432": {
+    "image": "images/GAX432.png",
+    "style": "Elf"
+  },
+  "GAX433": {
+    "image": "images/GAX433.png",
+    "style": "Elf"
+  },
+  "GAX434": {
+    "image": "images/GAX434.png",
+    "style": "Elf"
+  },
+  "GAX435": {
+    "image": "images/GAX435.png",
+    "style": "Elf"
+  },
+  "GAX436": {
+    "image": "images/GAX436.png",
+    "style": "Elf"
+  },
+  "GAX437": {
+    "image": "images/GAX437.png",
+    "style": "Elf"
+  },
+  "GAX438": {
+    "image": "images/GAX438.png",
+    "style": "Elf"
+  },
+  "GAX439": {
+    "image": "images/GAX439.png",
+    "style": "Elf"
+  },
+  "GAX440": {
+    "image": "images/GAX440.png",
+    "style": "Elf"
+  },
+  "GAX441": {
+    "image": "images/GAX441.png",
+    "style": "Elf"
+  },
+  "GAX442": {
+    "image": "images/GAX442.png",
+    "style": "Elf"
+  },
+  "GAX443": {
+    "image": "images/GAX443.png",
+    "style": "Elf"
+  },
+  "GAX444": {
+    "image": "images/GAX444.png",
+    "style": "Elf"
+  },
+  "GAX445": {
+    "image": "images/GAX445.png",
+    "style": "Mossfolk"
+  },
+  "GAX446": {
+    "image": "images/GAX446.png",
+    "style": "Mossfolk"
+  },
+  "GAX447": {
+    "image": "images/GAX447.png",
+    "style": "Mossfolk"
+  },
+  "GAX448": {
+    "image": "images/GAX448.png",
+    "style": "Mossfolk"
+  },
+  "GAX449": {
+    "image": "images/GAX449.png",
+    "style": "Mossfolk"
+  },
+  "GAX450": {
+    "image": "images/GAX450.png",
+    "style": "Mossfolk"
+  },
+  "GAX451": {
+    "image": "images/GAX451.png",
+    "style": "Mossfolk"
+  },
+  "GAX452": {
+    "image": "images/GAX452.png",
+    "style": "Mossfolk"
+  },
+  "GAX453": {
+    "image": "images/GAX453.png",
+    "style": "Mossfolk"
+  },
+  "GAX454": {
+    "image": "images/GAX454.png",
+    "style": "Mossfolk"
+  },
+  "GAX455": {
+    "image": "images/GAX455.png",
+    "style": "Mossfolk"
+  },
+  "GAX456": {
+    "image": "images/GAX456.png",
+    "style": "Mossfolk"
+  },
+  "GAX457": {
+    "image": "images/GAX457.png",
+    "style": "Mossfolk"
+  },
+  "GAX458": {
+    "image": "images/GAX458.png",
+    "style": "Mossfolk"
+  },
+  "GAX459": {
+    "image": "images/GAX459.png",
+    "style": "Mossfolk"
+  },
+  "GAX460": {
+    "image": "images/GAX460.png",
+    "style": "Wraith"
+  },
+  "GAX461": {
+    "image": "images/GAX461.png",
+    "style": "Monster"
+  },
+  "GAX462": {
+    "image": "images/GAX462.png",
+    "style": "Spirit"
+  },
+  "GAX463": {
+    "image": "images/GAX463.png",
+    "style": "Construct"
+  },
+  "GAX464": {
+    "image": "images/GAX464.png",
+    "style": "Human"
+  },
+  "GAX465": {
+    "image": "images/GAX465.png",
+    "style": "Human"
+  },
+  "GAX466": {
+    "image": "images/GAX466.png",
+    "style": "Human"
+  },
+  "GAX467": {
+    "image": "images/GAX467.png",
+    "style": "Ghost"
+  },
+  "GAX468": {
+    "image": "images/GAX468.png",
+    "style": "Human"
+  },
+  "GAX469": {
+    "image": "images/GAX469.png",
+    "style": "Human"
+  },
+  "GAX470": {
+    "image": "images/GAX470.png",
+    "style": "Celestial"
+  },
+  "GAX471": {
+    "image": "images/GAX471.png",
+    "style": "Human"
+  },
+  "GAX472": {
+    "image": "images/GAX472.png",
+    "style": "Human"
+  },
+  "GAX473": {
+    "image": "images/GAX473.png",
+    "style": "Human"
+  },
+  "GAX474": {
+    "image": "images/GAX474.png",
+    "style": "Human"
+  },
+  "GAX475": {
+    "image": "images/GAX475.png",
+    "style": "Human"
+  },
+  "GAX476": {
+    "image": "images/GAX476.png",
+    "style": "Human"
+  },
+  "GAX477": {
+    "image": "images/GAX477.png",
+    "style": "Human"
+  },
+  "GAX478": {
+    "image": "images/GAX478.png",
+    "style": "Human"
+  },
+  "GAX479": {
+    "image": "images/GAX479.png",
+    "style": "Celestial"
+  },
+  "GAX480": {
+    "image": "images/GAX480.png",
+    "style": "Wraith"
+  },
+  "GAX481": {
+    "image": "images/GAX481.png",
+    "style": "Human"
+  },
+  "GAX482": {
+    "image": "images/GAX482.png",
+    "style": "Human"
+  },
+  "GAX483": {
+    "image": "images/GAX483.png",
+    "style": "Dwarf"
+  },
+  "GAX484": {
+    "image": "images/GAX484.png",
+    "style": "Human"
+  },
+  "GAX485": {
+    "image": "images/GAX485.png",
+    "style": "Human"
+  },
+  "GAX486": {
+    "image": "images/GAX486.png",
+    "style": "Human"
+  },
+  "GAX487": {
+    "image": "images/GAX487.png",
+    "style": "Human"
+  },
+  "GAX488": {
+    "image": "images/GAX488.png",
+    "style": "Human"
+  },
+  "GAX489": {
+    "image": "images/GAX489.png",
+    "style": "Human"
+  },
+  "GAX490": {
+    "image": "images/GAX490.png",
+    "style": "Human"
+  },
+  "GAX491": {
+    "image": "images/GAX491.png",
+    "style": "Human"
+  },
+  "GAX492": {
+    "image": "images/GAX492.png",
+    "style": "Human"
+  },
+  "GAX493": {
+    "image": "images/GAX493.png",
+    "style": "Elf"
+  },
+  "GAX494": {
+    "image": "images/GAX494.png",
+    "style": "Human"
+  },
+  "GAX495": {
+    "image": "images/GAX495.png",
+    "style": "Human"
+  },
+  "GAX496": {
+    "image": "images/GAX496.png",
+    "style": "Frox"
+  },
+  "GAX497": {
+    "image": "images/GAX497.png",
+    "style": "Frox"
+  },
+  "GAX498": {
+    "image": "images/GAX498.png",
+    "style": "Frox"
+  },
+  "GAX499": {
+    "image": "images/GAX499.png",
+    "style": "Frox"
+  },
+  "GAX500": {
+    "image": "images/GAX500.png",
+    "style": "Sea lion"
+  },
+  "GAX501": {
+    "image": "images/GAX501.png",
+    "style": "Sea lion"
+  },
+  "GAX502": {
+    "image": "images/GAX502.png",
+    "style": "Human"
+  },
+  "GAX503": {
+    "image": "images/GAX503.png",
+    "style": "Human"
+  },
+  "GAX504": {
+    "image": "images/GAX504.png",
+    "style": "Buzzy"
+  },
+  "GAX505": {
+    "image": "images/GAX505.png",
+    "style": "Buzzy"
+  },
+  "GAX506": {
+    "image": "images/GAX506.png",
+    "style": "Buzzy"
+  },
+  "GAX507": {
+    "image": "images/GAX507.png",
+    "style": "Buzzy"
+  },
+  "GAX508": {
+    "image": "images/GAX508.png",
+    "style": "Human"
+  },
+  "GAX509": {
+    "image": "images/GAX509.png",
+    "style": "Human"
+  },
+  "GAX510": {
+    "image": "images/GAX510.png",
+    "style": "Shark"
+  },
+  "GAX511": {
+    "image": "images/GAX511.png",
+    "style": "Albatross"
+  },
+  "GAX512": {
+    "image": "images/GAX512.png",
+    "style": "Human"
+  },
+  "GAX513": {
+    "image": "images/GAX513.png",
+    "style": "Spirit"
+  },
+  "GAX514": {
+    "image": "images/GAX514.png",
+    "style": "Monster"
+  },
+  "GAX515": {
+    "image": "images/GAX515.png",
+    "style": "Monster"
+  },
+  "GAX516": {
+    "image": "images/GAX516.png",
+    "style": "Sketchling"
+  },
+  "GAX517": {
+    "image": "images/GAX517.png",
+    "style": "Human"
+  },
+  "GAX518": {
+    "image": "images/GAX518.png",
+    "style": "Wooden"
+  },
+  "GAX519": {
+    "image": "images/GAX519.png",
+    "style": "Human"
+  },
+  "GAX520": {
+    "image": "images/GAX520.png",
+    "style": "Monster"
+  },
+  "GAX521": {
+    "image": "images/GAX521.png",
+    "style": "Human"
+  },
+  "GAX522": {
+    "image": "images/GAX522.png",
+    "style": "Wooden"
+  },
+  "GAX523": {
+    "image": "images/GAX523.png",
+    "style": "Human"
+  },
+  "GAX524": {
+    "image": "images/GAX524.png",
+    "style": "Sock"
+  },
+  "GAX525": {
+    "image": "images/GAX525.png",
+    "style": "Human"
+  },
+  "GAX526": {
+    "image": "images/GAX526.png",
+    "style": "Human"
+  },
+  "GAX527": {
+    "image": "images/GAX527.png",
+    "style": "Human"
+  },
+  "GAX528": {
+    "image": "images/GAX528.png",
+    "style": "Human"
+  },
+  "GAX529": {
+    "image": "images/GAX529.png",
+    "style": "Human"
+  },
+  "GAX530": {
+    "image": "images/GAX530.png",
+    "style": "Human"
+  },
+  "GAX531": {
+    "image": "images/GAX531.png",
+    "style": "Human"
+  },
+  "GAX532": {
+    "image": "images/GAX532.png",
+    "style": "Human"
+  },
+  "GAX533": {
+    "image": "images/GAX533.png",
+    "style": "Human"
+  },
+  "GAX534": {
+    "image": "images/GAX534.png",
+    "style": "Human"
+  },
+  "GAX535": {
+    "image": "images/GAX535.png",
+    "style": "Dwarf"
+  },
+  "GAX536": {
+    "image": "images/GAX536.png",
+    "style": "Dwarf"
+  },
+  "GAX537": {
+    "image": "images/GAX537.png",
+    "style": "Dwarf"
+  },
+  "GAX538": {
+    "image": "images/GAX538.png",
+    "style": "Spectre"
+  },
+  "GAX539": {
+    "image": "images/GAX539.png",
+    "style": "Elf"
+  },
+  "GAX540": {
+    "image": "images/GAX540.png",
+    "style": "Human"
+  },
+  "GAX541": {
+    "image": "images/GAX541.png",
+    "style": "Dwarf"
+  },
+  "GAX542": {
+    "image": "images/GAX542.png",
+    "style": "Dwarf"
+  },
+  "GAX543": {
+    "image": "images/GAX543.png",
+    "style": "Human"
+  },
+  "GAX544": {
+    "image": "images/GAX544.png",
+    "style": "Mossfolk"
+  },
+  "GAX545": {
+    "image": "images/GAX545.png",
+    "style": "Mossfolk"
+  },
+  "GAX546": {
+    "image": "images/GAX546.png",
+    "style": "Mossfolk"
+  },
+  "GAX547": {
+    "image": "images/GAX547.png",
+    "style": "Elf"
+  },
+  "GAX548": {
+    "image": "images/GAX548.png",
+    "style": "Elf"
+  },
+  "GAX549": {
+    "image": "images/GAX549.png",
+    "style": "Elf"
+  },
+  "GAX550": {
+    "image": "images/GAX550.png",
+    "style": "Elf"
+  },
+  "GAX551": {
+    "image": "images/GAX551.png",
+    "style": "Elf"
+  },
+  "GAX552": {
+    "image": "images/GAX552.png",
+    "style": "Elf"
+  },
+  "GAX553": {
+    "image": "images/GAX553.png",
+    "style": "Elf"
+  },
+  "GAX554": {
+    "image": "images/GAX554.png",
+    "style": "Elf"
+  },
+  "GAX555": {
+    "image": "images/GAX555.png",
+    "style": "Elf"
+  },
+  "GAX556": {
+    "image": "images/GAX556.png",
+    "style": "Human"
+  },
+  "GAX557": {
+    "image": "images/GAX557.png",
+    "style": "Human"
+  },
+  "GAX558": {
+    "image": "images/GAX558.png",
+    "style": "Human"
+  },
+  "GAX559": {
+    "image": "images/GAX559.png",
+    "style": "Human"
+  },
+  "GAX560": {
+    "image": "images/GAX560.png",
+    "style": "Human"
+  },
+  "GAX561": {
+    "image": "images/GAX561.png",
+    "style": "Human"
+  },
+  "GAX562": {
+    "image": "images/GAX562.png",
+    "style": "Human"
+  },
+  "GAX563": {
+    "image": "images/GAX563.png",
+    "style": "Human"
+  },
+  "GAX564": {
+    "image": "images/GAX564.png",
+    "style": "Human"
+  },
+  "GAX565": {
+    "image": "images/GAX565.png",
+    "style": "Elf"
+  },
+  "GAX566": {
+    "image": "images/GAX566.png",
+    "style": "Elf"
+  },
+  "GAX567": {
+    "image": "images/GAX567.png",
+    "style": "Elf"
+  },
+  "GAX568": {
+    "image": "images/GAX568.png",
+    "style": "Orc"
+  },
+  "GAX569": {
+    "image": "images/GAX569.png",
+    "style": "Orc"
+  },
+  "GAX570": {
+    "image": "images/GAX570.png",
+    "style": "Orc"
+  },
+  "GAX571": {
+    "image": "images/GAX571.png",
+    "style": "Dwarf"
+  },
+  "GAX572": {
+    "image": "images/GAX572.png",
+    "style": "Undead"
+  },
+  "GAX573": {
+    "image": "images/GAX573.png",
+    "style": "Human"
+  },
+  "GAX574": {
+    "image": "images/GAX574.png",
+    "style": "Human"
+  },
+  "GAX575": {
+    "image": "images/GAX575.png",
+    "style": "Human"
+  },
+  "GAX576": {
+    "image": "images/GAX576.png",
+    "style": "Human"
+  },
+  "GAX577": {
+    "image": "images/GAX577.png",
+    "style": "Human"
+  },
+  "GAX578": {
+    "image": "images/GAX578.png",
+    "style": "Human"
+  },
+  "GAX579": {
+    "image": "images/GAX579.png",
+    "style": "Human"
+  },
+  "GAX580": {
+    "image": "images/GAX580.png",
+    "style": "Human"
+  },
+  "GAX581": {
+    "image": "images/GAX581.png",
+    "style": "Human"
+  },
+  "GAX582": {
+    "image": "images/GAX582.png",
+    "style": "Human"
+  },
+  "GAX583": {
+    "image": "images/GAX583.png",
+    "style": "Human"
+  },
+  "GAX584": {
+    "image": "images/GAX584.png",
+    "style": "Human"
+  },
+  "GAX585": {
+    "image": "images/GAX585.png",
+    "style": "Monster"
+  },
+  "GAX586": {
+    "image": "images/GAX586.png",
+    "style": "Human"
+  },
+  "GAX587": {
+    "image": "images/GAX587.png",
+    "style": "Human"
+  },
+  "GAX588": {
+    "image": "images/GAX588.png",
+    "style": "Human"
+  },
+  "GAX589": {
+    "image": "images/GAX589.png",
+    "style": "Human"
+  },
+  "GAX590": {
+    "image": "images/GAX590.png",
+    "style": "Human"
+  },
+  "GAX591": {
+    "image": "images/GAX591.png",
+    "style": "Celestial"
+  },
+  "GAX592": {
+    "image": "images/GAX592.png",
+    "style": "Koopa"
+  },
+  "GAX593": {
+    "image": "images/GAX593.png",
+    "style": "Koopa"
+  },
+  "GAX594": {
+    "image": "images/GAX594.png",
+    "style": "Ghost"
+  },
+  "GAX595": {
+    "image": "images/GAX595.png",
+    "style": "Monkey"
+  },
+  "GAX596": {
+    "image": "images/GAX596.png",
+    "style": "Koopa"
+  },
+  "GAX597": {
+    "image": "images/GAX597.png",
+    "style": "Human"
+  },
+  "GAX598": {
+    "image": "images/GAX598.png",
+    "style": "Human"
+  },
+  "GAX599": {
+    "image": "images/GAX599.png",
+    "style": "Human"
+  },
+  "GAX600": {
+    "image": "images/GAX600.png",
+    "style": "Human"
+  },
+  "GAX601": {
+    "image": "images/GAX601.png",
+    "style": "Human"
+  },
+  "GAX602": {
+    "image": "images/GAX602.png",
+    "style": "Human"
+  },
+  "GAX603": {
+    "image": "images/GAX603.png",
+    "style": "Human"
+  },
+  "GAX604": {
+    "image": "images/GAX604.png",
+    "style": "Human"
+  },
+  "GAX605": {
+    "image": "images/GAX605.png",
+    "style": "Fiend"
+  },
+  "GAX606": {
+    "image": "images/GAX606.png",
+    "style": "Spirit"
+  },
+  "GAX607": {
+    "image": "images/GAX607.png",
+    "style": "Spirit"
+  },
+  "GAX608": {
+    "image": "images/GAX608.png",
+    "style": "Human"
+  },
+  "GAX609": {
+    "image": "images/GAX609.png",
+    "style": "Human"
+  },
+  "GAX610": {
+    "image": "images/GAX610.png",
+    "style": "Human"
+  },
+  "GAX611": {
+    "image": "images/GAX611.png",
+    "style": "Human"
+  },
+  "GAX612": {
+    "image": "images/GAX612.png",
+    "style": "Human"
+  },
+  "GAX613": {
+    "image": "images/GAX613.png",
+    "style": "Human"
+  },
+  "GAX614": {
+    "image": "images/GAX614.png",
+    "style": "Human"
+  },
+  "GAX615": {
+    "image": "images/GAX615.png",
+    "style": "Human"
+  },
+  "GAX616": {
+    "image": "images/GAX616.png",
+    "style": "Human"
+  },
+  "GAX617": {
+    "image": "images/GAX617.png",
+    "style": "Human"
+  },
+  "GAX618": {
+    "image": "images/GAX618.png",
+    "style": "Human"
+  },
+  "GAX619": {
+    "image": "images/GAX619.png",
+    "style": "Human"
+  },
+  "GAX620": {
+    "image": "images/GAX620.png",
+    "style": "Human"
+  },
+  "GAX621": {
+    "image": "images/GAX621.png",
+    "style": "Human"
+  },
+  "GAX622": {
+    "image": "images/GAX622.png",
+    "style": "Human"
+  },
+  "GAX623": {
+    "image": "images/GAX623.png",
+    "style": "Human"
+  },
+  "GAX624": {
+    "image": "images/GAX624.png",
+    "style": "Human"
+  },
+  "GAX625": {
+    "image": "images/GAX625.png",
+    "style": "Human"
+  },
+  "GAX626": {
+    "image": "images/GAX626.png",
+    "style": "Human"
+  },
+  "GAX627": {
+    "image": "images/GAX627.png",
+    "style": "Human"
+  },
+  "GAX628": {
+    "image": "images/GAX628.png",
+    "style": "Human"
+  },
+  "GAX629": {
+    "image": "images/GAX629.png",
+    "style": "Human"
+  },
+  "GAX630": {
+    "image": "images/GAX630.png",
+    "style": "Human"
+  },
+  "GAX631": {
+    "image": "images/GAX631.png",
+    "style": "Human"
+  }
+}

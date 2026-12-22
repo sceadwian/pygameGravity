@@ -29,7 +29,10 @@ def fighter_state(f):
                 damage_blocked=round(f.damage_blocked, 1), shield_breaks=f.shield_breaks,
                 damage_taken=round(f.damage_taken, 1), healing_self=round(f.healing_self, 1),
                 heal_saves=f.heal_saves, shots_blocked=f.shots_blocked, restocking=f.medkit_restocking,
-                role=f.role)
+                role=f.role, desperate=f.desperate, trait_note=f.trait_note)
+
+
+HISTORY_SECONDS = 5      # the character history is saved this often in a match, and when it ends
 
 
 class Recorder:
@@ -61,7 +64,7 @@ class Recorder:
         self.world = world
         self.previous = {}
         self.config = None
-        self.next_sample = 0
+        self.next_sample = self.next_history = 0
         self.last_tick = -1
         self.manual_ids = set()
         self.calls_written = 0
@@ -75,6 +78,7 @@ class Recorder:
             try:
                 self.career = CareerStore(self.directory / 'character_history.sqlite3')
             except Exception as exc:
+                self.error = f'{type(exc).__name__}: {exc}'
                 print('Character history unavailable:', exc)
                 self.career = None
         except OSError as exc:
@@ -86,7 +90,8 @@ class Recorder:
                         map=world.map_name, size=[world.width, world.height], sample_seconds=.5,
                         terrain_polygons=POLYGONS.get(world.map_index, ()),
                         teams=world.team_presets, random_classes=world.random_classes,
-                        roles=[f.role for f in world.fighters], call_mode=world.call_mode[:],
+                        roles=[f.role for f in world.fighters], call_mode=world.call_mode[:], personality=world.personality,
+                        series=world.series, mode=world.mode,
                         roster=[dict(id=f.character_id, name=f.name, fighter_class=f.fighter_class, ratings=f.ratings,
                                      source_attributes=f.source_attributes) for f in world.fighters]))
         self.record(world, 1)
@@ -122,8 +127,10 @@ class Recorder:
                             terrain_hits=world.terrain_hits,
                             terrain=[[c.x, c.y, r] for c, r in world.islands],
                             terrain_cuts=[dict(bounds=list(k), cuts=rock.cuts) for k, rock in world.damaged_terrain.items()]))
-            self.save_history()
             self.next_sample = world.time+.5
+            if world.time >= self.next_history:      # v1.14.1: a save takes about 7 ms, so not with every snapshot
+                self.save_history()
+                self.next_history = world.time+HISTORY_SECONDS
         if world.round_over:
             self.close('round_finished')
 
@@ -134,7 +141,10 @@ class Recorder:
                             result=self.world.result or 'Unfinished',
                             fighters=[fighter_state(f) for f in self.world.fighters],
                             collisions=self.world.collisions, slips=self.world.slips,
-                            terrain_hits=self.world.terrain_hits))
+                            terrain_hits=self.world.terrain_hits,
+                            # v0.35 Core mode: control seconds per team and each change of holder.
+                            core=dict(control=[round(c, 2) for c in self.world.core_control],
+                                      history=self.world.core_history) if self.world.mode == 'core' else None))
             if self.file:
                 self.file.close()
                 self.file = None
@@ -143,6 +153,9 @@ class Recorder:
         if self.career:
             try:
                 self.career.update(self.path.name, self.world, VERSION, self.manual_ids)
+                self.error = ''
             except Exception as exc:
-                print('Character history disabled:', exc)
+                # v1.6: shown in the game (main.draw_save_error); the next round tries again.
+                self.error = f'{type(exc).__name__}: {exc}'
+                print('Character history not saved for this round:', self.error)
                 self.career = None

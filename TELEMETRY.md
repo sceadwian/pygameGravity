@@ -1,5 +1,39 @@
 # Local engine telemetry
 
+## Engine mark and simulation pool (v1.6.0)
+
+SQLite observation `settings` add `engine`: the first 12 characters of a SHA-256 over the files listed in `engine_mark.FILES`, without comments, docstrings, blank lines and line endings. `+custom` at the end means the round did not use the standard physics settings, or ran without class powers or personality. Rows without the key are older than v1.6.0 and count as another engine. When a new module takes part in fighting, add it to `FILES` (a test checks the imports).
+
+`telemetry_runs/simulation_pool.sqlite3` has the same `observations` table plus two columns: `engine` (as above, indexed) and `source` (`career`, `tournament` or `batch`). One row per fighter per finished round, about 4 KB each; no JSONL. `run` is a UTC time and a random part, ending in `.sim`. Only one process writes at a time: career workers hand their rows to the game.
+
+`telemetry_trends.load_observations(path, ..., engine='current', source='both')` reads both files; `engine='all'` and `source='watched'` / `'simulated'` widen or narrow it. Command line: `telemetry_reader.py --trends --all-engines --source simulated`. In the reader window, views that take over half a second to read stop refreshing by themselves; press Refresh.
+
+`team_revision` is null for career clubs.
+
+## Match reports (v0.36.0)
+
+`series` adds `points` (match points before this round). SQLite observation `settings` add `match_points` (match points after this round, [left, right], three-round matches only). Team records group observations by `series.id` (`career_stats.group_matches`), so a three-round match is one match. Reports are built from the recorded rounds, not from telemetry; tournament fixtures keep theirs in `tournament.json`.
+
+## Core mode (v0.35.0)
+
+JSONL headers add `mode` (`elimination` or `core`); `series` (since v0.34: id, format, round, rounds) adds `mode`. In Core rounds the `end` line adds `core`: `control` (seconds of sole control per side) and `history` (each change of holder: `t`, `holder` 0 / 1 / `contested` / null, `counts` inside per side). SQLite observation `settings` add `mode`, `core_time` (seconds the fighter spent inside the open Core) and `core_control` (its team's control seconds). v0.38: observations add `long_hits` (Sniper hits from beyond 760 units; 0 for other classes) and `fighter_class` may be `Sniper`. v0.39: observations add `blasts` (grenades that went off), `blast_hits` (enemies they damaged) and `friendly_damage` (blast damage to its own team, itself included); `fighter_class` may be `Grenadier`; for a Grenadier `shots` are grenades fired and `hits` grenades that hurt at least one enemy. Kill-log entries (match reports) may carry `friendly: true`. v0.40: observations add `lunges`, `strikes` (blade contacts at strike speed), `strike_hits` (strikes that hurt the enemy), `strikes_blocked` (strikes that met a raised shield) and `strike_damage`; `fighter_class` may be `Melee`, whose `shots` stay 0 and whose `hits` are strike hits; `weapon` is `Blade` and `ammo` stays 1. Kill-log entries may carry `blade: true`. v0.41: observations add `arcs` (Shock arcs fired), `arc_hits` (arcs that hit an enemy body), `jolts` (jolts given), `jolt_time` (enemy seconds jolted, 0.8 per jolt) and, for every class, `times_jolted` and `jolted_time`; `fighter_class` may be `Shock`, whose `shots` are arcs and `weapon` is `Arc`. Kill-log entries may carry `arc: true`. v0.42: observations add `slugs` (Slinger slugs fired), `slug_hits` (slugs that hit an enemy body), `knock_offs` (enemies pried off their anchors) and, for every class, `times_knocked`; `fighter_class` may be `Slinger`, whose `shots` are slugs and `weapon` is `Sling`. Kill-log entries may carry `slug: true`. v0.42.1: observations add `grab_blocks` (drifting enemies a Slinger's slugs staggered), `beam_cuts` (Healer beams its slugs cut) and, for every class, `medkit_spilled` (medkit HP lost to slugs; Healers only in practice). v0.46: `slams` (enemies a Slinger's slugs slammed into rock).
+
+## Personality (v0.32.0)
+
+JSONL headers add `personality` (true unless the match was started with personality off). Fighter states add `desperate` (`''`, `'bolt'` or `'charge'` while panicking) and `trait_note` (`Bold`, `Cautious`, `Patient`, `Impatient` or empty; the same word starts the reason line). SQLite observation `settings` add `personality`; `source_attributes` now also carry `patience` (discipline and composure were already there).
+
+Each fighter's `tactical` dictionary adds (AI decisions only; counted, never read by decisions):
+
+| Key | Meaning |
+|---|---|
+| `switches` | changes of intention |
+| `patient_holds` | times a patient fighter kept its plan when an average-patience fighter would have changed it |
+| `anchored_seconds`, `longest_anchor` | alive seconds anchored, and the longest single stay on one anchor |
+| `cornered_spells` | times the fighter became cornered: under 20% health with a known enemy within 600 (one per spell; a spell ends above 30% health) |
+| `panics`, `panic_bolts`, `panic_charges`, `panic_seconds` | panics (one roll per cornered spell), split by kind, and seconds spent panicking |
+
+The **BY PERSONALITY** table in the compilation bands fighters by roster value (low 1-39, mid 40-69, high 70-99) for aggression, patience and steadiness, and adds a PANIC table by steadiness band. Older records are reported as not measured.
+
 ## Roles and team call (v0.31.0)
 
 JSONL headers add `roles` (one per fighter, world order) and `call_mode` (per side, 0 Off / 1 Auto). Fighter states add `role`. Each team-call change is written as its own line: `{"type": "call", "t", "team", "call", "reason"}`.
@@ -9,7 +43,7 @@ Each fighter's `tactical` dictionary (JSONL and the SQLite observation `settings
 | Key | Meaning |
 |---|---|
 | `role_seconds` | alive seconds with an active role other than Free (an Escort whose partner is down counts as Free) |
-| `on_task_seconds` | of those, seconds on task: Hold inside its zone; Advance at or past its line, within 10% of the width (the line moves with the call, and is the middle on Fall back); Flank in its lane; Escort within 1.5 x its spacing gap of its partner; Support behind the team's front line by its gap and not isolated |
+| `on_task_seconds` | of those, seconds on task: Hold inside its zone; Advance at or past its line, within 10% of the width (the line moves with the call, and is the middle on Fall back; since v1.13.0 a Sniper and a Grenadier have a nearer line and a Healer stays behind the front teammate); Flank in its lane; Escort within 1.5 x its spacing gap of its partner; Support behind the team's front line by its gap and not isolated |
 | `escort_distance_sum`, `escort_samples` | Escort distance to its partner, summed over samples |
 | `crossfire_samples` | samples in which a teammate fired at the same enemy within the last 0.5 s |
 | `crossfire_angle_sum`, `crossfire_wide` | the widest angle (0-180 degrees) between the two lines onto that enemy, summed, and the count of samples at 45 degrees or more |

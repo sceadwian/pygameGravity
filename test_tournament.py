@@ -105,8 +105,12 @@ class TournamentTests(unittest.TestCase):
 
     def test_team_colours_resolve_clashes(self):
         self.assertEqual(T.match_colors([None, None]), ['Cyan', 'Coral'])
-        self.assertEqual(T.match_colors([{'color': 'Lime'}, {'color': 'Lime'}]), ['Lime', 'Coral'])
-        self.assertEqual(T.match_colors([{'color': 'Coral'}, {'color': 'Rose'}]), ['Coral', 'Cyan'])
+        # v1.3.0: the right team wears its away colour (automatic: the colour farthest from its own) ...
+        self.assertEqual(T.match_colors([{'color': 'Lime'}, {'color': 'Lime'}]), ['Lime', 'Violet'])
+        self.assertEqual(T.match_colors([{'color': 'Coral'}, {'color': 'Rose'}]), ['Coral', 'Forest'])
+        self.assertEqual(T.match_colors([{'color': 'Coral'}, {'color': 'Rose', 'away': 'Navy'}]), ['Coral', 'Navy'])
+        # ... and only when that clashes too, the first clear palette colour (Coral first).
+        self.assertEqual(T.match_colors([{'color': 'Cyan'}, {'color': 'Teal', 'away': 'Mint'}]), ['Cyan', 'Coral'])
         self.assertEqual(T.match_colors([{'color': 'Sky'}, {'color': 'Gold'}]), ['Sky', 'Gold'])
         T.set_match_colors([{'color': 'Sky'}, {'color': 'Gold'}])
         self.assertEqual(T.TEAMS, [T.color_of('Sky'), T.color_of('Gold')])

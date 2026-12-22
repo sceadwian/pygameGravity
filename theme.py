@@ -33,12 +33,20 @@ GOOD = (96, 228, 160)
 DANGER = (255, 92, 112)
 DANGER_SOFT = (92, 30, 44)
 
-# Team colours (v0.23): every saved team picks one of these. Kept clear of the violet interface
-# accent, amber (manual play, warnings) and the class colours as far as ten colours allow.
+# Team colours (v0.23): every saved team picks one of these. The first ten were kept clear of the violet
+# interface accent, amber (manual play, warnings) and the class colours; v1.3.0 adds fourteen more for a
+# 32-club league, where some neighbours (Violet / Magenta, Pearl / Ice, Peach / Sand) are cousins.
 PALETTE = (('Cyan', (70, 223, 222)), ('Coral', (255, 140, 99)), ('Lime', (166, 226, 74)),
            ('Sky', (96, 160, 255)), ('Rose', (255, 108, 164)), ('Gold', (250, 210, 80)),
            ('Teal', (38, 186, 160)), ('Magenta', (226, 100, 236)), ('Red', (240, 72, 72)),
-           ('Ice', (190, 220, 255)))
+           ('Ice', (190, 220, 255)),
+           # v1.3.0 (user-approved swatches 2026-12-17): six more bright colours, then a deep set that leaves
+           # the neon look for variety (the dark outline keeps them visible on the arena).
+           ('Orange', (255, 128, 30)), ('Mint', (150, 255, 205)), ('Peach', (255, 200, 160)),
+           ('Bubblegum', (255, 170, 225)), ('Violet', (168, 92, 255)), ('Pearl', (242, 242, 236)),
+           ('Navy', (44, 66, 160)), ('Forest', (40, 128, 70)), ('Maroon', (146, 34, 58)), ('Plum', (118, 52, 136)),
+           ('Bronze', (184, 122, 58)), ('Olive', (112, 142, 30)), ('Steel', (122, 140, 166)),
+           ('Sand', (206, 184, 132)))
 PALETTE_NAMES = tuple(name for name, _ in PALETTE)
 SIDE_DEFAULTS = ('Cyan', 'Coral')   # random drafts and teams without a colour
 CLASH_DISTANCE = 110                # colours closer than this are too alike to face each other
@@ -53,7 +61,7 @@ TEAM_NAMES = ['CYAN', 'CORAL']
 # fighter_art.PATTERNS. A trim too close to the team colour would vanish, so it is refused.
 TRIMS = (('Dark', None), ('White', (238, 242, 248)), ('Black', (20, 24, 32)))+PALETTE
 TRIM_NAMES = tuple(name for name, _ in TRIMS)
-PATTERNS = ('stripe', 'split', 'chevron', 'band', 'dots', 'plain')
+PATTERNS = ('stripe', 'split', 'chevron', 'band', 'dots', 'plain', 'cross', 'ring', 'quarters', 'twin', 'cap', 'spot')
 DEFAULT_TRIM, DEFAULT_PATTERN = 'Dark', 'stripe'
 TRIM_CLASH = 90
 TEAM_KITS = [(DEFAULT_TRIM, DEFAULT_PATTERN), (DEFAULT_TRIM, DEFAULT_PATTERN)]   # live (trim, pattern) per side
@@ -103,14 +111,39 @@ def match_kits(presets, names):
     return kits
 
 
+def distance(a, b):
+    return sum((x-y)**2 for x, y in zip(color_of(a), color_of(b)))**.5
+
+
+def default_away(color, trim=None):
+    """v1.3.0: the away colour of a team that has not picked one: its trim when that is a team colour clear
+    of the main one, else the team colour farthest from the main one."""
+    color = color if color in PALETTE_NAMES else SIDE_DEFAULTS[0]
+    if trim in PALETTE_NAMES and not clash(color, trim): return trim
+    return max(PALETTE_NAMES, key=lambda n: distance(color, n))
+
+
+def away_of(team):
+    """The away colour of a preset or club dict: its own 'away' when valid and clear of its colour, else the default."""
+    team = team or {}
+    color = team.get('color') if team.get('color') in PALETTE_NAMES else SIDE_DEFAULTS[0]
+    away = team.get('away')
+    return away if away in PALETTE_NAMES and not clash(color, away) else default_away(color, team.get('trim'))
+
+
 def match_colors(presets):
-    """Colour names for (left, right). The left team keeps its colour; if the right team's
-    colour is too close, it switches to the first palette colour that is not (Coral or Cyan first)."""
+    """Colour names for (left, right). The left team keeps its colour; if the right team's colour is too
+    close, it wears its away colour (v1.3.0), and only if that clashes too the first palette colour that does
+    not (Coral or Cyan first)."""
     names = [(p or {}).get('color') or SIDE_DEFAULTS[side] for side, p in enumerate(presets)]
     names = [n if n in PALETTE_NAMES else SIDE_DEFAULTS[side] for side, n in enumerate(names)]
     if clash(names[0], names[1]):
-        order = ['Coral', 'Cyan']+[n for n in PALETTE_NAMES if n not in SIDE_DEFAULTS]
-        names[1] = next(n for n in order if not clash(names[0], n))
+        away = away_of(dict(presets[1] or {}, color=names[1]))
+        if not clash(names[0], away):
+            names[1] = away
+        else:
+            order = ['Coral', 'Cyan']+[n for n in PALETTE_NAMES if n not in SIDE_DEFAULTS]
+            names[1] = next(n for n in order if not clash(names[0], n))
     return names
 
 

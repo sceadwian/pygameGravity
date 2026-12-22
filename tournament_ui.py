@@ -8,6 +8,10 @@ from arena_maps import MAPS
 from fighter_classes import SHORT as CLASS_SHORT, COLORS as CLASS_COLORS
 from teams import preset_classes
 from tournament import Tournament, check_entrants, schedule, MIN_TEAMS, MAX_TEAMS
+from match_series import Series, THREE, SINGLE
+from core_mode import ELIMINATION, CORE
+from match_report_ui import ReportView
+from league_stats_ui import StatsView
 
 DEFAULT_ARENAS = [i for i in range(len(MAPS)) if i != 4]   # Expanse is double size and slow: off by default
 
@@ -23,16 +27,24 @@ class TournamentScreen:
             self.message = f'Saved tournament could not be read ({exc}); starting fresh will replace it.'
         self.picked = []
         self.double = False
+        self.match_format = SINGLE   # v0.34: single rounds or three-round matches
+        self.match_mode = ELIMINATION   # v0.35: Elimination or Core
         self.arenas = list(DEFAULT_ARENAS)
         self.team_scroll = self.fixture_scroll = 0
         self.queue = []          # fixture indices waiting to be simulated
-        self.sim = None          # (index, World) being simulated
+        self.sim = None          # (index, Series, World) being simulated
         self.confirm_abandon = False
         self.on_simulated = None  # callback(world, run_name) set by main to save career history
+        self.report_view = None   # v0.36: a played fixture's match report while open
+        self.show_stats = False   # v0.66: the stats page instead of the hub
+        self.stats_view = StatsView(('players', 'teams', 'leaders'), club_word='Team')
+        self.stats_button = pg.Rect(900, 780, 236, 40)
         # Setup layout.
         self.team_rows = [pg.Rect(72, 204+i*36, 408, 32) for i in range(14)]
         self.format_buttons = {False: pg.Rect(536, 204, 188, 40), True: pg.Rect(736, 204, 188, 40)}
-        self.arena_chips = [pg.Rect(536+(i % 2)*196, 352+(i//2)*38, 188, 32) for i in range(len(MAPS))]
+        self.round_buttons = {SINGLE: pg.Rect(536, 254, 188, 40), THREE: pg.Rect(736, 254, 188, 40)}
+        self.mode_buttons = {ELIMINATION: pg.Rect(536, 304, 188, 40), CORE: pg.Rect(736, 304, 188, 40)}
+        self.arena_chips = [pg.Rect(536+(i % 2)*196, 450+(i//2)*38, 188, 32) for i in range(len(MAPS))]
         self.start_button = pg.Rect(964, 600, 420, 48)
         self.back = pg.Rect(56, 780, 236, 40)
         # Hub layout.
@@ -72,19 +84,28 @@ class TournamentScreen:
         league = [i for i, f in enumerate(self.t.fixtures) if f['stage'] == 'league']
         return f'League match {league.index(index)+1} of {len(league)}'
 
-    def recorded(self, index, world):
+    def recorded(self, index, world, series=None):
         """A finished match from either path (watched or simulated)."""
         if self.t is None or index >= len(self.t.fixtures): return False
-        fresh = self.t.record(index, world)
+        fresh = self.t.record(index, world, series)
         if fresh:
             self.save()
             self.next_index()
         return fresh
 
-    def make_world(self, index, settings):
-        from simulation import World
+    def make_series(self, index):
         fx = self.t.fixtures[index]
-        return World(fx['seed'], settings, fx['arena'], [self.t.team(fx['left']), self.t.team(fx['right'])])
+        return Series(self.t.format, fx['seed'], fx['arena'], [self.t.team(fx['left']), self.t.team(fx['right'])],
+                      self.t.mode)
+
+    def make_world(self, index, settings, series=None):
+        """The next round's world. Simulated three-round matches keep their starters (no substitutions)."""
+        from simulation import World
+        series = series or self.make_series(index)
+        seed, teams, draft_seed = series.world_args()
+        world = World(seed, settings, series.map_index, teams, draft_seed=draft_seed, mode=series.mode)
+        world.series = series.info()
+        return world
 
     def tick(self, settings, budget=.025):
         """Simulate queued fixtures for about `budget` seconds of real time."""
@@ -95,18 +116,36 @@ class TournamentScreen:
                 if not self.queue: return
                 index = self.queue.pop(0)
                 if self.t.fixtures[index]['result'] is not None: continue
-                self.sim = (index, self.make_world(index, settings))
-            index, world = self.sim
+                series = self.make_series(index)
+                self.sim = (index, series, self.make_world(index, settings, series))
+            index, series, world = self.sim
             for _ in range(60):
                 world.step()
                 if world.round_over: break
             if world.round_over:
+                series.record(world)
+                run = f'tournament-{self.t.data["id"][:8]}-{index+1}'+(f'-r{len(series.rounds)}' if series.format == THREE else '')
+                if self.on_simulated: self.on_simulated(world, run)
+                if not series.over():
+                    self.sim = (index, series, self.make_world(index, settings, series))
+                    continue
                 self.sim = None
-                if self.recorded(index, world) and self.on_simulated:
-                    self.on_simulated(world, f'tournament-{self.t.data["id"][:8]}-{index+1}')
+                self.recorded(index, world, series)
 
     # --- input ---------------------------------------------------------------
     def handle(self, event, mouse=None):
+        if self.report_view is not None:
+            if event.type == pg.KEYDOWN and self.report_view.key(event.key) == 'close': self.report_view = None
+            elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and mouse is not None:
+                if self.report_view.click(mouse) == 'close': self.report_view = None
+            return None
+        if self.show_stats and self.t is not None:      # v0.66
+            if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE: self.show_stats = False
+            elif event.type == pg.MOUSEWHEEL: self.stats_view.wheel(event.y)
+            elif event.type == pg.MOUSEBUTTONDOWN and event.button == 1 and mouse is not None:
+                if self.back.collidepoint(mouse) or self.stats_button.collidepoint(mouse): self.show_stats = False
+                else: self.stats_view.handle(mouse)
+            return None
         if event.type == pg.KEYDOWN and event.key == pg.K_ESCAPE: return 'tournament_back', None
         if event.type == pg.MOUSEWHEEL:
             if self.t is None:
@@ -129,6 +168,10 @@ class TournamentScreen:
                 else: self.message = f'At most {MAX_TEAMS} teams.'
         for double, rect in self.format_buttons.items():
             if rect.collidepoint(mouse): self.double = double
+        for fmt, rect in self.round_buttons.items():
+            if rect.collidepoint(mouse): self.match_format = fmt
+        for mode, rect in self.mode_buttons.items():
+            if rect.collidepoint(mouse): self.match_mode = mode
         for i, rect in enumerate(self.arena_chips):
             if rect.collidepoint(mouse):
                 if i in self.arenas:
@@ -141,7 +184,8 @@ class TournamentScreen:
     def start(self, seed):
         entrants = self.entrants()
         try:
-            self.t = Tournament.create(f'Tournament / {len(entrants)} teams', entrants, self.arenas, seed, self.double)
+            self.t = Tournament.create(f'Tournament / {len(entrants)} teams', entrants, self.arenas, seed, self.double,
+                                       self.match_format, self.match_mode)
         except ValueError as exc:
             self.message = str(exc)
             return False
@@ -150,7 +194,30 @@ class TournamentScreen:
         self.message = 'Tournament started. Watch a match in the arena or let it simulate.'
         return True
 
+    def fixture_rows(self):
+        """(fixture index, row rect) of the fixtures on screen."""
+        return [(i, pg.Rect(732, 186+row*28, 640, 26)) for row, i in
+                enumerate(range(self.fixture_scroll, min(len(self.t.fixtures), self.fixture_scroll+20)))]
+
+    def open_report(self, index):
+        res = self.t.fixtures[index]['result']
+        if res is None: return
+        report = res.get('report')
+        if report is None:
+            self.message = 'No report for this match: it was played before v0.36.'
+            return
+        colors = [T.color_of(self.t.team(tid).get('color') or 'Cyan') for tid in (self.t.fixtures[index]['left'],
+                                                                                  self.t.fixtures[index]['right'])]
+        self.report_view = ReportView(report, colors)
+
     def handle_hub(self, mouse):
+        if self.stats_button.collidepoint(mouse):          # v0.66
+            self.show_stats = True
+            return None
+        for i, rect in self.fixture_rows():
+            if rect.collidepoint(mouse) and self.t.fixtures[i]['result'] is not None:
+                self.open_report(i)
+                return None
         if self.abandon.collidepoint(mouse) and not self.t.finished():
             if self.confirm_abandon:
                 self.reset()
@@ -172,6 +239,7 @@ class TournamentScreen:
 
     def reset(self):
         self.t, self.queue, self.sim, self.confirm_abandon = None, [], None, False
+        self.report_view, self.show_stats = None, False
         try:
             if self.path.exists(): self.path.unlink()
         except OSError as exc:
@@ -181,9 +249,33 @@ class TournamentScreen:
     def draw(self, canvas, world):
         canvas.text('Tournament', (56, 70), 32, T.INK, 'head')
         if self.t is None: self.draw_setup(canvas)
+        elif self.show_stats: self.draw_stats(canvas)
         else: self.draw_hub(canvas)
-        canvas.button(self.back, 'Back to menu', size=15)
+        if self.t is not None:
+            canvas.button(self.stats_button, 'Back to fixtures' if self.show_stats else 'Stats', size=15, align='center')
+        canvas.button(self.back, 'Back' if self.show_stats and self.t is not None else 'Back to menu', size=15)
         if self.message: canvas.text(self.message[:110], (310, 800), 12, T.AMBER, 'mono', 'midleft')
+        if self.report_view is not None and self.t is not None: self.report_view.draw(canvas, (56, 130, 1328, 640))
+
+    def stats_rows(self):
+        """(players, teams) rows for the stats view (v0.66)."""
+        t = self.t
+        names = {c.character_id: c.name for c in self.store.roster}
+        colors = {tid: T.color_of(team.get('color') or 'Cyan') for tid, team in t.data['teams'].items()}
+        players = [dict(id=cid, name=names.get(cid, cid), club=line['team'], club_name=t.name_of(line['team']),
+                        color=colors.get(line['team'], T.MUTED), t=line, mine=False)
+                   for cid, line in t.player_totals().items()]
+        teams = [dict(id=tid, name=t.name_of(tid), color=colors.get(tid, T.MUTED), t=line, mine=False)
+                 for tid, line in t.team_totals().items()]
+        return players, teams
+
+    def draw_stats(self, canvas):
+        key = sum(fx['result'] is not None for fx in self.t.fixtures)
+        if getattr(self, '_stats_key', None) != (id(self.t), key):
+            self._stats_key = (id(self.t), key)
+            missing = self.t.missing_stats()
+            self.stats_view.set_data(*self.stats_rows(), note=f'{missing} earlier matches have team totals only' if missing else '')
+        self.stats_view.draw(canvas)
 
     def draw_setup(self, canvas):
         text = canvas.text
@@ -209,11 +301,15 @@ class TournamentScreen:
                 x -= 16
                 text(CLASS_SHORT[cls], (x+6, rect.centery), 11, CLASS_COLORS[cls], 'head', 'center')
         if not teams: text('No saved teams yet: build some in Teams & presets.', (72, 210), 13, T.MUTED, 'head')
-        canvas.panel((520, 160, 420, 112), title='Format')
+        canvas.panel((520, 160, 420, 210), title='Format')
         canvas.button(self.format_buttons[False], 'Single league', active=not self.double, size=14, align='center')
         canvas.button(self.format_buttons[True], 'Double league', active=self.double, size=14, align='center')
-        text('Double: every pair meets twice, sides swapped.', (536, 250), 11, T.MUTED, 'head')
-        canvas.panel((520, 296, 420, 260), title=f'Arenas  /  rotate, one per match ({len(self.arenas)} on)')
+        canvas.button(self.round_buttons[SINGLE], 'Single rounds', active=self.match_format == SINGLE, size=14, align='center')
+        canvas.button(self.round_buttons[THREE], 'Three rounds', active=self.match_format == THREE, size=14, align='center')
+        canvas.button(self.mode_buttons[ELIMINATION], 'Elimination', active=self.match_mode == ELIMINATION, size=14, align='center')
+        canvas.button(self.mode_buttons[CORE], 'Core', active=self.match_mode == CORE, size=14, align='center')
+        text('Double: every pair meets twice, sides swapped.', (536, 350), 11, T.MUTED, 'head')
+        canvas.panel((520, 394, 420, 260), title=f'Arenas  /  rotate, one per match ({len(self.arenas)} on)')
         for i, rect in enumerate(self.arena_chips):
             on = i in self.arenas
             canvas.button(rect, f'{i+1:02}  {MAPS[i][0]}', active=on, size=13)
@@ -221,13 +317,24 @@ class TournamentScreen:
         matches = len(schedule(range(n), self.double)) if n >= 2 else 0
         canvas.panel((964, 160, 420, 420), title='Preview')
         y = 200
-        for line, color in ((f'{n} teams  /  {matches} league matches + final', T.INK),
-                            ('Win 3 points, draw 1, loss 0.', T.MUTED),
-                            ('Ties: survivor difference, damage', T.MUTED),
-                            ('difference, then head to head.', T.MUTED),
-                            ('A drawn final is replayed (up to 3).', T.MUTED),
-                            ('Orders start Balanced in every match;', T.MUTED),
-                            ('change them live with the tactics pills.', T.MUTED)):
+        three = self.match_format == THREE
+        lines = [(f'{n} teams  /  {matches} league matches + final', T.INK),
+                 ('Win 3 points, draw 1, loss 0.', T.MUTED)]
+        if self.match_mode == CORE:
+            lines += [('Core: the zone opens at 30 s; 25 s of', T.MUTED),
+                      ('sole control wins a round.', T.MUTED)]
+        if three:
+            lines += [('Each match is three rounds: the round', T.MUTED),
+                      ('winner scores its survivors.', T.MUTED),
+                      ('Ties: point difference, damage', T.MUTED)]
+        else:
+            lines += [('Ties: survivor difference, damage', T.MUTED)]
+        lines += [('difference, then head to head.', T.MUTED),
+                  ('A drawn final is replayed (up to 3).', T.MUTED),
+                  ('Orders start Balanced in every match;', T.MUTED),
+                  ('change them live with the tactics pills.', T.MUTED)]
+        if three: lines += [('Simulated matches keep their starters.', T.MUTED)]
+        for line, color in lines:
             text(line, (984, y), 13, color, 'head')
             y += 24
         problems = check_entrants(self.entrants()) if n else [f'Pick {MIN_TEAMS} to {MAX_TEAMS} teams.']
@@ -249,7 +356,8 @@ class TournamentScreen:
         # League table.
         canvas.panel((56, 150, 640, 420), title='League table')
         cols = (('#', 72, 'topleft'), ('Team', 104, 'topleft'), ('P', 400, 'topright'), ('W', 440, 'topright'),
-                ('D', 480, 'topright'), ('L', 520, 'topright'), ('SD', 572, 'topright'), ('Pts', 672, 'topright'))
+                ('D', 480, 'topright'), ('L', 520, 'topright'), ('PD' if t.format == THREE else 'SD', 572, 'topright'),
+                ('Pts', 672, 'topright'))
         for label, x, anchor in cols: text(label, (x, 186), 12, T.MUTED, 'head', anchor)
         for i, row in enumerate(t.table()):
             y = 212+i*42
@@ -265,7 +373,7 @@ class TournamentScreen:
                 text(str(value), (x, y+5), 16 if anchor and x == 672 else 14,
                      T.INK if x == 672 else T.MUTED, 'mono', anchor)
         # Fixtures.
-        canvas.panel((720, 150, 664, 610), title='Fixtures  /  wheel to scroll')
+        canvas.panel((720, 150, 664, 610), title='Fixtures  /  wheel to scroll  /  click a result for its report')
         sim_index = self.sim[0] if self.sim else None
         for row, i in enumerate(range(self.fixture_scroll, min(len(t.fixtures), self.fixture_scroll+20))):
             fx = t.fixtures[i]
@@ -284,10 +392,12 @@ class TournamentScreen:
                 text(t.name_of(tid)[:18], (mid-44 if side == 0 else mid+44, r.centery), 14, color, 'head',
                      'midright' if side == 0 else 'midleft')
             if res is not None:
-                score = f'{res["survivors"][0]} : {res["survivors"][1]}'
+                shown = res.get('points', res['survivors'])
+                score = f'{shown[0]} : {shown[1]}'
                 text(score, (mid, r.centery), 14, T.INK, 'mono', 'center')
             elif i == sim_index:
-                canvas.bar((mid-30, r.centery-2, 60, 4), self.sim[1].time/120, T.AMBER, T.PRESSED)
+                done = (len(self.sim[1].rounds)+self.sim[2].time/120)/self.sim[1].total
+                canvas.bar((mid-30, r.centery-2, 60, 4), done, T.AMBER, T.PRESSED)
             else:
                 text('vs', (mid, r.centery), 12, T.FAINT, 'head', 'center')
             text(MAPS[fx['arena']][0][:12], (1364, r.centery), 11, T.FAINT, 'head', 'midright')
@@ -306,7 +416,9 @@ class TournamentScreen:
             x = 72+text(t.name_of(fx['left']), (72, 622), 22, colors[fx['left']], 'head')+14
             x += text('vs', (x, 628), 14, T.MUTED, 'head')+14
             text(t.name_of(fx['right']), (x, 622), 22, colors[fx['right']], 'head')
-            text(f'{MAPS[fx["arena"]][0]}  /  seed {fx["seed"]}  /  left side first', (72, 640+12), 12, T.MUTED, 'head')
+            rounds = '  /  three rounds, survivor points' if t.format == THREE else ''
+            if t.mode == CORE: rounds = '  /  Core'+rounds
+            text(f'{MAPS[fx["arena"]][0]}  /  seed {fx["seed"]}  /  left side first{rounds}', (72, 640+12), 12, T.MUTED, 'head')
             idle = not self.busy()
             canvas.button(self.watch, 'Watch in arena', 'primary', size=14, align='center', enabled=idle)
             canvas.button(self.simulate, 'Simulate match', size=14, align='center', enabled=idle)

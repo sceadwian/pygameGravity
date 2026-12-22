@@ -62,9 +62,17 @@ class Rock:
         direction = (end-start)/length
         distance = entry*length
         stop = min(length, distance+2*(self.radius+pad+3))
-        while distance <= stop:
-            if self.overlap(start+direction*distance, pad): return distance/length
-            distance += .75
+        sx, sy, dx, dy = start.x, start.y, direction.x, direction.y
+        ox, oy = self.origin.x, self.origin.y
+        if pad:
+            touch, body = self.mask.overlap, disc(pad)
+            while distance <= stop:
+                if touch(body, (round(sx+dx*distance-ox-pad), round(sy+dy*distance-oy-pad))): return distance/length
+                distance += .75
+        else:
+            while distance <= stop:
+                if self.overlap(start+direction*distance, pad): return distance/length
+                distance += .75
         return 1.0 if self.overlap(end, pad) else None
 
     def carve(self, point, radius=6):

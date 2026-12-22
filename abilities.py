@@ -24,6 +24,7 @@ def update_shields(world, dt):
             continue
         raising = f.shield_wanted and f.shield_lockout <= 0 and (f.shield_raise > 0 or shield_ready(f))
         step = dt/SHIELD_RAISE_TIME
+        if raising and f.jolt > 0: step = 0       # v0.41: jolted, the shield cannot go up (it holds where it is)
         f.shield_raise = min(1, f.shield_raise+step) if raising else max(0, f.shield_raise-step)
         f.shield_up = f.shield_raise >= 1 and f.shield_hp > 0
         if f.shield_up: f.shield_time += dt
@@ -39,7 +40,7 @@ def can_heal(world, healer, patient):
     """Beam conditions apart from facing: living injured teammate, in range, line of sight, medkit left."""
     return (patient is not None and patient is not healer and healer.alive and patient.alive
             and patient.team == healer.team and healer.fighter_class == 'Healer'
-            and healer.heal_pool > 0 and not healer.medkit_restocking and patient.health < patient.max_health
+            and healer.beam_jam <= 0 and healer.heal_pool > 0 and not healer.medkit_restocking and patient.health < patient.max_health
             and (patient.pos-healer.pos).length() <= HEAL_RANGE
             and clear_line(world, healer.pos, patient.pos))
 

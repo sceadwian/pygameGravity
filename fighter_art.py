@@ -46,8 +46,22 @@ BUILD = {   # shoulder half-width, shoulder radius, helmet radius, weapon length
     'Assault': dict(sw=5.4, sr=3.1, hr=4.9, rifle=15.0, pad=0),
     'Healer':  dict(sw=5.3, sr=3.1, hr=4.9, rifle=11.0, pad=0),
     'Tank':    dict(sw=6.8, sr=3.7, hr=5.0, rifle=13.0, pad=3.3),
+    'Sniper':  dict(sw=5.2, sr=3.0, hr=4.8, rifle=20.0, pad=0),     # v0.38: long rifle with a scope
+    'Grenadier': dict(sw=5.8, sr=3.3, hr=4.9, rifle=11.5, pad=0),   # v0.39: short, fat launcher
+    'Melee':   dict(sw=5.9, sr=3.4, hr=4.9, rifle=14.0, pad=0),     # v0.40: a blade, no gun
+    'Shock':   dict(sw=5.5, sr=3.1, hr=4.9, rifle=12.5, pad=0),     # v0.41: a stubby arc projector
+    'Slinger': dict(sw=5.7, sr=3.2, hr=4.9, rifle=12.0, pad=0),     # v0.42: a thick, short sling gun
 }
-PATTERNS = ('stripe', 'split', 'chevron', 'band', 'dots', 'plain')
+SCOPE = (58, 68, 86)
+SHELL = (96, 104, 84)
+LENS = (150, 196, 255)
+STEEL = (214, 224, 236)
+HILT = (70, 58, 52)
+CELL = (64, 58, 92)        # v0.41 Shock: the power cell on the back ...
+ARC_GLOW = (214, 190, 255)  # ... and the arc's glow at the emitter
+POUCH = (92, 84, 62)       # v0.42 Slinger: the slug pouch on the back ...
+SLUG = (150, 154, 160)     # ... and the slugs in it
+PATTERNS = ('stripe', 'split', 'chevron', 'band', 'dots', 'plain', 'cross', 'ring', 'quarters', 'twin', 'cap', 'spot')
 
 
 def mix(a, b, t):
@@ -163,6 +177,29 @@ def figure(pen, cls, kit, pose, legs=None, action=None, outline=False, dead=Fals
             pen.box(cross, (-5.2, 0), 5.0, 1.4, 0.5)
     elif cls == 'Tank':
         pen.box(C(mix(plate, (46, 38, 26), .5)), (-4.8, 0), 4.6, 9.6, 1.8)
+    elif cls == 'Grenadier':
+        # Three grenades in a rack on the back, class-coloured caps.
+        for dy in (-3.4, 0, 3.4):
+            pen.disc(C(SHELL if not dead else (50, 54, 50)), (-4.8, dy), 1.9)
+            if not o: pen.disc(plate, (-4.8, dy), 0.8)
+    elif cls == 'Melee':
+        # An empty sheath slung diagonally across the back, class-coloured at the mouth.
+        pen.cap(C((60, 52, 50) if not dead else (44, 44, 48)), V(-6.6, 4.2), V(-2.6, -4.6), 1.5)
+        if not o: pen.disc(plate, (-2.6, -4.6), 1.0)
+    elif cls == 'Shock':
+        # A squat power cell on the back with a class-coloured charge light.
+        pen.box(C(CELL if not dead else (44, 44, 54)), (-4.8, 0), 4.4, 8.0, 1.4)
+        if not o: pen.box(plate if not dead else (60, 60, 70), (-4.8, 0), 1.6, 4.6, 0.5)
+    elif cls == 'Slinger':
+        # A heavy pouch of slugs on the back, with a class-coloured flap and two slugs showing.
+        pen.box(C(POUCH if not dead else (50, 50, 46)), (-4.9, 0), 4.8, 8.6, 2.0)
+        if not o:
+            pen.box(plate, (-3.3, 0), 1.4, 7.0, 0.6)
+            for dy in (-2.2, 2.2): pen.disc(SLUG, (-5.6, dy), 1.3)
+    elif cls == 'Sniper':
+        # A slim case across the back, with a class-coloured strap.
+        pen.box(C((54, 62, 74) if not dead else (40, 46, 56)), (-4.4, 0), 3.2, 9.6, 1.2)
+        if not o: pen.box(mix(plate, (54, 62, 74), .35), (-4.4, 0), 3.4, 1.2, 0.4)
     else:
         pen.box(C((50, 60, 76) if not dead else (40, 46, 56)), (-4.6, 0), 4.0, 7.0, 1.6)
         if not o: pen.box(mix(trim, (50, 60, 76), .3), (-4.6, 0), 1.2, 5.0, 0.6)
@@ -205,16 +242,51 @@ def figure(pen, cls, kit, pose, legs=None, action=None, outline=False, dead=Fals
         hand_l, hand_r = V(8.0, 2.0), V(5.0, -2.6)
         gun = (V(2.0, -2.4), V(2.0+B['rifle'], -2.4))
 
+    if gun and not dead and cls == 'Melee':
+        # v0.40: a blade. A strike ('fire') sweeps it across the front.
+        g0, g1 = gun
+        if action == 'fire': g1 = g0+(g1-g0).rotate(-55)
+        guard = g0+(g1-g0)*0.18
+        side = (g1-g0).normalize().rotate(90)*2.2
+        pen.cap(C(HILT), g0, guard, 1.1)
+        pen.cap(C(STEEL), guard, g1, 1.0)
+        if not o:
+            pen.cap(plate, guard+side, guard-side, 0.7)
+            pen.cap((255, 255, 255), guard+(g1-guard)*0.3, g1, 0.35)
+        gun = None
     if gun and not dead:
-        pen.cap(C(GUN), gun[0], gun[1], 1.15)
+        pen.cap(C(GUN), gun[0], gun[1], 1.9 if cls == 'Grenadier' else 1.6 if cls == 'Slinger' else 1.15)
+        if cls == 'Grenadier' and not o:     # the wide muzzle of the launcher
+            pen.disc(mix(plate, GUN, .45), gun[1], 1.5)
+            pen.disc(DARK, gun[1], 0.8)
+        if cls == 'Slinger' and not o:
+            # A class-coloured band near the breech and a wide, flared muzzle.
+            pen.disc(plate, gun[0]+(gun[1]-gun[0])*0.3, 1.7)
+            pen.disc(mix(plate, GUN, .6), gun[1], 2.0)
+            pen.disc(DARK, gun[1], 1.1)
+        if cls == 'Shock' and not o:
+            # Two class-coloured coils along the barrel and a forked emitter at the front.
+            for t in (0.35, 0.6): pen.disc(plate, gun[0]+(gun[1]-gun[0])*t, 1.35)
+            tip = (gun[1]-gun[0]).normalize()
+            side = tip.rotate(90)*1.5
+            pen.cap(C(GUN), gun[1]+side, gun[1]+side+tip*2.2, 0.5)
+            pen.cap(C(GUN), gun[1]-side, gun[1]-side+tip*2.2, 0.5)
+        if cls == 'Sniper':
+            # Scope on top of the barrel: a short dark tube with a lens at the front.
+            s0, s1 = gun[0]+(gun[1]-gun[0])*0.22, gun[0]+(gun[1]-gun[0])*0.48
+            pen.cap(C(SCOPE), s0, s1, 1.55)
+            if not o: pen.disc(LENS if not R.get('blink') else GLINT, s1, 0.9)
         if not o:
             pen.cap(GUN_HI, gun[0]+(gun[1]-gun[0])*0.5, gun[1], 0.45)
             if arms == 'reload' and (R['reload'] < 0.10 or R['reload'] >= 0.85):
                 m = gun[0]+(gun[1]-gun[0])*0.42
                 pen.box(MAG, (m.x-1.6, m.y-0.9), 2.2, 3.0, 0.5)
-            if action == 'fire' and arms in ('rifle', 'reach', 'drag'):
+            if action == 'fire' and arms in ('rifle', 'reach', 'drag') and cls == 'Shock':
+                pen.disc(ARC_GLOW, gun[1]+(gun[1]-gun[0]).normalize()*2.4, 2.2)   # v0.41: arc glow, no flash
+            elif action == 'fire' and arms in ('rifle', 'reach', 'drag'):
                 t = gun[1]
-                pen.poly((255, 231, 145), [(t.x, t.y+2.0), (t.x+6.5, t.y), (t.x, t.y-2.0)])
+                k = 1.5 if cls in ('Sniper', 'Grenadier', 'Slinger') else 1.0
+                pen.poly((255, 231, 145), [(t.x, t.y+2.0*k), (t.x+6.5*k, t.y), (t.x, t.y-2.0*k)])
     if arms == 'heal' and not dead:
         pen.cap(C((214, 224, 232)), hand_l, hand_l+V(3.0, 0), 0.9)
         pen.disc(C(plate), hand_l+V(3.4, 0), 1.4)
@@ -234,6 +306,8 @@ def figure(pen, cls, kit, pose, legs=None, action=None, outline=False, dead=Fals
         pen.cap(trim, V(-sr*0.62, sw*0.92), V(-sr*0.62, -sw*0.92), 0.55)
         if pattern == 'split':
             pen.cap(trim, V(0, -0.2), V(0, -sw), sr*0.98)
+        elif pattern == 'quarters':                 # v1.3.0: the other shoulder, so the quarters read as a block
+            pen.cap(trim, V(0, 0.2), V(0, sw), sr*0.98)
     if B['pad']:
         for side in (1, -1):
             pen.disc(C(mix(plate, (70, 56, 30), .2)), V(-0.2, side*(sw+0.8)), B['pad'])
@@ -260,6 +334,23 @@ def figure(pen, cls, kit, pose, legs=None, action=None, outline=False, dead=Fals
         elif pattern == 'dots':
             for q in ((-0.35, 0.42), (-0.35, -0.42), (-0.7, 0)):
                 pen.disc(trim, head+V(hr*q[0], hr*q[1]), hr*0.2)
+        # v1.3.0: six more patterns.
+        elif pattern == 'cross':
+            pen.cap(trim, head+V(-hr*0.85, 0), head+V(hr*0.55, 0), hr*0.2)
+            pen.cap(trim, head+V(-hr*0.3, hr*0.9), head+V(-hr*0.3, -hr*0.9), hr*0.2)
+        elif pattern == 'ring':
+            pen.disc(trim, head, hr*0.98)
+            pen.disc(body, head, hr*0.66)
+        elif pattern == 'quarters':
+            pen.poly(trim, [head]+[head+unit(a, hr*0.97) for a in range(90, 181, 10)])
+            pen.poly(trim, [head]+[head+unit(a, hr*0.97) for a in range(-90, 1, 10)])
+        elif pattern == 'twin':
+            for side in (1, -1):
+                pen.cap(trim, head+V(-hr*0.85, side*hr*0.4), head+V(hr*0.35, side*hr*0.4), hr*0.15)
+        elif pattern == 'cap':
+            pen.poly(trim, [head+unit(a, hr*0.97) for a in range(90, 271, 12)])
+        elif pattern == 'spot':
+            pen.disc(trim, head+V(-hr*0.36, 0), hr*0.42)
         pen.disc(mix(body, (255, 255, 255), .28), head+V(-0.6, 1.4), hr*0.34)
         outer = [head+unit(a, hr*0.92) for a in range(-62, 63, 8)]
         inner = [head+V(hr*0.18, 0)+unit(a, hr*0.52) for a in range(62, -63, -8)]
@@ -274,9 +365,10 @@ def figure(pen, cls, kit, pose, legs=None, action=None, outline=False, dead=Fals
 
 
 def draw(surface, center, facing, scale, cls, kit, pose, legs=None, action=None, dead=False,
-         flash=False, class_color=(220, 231, 241), recoil=0.0, alpha=255, react=None):
+         flash=False, class_color=(220, 231, 241), recoil=0.0, alpha=255, react=None, squash=None):
     """Draw a body centred on `center` (screen pixels); `scale` is screen pixels per arena unit.
-    `react` may hold flinch=(strength 0..1, side +1 left / -1 right of the body), reload, empty, blink."""
+    `react` may hold flinch=(strength 0..1, side +1 left / -1 right of the body), reload, empty, blink.
+    `squash` (v0.63): (screen angle, along, across) presses or stretches the body along that direction."""
     react = dict(react or {})
     if react.get('flinch') and not dead:
         # Twist away from the shot, shift a little away from it, and snap the head back.
@@ -291,6 +383,16 @@ def draw(surface, center, facing, scale, cls, kit, pose, legs=None, action=None,
     tmp = pg.Surface((size*SS, size*SS), pg.SRCALPHA)
     mid = (size*SS/2, size*SS/2)
     args = dict(legs=legs, action=action, dead=dead, flash=flash, class_color=class_color, recoil=recoil, react=react)
+    if squash:
+        # v0.63: drawn turned so the squash direction lies along the surface's x axis, scaled along and
+        # across it, then turned back: the whole body (helmet included) presses or stretches.
+        axis, along, across = squash
+        figure(Pen(tmp, mid, facing-axis, scale, pad=0.65), cls, kit, pose, outline=True, **args)
+        figure(Pen(tmp, mid, facing-axis, scale), cls, kit, pose, **args)
+        small = pg.transform.rotate(pg.transform.smoothscale(tmp, (max(1, round(size*along)), max(1, round(size*across)))), -axis)
+        if alpha < 255: small.set_alpha(alpha)
+        surface.blit(small, small.get_rect(center=(round(center[0]), round(center[1]))))
+        return
     figure(Pen(tmp, mid, facing, scale, pad=0.65), cls, kit, pose, outline=True, **args)
     figure(Pen(tmp, mid, facing, scale), cls, kit, pose, **args)
     small = pg.transform.smoothscale(tmp, (size, size))
@@ -360,6 +462,33 @@ class PoseTracker:
             age = world.time-t0
             out.append((pg.Vector2(x+vx*age, y+vy*age), spin*age, int(255*min(1, 3*(1-age/self.MAG_LIFE)))))
         return out
+
+    CROUCH = 0.18          # v0.63: seconds before an automatic launch that the body crouches ...
+    LAND = 0.14            # ... seconds a landing squash lasts ...
+    FAST = 320             # ... and the flight speed above which the body stretches
+
+    def squash(self, world, f):
+        """v0.63 (drawing only): (screen angle, along, across) for fighter_art.draw, or None.
+        A crouch toward the wall just before an automatic launch, a short squash on landing, a stretch
+        along the flight in fast flight."""
+        if not f.alive: return None
+        last = self.memory.get(id(f))
+        if f.state == 'anchored' and f.normal.length_squared():
+            axis = angle_of(f.normal)
+            age = world.time-last[1] if last and last[0] == 'anchored' else 99
+            if age < self.LAND:                                     # landing: pressed flat, springing back
+                k = age/self.LAND
+                return axis, .72+.28*k, 1.12-.12*k
+            if (not f.human and not f.hold_anchor and f.jolt <= 0 and 0 < f.wait < self.CROUCH):
+                k = 1-f.wait/self.CROUCH                            # crouch deepens until the push-off
+                return axis, 1-.26*k, 1+.1*k
+            return None
+        if f.state == 'drifting':
+            speed = f.vel.length()
+            if speed > self.FAST:
+                k = min(.16, (speed-self.FAST)/1500)
+                return angle_of(f.vel), 1+k, 1-k*.6
+        return None
 
     def pose(self, world, f):
         """Returns (pose, facing, legs) for a living or fallen fighter."""

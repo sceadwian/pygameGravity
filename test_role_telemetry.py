@@ -26,7 +26,7 @@ HERE = Path(__file__).resolve().parent
 
 
 def matchup(seed, roles_a=None):
-    ids = [c.character_id for c in random.Random(seed).sample(load_roster(), 10)]
+    ids = [c.character_id for c in random.Random(seed).sample(load_roster(extra_path=False), 10)]
     a = dict(id='A', name='A', members=ids[:5], classes=CLASSES, revision=1)
     b = dict(id='B', name='B', members=ids[5:], classes=CLASSES, revision=1)
     if roles_a: a['roles'] = roles_a

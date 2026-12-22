@@ -4,20 +4,29 @@ import math
 import random
 from pygame import Vector2 as V
 from rifle import update_rifles, update_bullets
+from grenades import update_grenades
+import melee
+import shock
+import sling
+import powers
 from characters import load_roster, apply_character
+from personality import anchor_wait
 from arena_maps import make_map, MAP_SIZES, POLYGONS
 from tactics import assess, destination_score, observe_all, nearby_allies, register_hit
-from roles import preset_roles, preset_partners, home_spot, flank_lanes
+from roles import preset_roles, preset_partners, preset_sides, home_spot, flank_lanes
+import focus
 import team_call
 from navigation import choose_route
 from tactical_metrics import new_metrics, accumulate
 from terrain import Rock, key, first_hit
 from teams import draft_teams
-from fighter_classes import DEFAULT_CLASS, RANDOM_MODES, ANCHOR_HOLD, lineup_classes, apply_class
+from fighter_classes import DEFAULT_CLASS, RANDOM_MODES, ANCHOR_HOLD, lineup_classes, apply_class, MELEE_ARMOUR
 from abilities import update_healing, update_shields
+import core_mode
 
 WIDTH, HEIGHT = 1060, 700
 STEP = 1 / 120
+SURE_GRIP = 90      # v0.61: px/s; slower contacts always grab the surface
 RADIUS = 11
 
 
@@ -127,6 +136,13 @@ class Fighter:
     launch_multiplier: float = 1
     judgment: float = .5
     aggression: float = .5
+    patience: float = .5           # v0.32 personality (see personality.py)
+    steadiness: float = .5         # discipline + composure
+    cornered: bool = False         # under 20% health with an enemy close; one panic roll per spell
+    desperate: str = ''            # '', 'bolt' or 'charge' while panicking
+    desperate_since: float = -9.0
+    trait_note: str = ''           # 'Bold', 'Cautious', 'Patient' or 'Impatient' in the reason line
+    anchor_stretch: float = 0      # v0.32 telemetry: seconds on the current anchor
     human: bool = False
     move_input: V = field(default_factory=V)
     aim_point: V = field(default_factory=V)
@@ -139,6 +155,12 @@ class Fighter:
     intent_since: float = -10
     known_threats: list = field(default_factory=list)
     hold_anchor: bool = False
+    been_home: bool = False      # v1.13: has reached its role's spot this round (for the reason line)
+    side: str = 'Auto'           # v1.13: the lane picked for a Flanker (roles.SIDES)
+    last_contact: float = 0        # v0.64: when this fighter last saw an enemy ...
+    watch_point: object = None     # ... where the fight is while it moves up to see it (within its role) ...
+    watch_launches: int = -1       # ... its launch count when it decided to ...
+    watch_moved: float = -99.0     # ... and when it last did
     direct_contacts: dict = field(default_factory=dict)
     threat_memory: dict = field(default_factory=dict)
     noticed: dict = field(default_factory=dict)
@@ -166,20 +188,96 @@ class Fighter:
     call_swayed: bool = False      # v0.30: the team call tipped the current intention
     shot_target: object = None     # v0.31 telemetry: the enemy this fighter last fired at...
     shot_time: float = -9.0        # ...and when (crossfire between teammates on one target)
+    core_time: float = 0           # v0.35 Core mode: seconds inside the open Core
+    bullet_speed: float = 1050     # v0.38: the Sniper's long rifle fires faster rounds
+    long_hits: int = 0             # v0.38 telemetry: hits from beyond the rifle's reach (760)
+    blasts: int = 0                # v0.39 Grenadier telemetry: grenades that went off ...
+    blast_hits: int = 0            # ... enemies they damaged ...
+    friendly_damage: float = 0     # ... and damage done to its own team (itself included)
+    lunges: int = 0                # v0.40 Melee telemetry: lunges launched ...
+    strikes: int = 0               # ... blade strikes (contacts with an enemy at strike speed) ...
+    strike_hits: int = 0           # ... that hurt the enemy (not fully stopped by a shield) ...
+    strikes_blocked: int = 0       # ... that met a raised shield ...
+    strike_damage: float = 0       # ... and the damage the blade did
+    lunge_timer: float = 0         # v0.40 Melee: seconds until the next lunge ...
+    strike_timer: float = 0        # ... and the next strike
+    lunge_target: object = None
+    strike_flash: float = 0        # drawing only: the slash arc ...
+    strike_dir: V = field(default_factory=V)   # ... and its direction
+    arcs: int = 0                  # v0.41 Shock telemetry: arcs fired ...
+    arc_hits: int = 0              # ... that hit an enemy body (not a shield) ...
+    jolts: int = 0                 # ... jolts given ...
+    jolt_time: float = 0           # ... and the enemy seconds they took away (JOLT_TIME each)
+    jolt: float = 0                # v0.41: seconds left of a jolt (no firing, launching or raising a shield) ...
+    jolt_guard: float = 0          # ... and until this fighter can be jolted again
+    times_jolted: int = 0          # telemetry for every class: jolts taken ...
+    jolted_time: float = 0         # ... and seconds spent jolted
+    slugs: int = 0                 # v0.42 Slinger telemetry: slugs fired ...
+    slug_hits: int = 0             # ... that hit an enemy body ...
+    knock_offs: int = 0            # ... and enemies pried off their anchors
+    times_knocked: int = 0         # telemetry for every class: times pried off an anchor by a slug
+    stagger: float = 0             # v0.42: seconds left before a pried fighter can catch a surface again
+    grab_blocks: int = 0           # v0.42.1 Slinger telemetry: drifting enemies staggered by a slug ...
+    beam_cuts: int = 0             # ... and Healer beams cut
+    beam_jam: float = 0            # v0.42.1: seconds left before a Healer hit by a slug can heal again ...
+    medkit_spilled: float = 0      # ... and medkit HP it lost to slugs
+    slam_by: object = None         # v0.46: the Slinger whose slug staggered this fighter (a wall slam pending) ...
+    exposed_by: object = None      # v1.13.1: the Slinger who knocked this fighter loose, while its teammates hit it harder ...
+    set_up_left: float = 0         # ... for this many more seconds (v1.13.2) ...
+    set_up_damage: float = 0       # ... and the extra damage teammates did through that (part of the Slinger's damage)
+    slams: int = 0                 # ... Slinger telemetry: enemies slammed into rock ...
+    slam_damage: float = 0         # ... and the damage the slams did
+    still_time: float = 0          # v0.42: seconds anchored in one spot (a Slinger breaks up held spots)
+    bounce_normal: object = None   # v0.61: the surface of the last missed grip ...
+    bounce_time: float = -10       # ... and when (a recovery pulse never points back into it)
+    power_charge: float = 0        # v0.70 powers (powers.py): seconds of charge, full at CHARGE_TIME ...
+    power_seen: float = 0          # ... damage and healing counted toward it so far ...
+    power_requested: bool = False  # ... the player pressed W ...
+    power_uses: int = 0            # ... telemetry: powers used, effects landed, their damage and healing
+    power_hits: int = 0
+    power_damage: float = 0
+    power_heal: float = 0
+    power_flash: float = 0         # drawing only: the burst when a power fires
+    bubble: float = 0              # seconds left of a Healer's or Assault's bubble (invulnerable)
+    blood: float = 0               # seconds left of a Melee's blood blade
+    ram: float = 0                 # seconds left of a Tank's shield charge
+    daze: float = 0                # seconds left dazed by a concussion grenade
+    shorted: float = 0             # seconds left a Shock cannot arc (a Sniper's mine)
+    drain: float = 0               # seconds left for a Shock's drain arc to land
 
 
 class World:
-    def __init__(self, seed=42, settings=None, map_index=0, teams=None, random_classes='assault'):
+    def __init__(self, seed=42, settings=None, map_index=0, teams=None, random_classes='assault', personality=True,
+                 draft_seed=None, mode=core_mode.ELIMINATION, powers=True):
         self.seed = seed
+        # v0.70: class powers (powers.py). Off plays exactly as v0.69.
+        self.powers = powers
+        self.mines = []             # v0.70 Sniper mines on the rocks
+        # v0.35 match mode: Elimination (as before) or Core (a zone to control; see core_mode.py).
+        self.mode = core_mode.normal(mode)
+        self.core_control = [0., 0.]   # seconds of sole control per team
+        self.core_holder = None        # None, 0, 1 or 'contested' while the Core is open
+        self.core_counts = [0, 0]
+        self.core_history = []
+        # v0.32: personality in decisions (patience, panic). Off plays exactly as v0.31.
+        self.personality = personality
+        self.mind_rng = random.Random(f'mind-{seed}')   # panic rolls only; never touches the other streams
         self.random_classes = random_classes if random_classes in RANDOM_MODES else 'assault'
+        # v0.34: rounds of one match share the draft seed, so a random side keeps its players.
+        self.series = None     # dict(id, format, round, rounds) when part of a match series
         self.rng = random.Random(seed)
         self.combat_rng = random.Random(seed+9137)
         self.bullets = []
+        self.grenades = []          # v0.39 Grenadier grenades in flight
+        self.arcs = []              # v0.41 Shock arcs on screen (drawing only)
         self.rifle_hits = 0
+        self.attacks = 0            # v0.61: shots, lunges and blade strikes so far ...
+        self.last_attack = 0.0      # ... and when the last one happened (a long quiet sends waiting players hunting)
         self.round_over = False
         self.result = ''
         self.winner = None
         self.kill_feed = []
+        self.kill_log = []     # v0.36: every elimination in order, for the match report
         self.mentalities = [0, 0]  # -1 defensive, 0 balanced, +1 aggressive
         self.spacing = [1, 1]
         self.support = [1, 1]
@@ -193,6 +291,9 @@ class World:
         # v0.31 telemetry: seconds in each call and own fighters lost under it, per team.
         self.call_seconds = [dict.fromkeys(team_call.CALLS, 0.) for _ in range(2)]
         self.call_losses = [dict.fromkeys(team_call.CALLS, 0) for _ in range(2)]
+        # v1.13 focus fire: the saved rule, its current pick, and the viewer's order (focus.py).
+        self.focus_rule, self.focus_pick, self.focus_order = ['Off', 'Off'], [None, None], [None, None]
+        self.focus_since = [0., 0.]
         self.sense_timer = 0
         self.settings = settings or Settings()
         self.time = 0
@@ -221,7 +322,7 @@ class World:
                 f.aim = f.normal.copy()
                 f.angle = 0 if team == 0 else 180
                 self.fighters.append(f)
-        roster, self.team_presets = draft_teams(load_roster(), seed, teams)
+        roster, self.team_presets = draft_teams(load_roster(), seed if draft_seed is None else draft_seed, teams)
         for f, character in zip(self.fighters, roster):
             apply_character(f, character)
         # Classes never touch the RNG streams, so all-Assault matches replay exactly as before.
@@ -230,15 +331,18 @@ class World:
             for f, cls in zip(self.fighters[side*5:side*5+5], classes):
                 apply_class(f, cls)
             # Roles do not touch the RNG either; Free (the default) is the pre-v0.28 behaviour.
-            for f, role in zip(self.fighters[side*5:side*5+5], preset_roles(self.team_presets[side])):
-                f.role = role
+            for f, role, lane in zip(self.fighters[side*5:side*5+5], preset_roles(self.team_presets[side]),
+                                     preset_sides(self.team_presets[side])):
+                f.role, f.side = role, lane
                 f.home = home_spot(self, side, f.pos.y)
             team = self.fighters[side*5:side*5+5]
             by_id = {f.character_id: f for f in team}
             for f, partner in zip(team, preset_partners(self.team_presets[side], [f.fighter_class for f in team])):
                 f.partner = by_id.get(partner) if f.role == 'Escort' else None
-            flank_lanes(self, side)
+            self.focus_rule[side] = focus.preset_rule(self.team_presets[side])
             self.call_mode[side] = team_call.default_mode(self.team_presets[side])
+
+        for side in (0, 1): flank_lanes(self, side)      # v1.13: after both sides have their roles
 
     def emit(self, kind, pos, strength=1):
         self.events.append((kind, tuple(pos), strength))
@@ -361,6 +465,7 @@ class World:
         self.emit('launch', f.pos, .7)
 
     def surface_hit(self, f, normal):
+        if f.slam_by is not None and sling.slam(self, f, normal): return     # v0.46: slammed down, no catch
         inward = -f.vel.dot(normal)
         if inward <= 0:
             return
@@ -369,11 +474,13 @@ class World:
         tangent = f.vel+inward*normal
         grip = self.settings.grip*f.skill
         chance = max(.03, min(.97, .13+grip*.99+incidence*.30-speed/1150))
-        if f.cooldown <= 0 and self.rng.random() < chance:
+        # v0.61: a slow bump (a drifter nudged by a recovery pulse) always grabs the surface, so a fighter can
+        # no longer jitter in a crater or against a wall, bouncing off and pulsing back into it.
+        if speed < SURE_GRIP or (f.cooldown <= 0 and self.rng.random() < chance):
             f.normal = normal
             f.vel = tangent*(1-grip)*.6
             f.state = 'sliding' if f.vel.length() > 23 else 'anchored'
-            f.wait = self.rng.uniform(.24, .65)*(1.3-.6*f.aggression)
+            f.wait = anchor_wait(self, f, self.rng.uniform(.24, .65)*(1.3-.6*f.aggression))
             f.catches += 1
             f.last = f'Catch: {speed:.0f} px/s, {math.degrees(math.acos(min(1, incidence))):.0f} deg'
             self.emit('catch', f.pos, .65)
@@ -385,6 +492,7 @@ class World:
             f.spin += self.rng.uniform(-160, 160)
             f.last = 'Missed grip / ricochet'
             f.cooldown = .10
+            f.bounce_normal, f.bounce_time = normal.copy(), self.time
             self.slips += 1
             self.emit('slip', f.pos, min(1.5, speed/300))
 
@@ -442,6 +550,7 @@ class World:
                 if not a.alive or not b.alive:
                     continue
                 delta = b.pos-a.pos
+                if abs(delta.x) >= 2*RADIUS or abs(delta.y) >= 2*RADIUS: continue
                 dist = delta.length()
                 if dist >= 2*RADIUS:
                     continue
@@ -477,6 +586,11 @@ class World:
                     f.cooldown = .16
                     f.spin += sign*min(350, impulse*inv*1.2)
                     f.last = 'Body collision - recovering'
+                if 'Melee' in (a.fighter_class, b.fighter_class) and a.team != b.team and self.settings.shooting:
+                    melee.strike_contact(self, a, b, -closing)      # v0.40: a blade strike (after the bounce)
+                if (a.ram > 0 or b.ram > 0) and a.team != b.team and self.settings.shooting:
+                    for tank, victim in ((a, b), (b, a)):        # v0.70: a Tank's shield charge lands
+                        if tank.ram > 0: powers.ram(self, tank, victim, -closing)
                 if -closing > 18:
                     self.collisions += 1
                     self.emit('collision', (a.pos+b.pos)*.5, min(2, -closing/250))
@@ -493,6 +607,7 @@ class World:
             observe_all(self)
             self.sense_timer = .35
         team_call.update(self)
+        focus.update(self)
         previous_positions = {id(f): f.pos.copy() for f in self.fighters}
         for f in self.fighters:
             if not f.alive:
@@ -502,33 +617,45 @@ class World:
                 continue
             f.cooldown = max(0, f.cooldown-dt)
             f.flash = max(0, f.flash-dt)
+            if f.jolt_guard > 0: shock.tick(f, dt)     # v0.41: a jolt stops launching and thrusters
+            if f.stagger > 0 or f.beam_jam > 0: sling.tick(f, dt)   # v0.42: hit by a slug
+            if f.exposed_by is not None: sling.tick_set_up(f, dt)   # v1.13.1: a Slinger's teammates hit it harder
             assess(self, f, dt, observed=True)
+            if f.fighter_class == 'Melee':     # v0.40: lunge timers, and a lunge if one is on
+                melee.tick(f, dt)
+                melee.try_lunge(self, f)
+            if self.powers: powers.update(self, f, dt)       # v0.70: charge, timers, and a power if one is due
             if f.human:
-                if f.launch_requested and f.state in ('anchored', 'sliding'):
+                if f.launch_requested and f.state in ('anchored', 'sliding') and f.jolt <= 0:
                     self.launch(f, f.aim_point-f.pos)
                 f.launch_requested = False
-                if f.state == 'drifting' and f.move_input.length_squared():
+                if f.state == 'drifting' and f.move_input.length_squared() and f.jolt <= 0:
                     thrust = f.move_input.normalize()*90*dt
                     # A small correction thruster, not instant velocity steering.
                     if f.vel.length() < 600 or thrust.dot(f.vel) < 0:
                         f.vel += thrust
             if f.state == 'anchored':
                 f.wait -= dt
-                if f.wait <= 0 and not f.human and not f.hold_anchor:
+                if f.wait <= 0 and not f.human and not f.hold_anchor and f.jolt <= 0:
                     self.launch(f)
             elif f.state == 'sliding':
                 self.slide(f, dt)
             else:
                 f.pos += f.vel*dt
                 self.constrain(f)
-                if not f.human and f.state == 'drifting' and f.vel.length() < 65 and f.cooldown <= 0:
+                if not f.human and f.state == 'drifting' and f.vel.length() < 65 and f.cooldown <= 0 and f.jolt <= 0:
                     # Small explicit recovery pulse prevents endless low-energy drifts.
                     heading = V(f.direction, (self.height/2-f.pos.y)/self.height).normalize()
+                    # v0.61: never back into the surface just bounced off.
+                    n = f.bounce_normal
+                    if n is not None and self.time-f.bounce_time < 1 and heading.dot(n) < 0:
+                        heading -= 2*heading.dot(n)*n
                     f.vel += heading*75
                     f.cooldown = 1.8
                     f.last = 'Small recovery thruster pulse'
                     self.emit('launch', f.pos, .35)
             f.angle += f.spin*dt
+            f.still_time = f.still_time+dt if f.state == 'anchored' else 0
             if f.state != 'drifting':
                 f.spin *= math.exp(-8*dt)
             if self.ticks % 5 == 0:
@@ -540,31 +667,82 @@ class World:
                 if f.alive:
                     self.constrain(f)
         accumulate(self, dt)
+        if self.mines: powers.update_mines(self)
         update_shields(self, dt)
         update_bullets(self, dt, previous_positions)
+        if self.grenades: update_grenades(self, dt, previous_positions)
         update_healing(self, dt)
         update_rifles(self, dt)
+        attacks = sum(f.shots+f.lunges+f.strike_hits for f in self.fighters)
+        if attacks != self.attacks: self.attacks, self.last_attack = attacks, self.time
+        if self.arcs: shock.fade_arcs(self, dt)
         if self.settings.shooting:
             alive = [sum(f.alive and f.team == t for f in self.fighters) for t in (0, 1)]
+            taker = core_mode.update(self, dt) if self.mode == core_mode.CORE and 0 not in alive else None
+            if taker is not None:
+                self.round_over, self.winner = True, taker
+                self.result = ('CYAN' if taker == 0 else 'CORAL')+' TAKES THE CORE'
+                return
             # Let already-fired bullets settle, allowing a final trade or draw.
-            if (0 in alive and not self.bullets) or self.time >= 120:
+            if (0 in alive and not self.bullets and not self.grenades) or self.time >= 120:
                 self.round_over = True
+                core_win = core_mode.time_winner(self) if self.mode == core_mode.CORE else None
                 if 0 in alive and alive[0] != alive[1]:
                     self.winner = 0 if alive[0] else 1
                     self.result = ('CYAN' if self.winner == 0 else 'CORAL')+' WINS'
+                elif self.time >= 120 and 0 not in alive and core_win is not None:
+                    self.winner = core_win
+                    self.result = ('CYAN' if core_win == 0 else 'CORAL')+' WINS ON CORE TIME'
+                elif self.mode == core_mode.CORE and self.time >= 120 and 0 not in alive:
+                    self.result = 'DRAW / CORE LEVEL'
                 else:
                     self.result = 'DRAW / TIME LIMIT' if self.time >= 120 else 'DRAW / DOUBLE ELIMINATION'
 
-    def damage_fighter(self, victim, attacker, damage):
+    def friendly_damage(self, victim, attacker, damage):
+        """v0.39: a teammate's blast (or the Grenadier's own). It hurts and can eliminate, but is no kill
+        and reveals nothing; the kill log marks it friendly."""
+        if not victim.alive or victim.bubble > 0: return        # v0.70: a bubble takes nothing
+        applied = min(victim.health, damage)
+        victim.health -= applied
+        victim.damage_taken += applied
+        victim.last_damage_time = self.time
+        attacker.friendly_damage += applied
+        if victim.health <= 0:
+            victim.rescue_by = None
+            self.call_losses[victim.team][self.calls[victim.team]] += 1
+            victim.alive = False
+            victim.state = 'dead'
+            victim.last = 'Caught in own blast' if victim is attacker else 'Caught in '+attacker.short_name+"'s blast"
+            victim.died_at = self.time
+            victim.muzzle = 0
+            victim.spin += 120
+            self.kill_feed.append((attacker.short_name, victim.short_name+' (own team)'))
+            self.kill_feed = self.kill_feed[-4:]
+            self.kill_log.append(dict(t=round(self.time, 2), killer=attacker.character_id, victim=victim.character_id,
+                                      team=attacker.team, friendly=True))
+            self.emit('death', victim.pos, 2)
+
+    def damage_fighter(self, victim, attacker, damage, blade=False, arc=False, slug=False, blast=False):
         if not victim.alive:
             return
+        if victim.bubble > 0:
+            self.emit('shield', victim.pos, .5)        # v0.70: the bubble takes the hit
+            return
+        # v0.40.1 armour: not against blades or (v1.13.0, the user) blasts.
+        if victim.fighter_class == 'Melee' and not (blade or blast): damage *= MELEE_ARMOUR
+        plain = min(victim.health, damage)
+        damage *= sling.set_up(victim, attacker)       # v1.13.1: more from a Slinger's teammates
         applied = min(victim.health, damage)
+        extra = applied-plain if applied > plain else 0
+        if extra:                                      # the extra counts as the Slinger's own damage (the user)
+            victim.exposed_by.set_up_damage += extra
+            victim.exposed_by.damage += extra
         register_hit(self, victim, attacker)
         if victim.reload > 0: victim.tactical['reload_damage'] += applied
         victim.health -= applied
         victim.damage_taken += applied
         victim.last_damage_time = self.time
-        attacker.damage += applied
+        attacker.damage += applied-extra
         if victim.health <= 0:
             victim.rescue_by = None
             attacker.kills_by_class[victim.fighter_class] = attacker.kills_by_class.get(victim.fighter_class, 0)+1
@@ -572,11 +750,15 @@ class World:
             self.call_losses[victim.team][self.calls[victim.team]] += 1
             victim.alive = False
             victim.state = 'dead'
-            victim.last = 'Eliminated by '+attacker.short_name
+            victim.last = ('Cut down by ' if blade else 'Shocked down by ' if arc else 'Flattened by ' if slug
+                           else 'Eliminated by ')+attacker.short_name
             victim.died_at = self.time
             victim.muzzle = 0
             victim.spin += 120
             attacker.kills += 1
             self.kill_feed.append((attacker.short_name, victim.short_name))
             self.kill_feed = self.kill_feed[-4:]
+            self.kill_log.append(dict(t=round(self.time, 2), killer=attacker.character_id, victim=victim.character_id,
+                                      team=attacker.team, **({'blade': True} if blade else {}),
+                                      **({'arc': True} if arc else {}), **({'slug': True} if slug else {})))
             self.emit('death', victim.pos, 2)

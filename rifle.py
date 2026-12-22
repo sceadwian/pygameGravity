@@ -3,7 +3,11 @@ from dataclasses import dataclass
 import math
 from pygame import Vector2 as V
 from terrain import first_hit
-from fighter_classes import SHIELD_RADIUS, SHIELD_HALF_ANGLE, SHIELD_TURN, SHIELD_LOCKOUT
+from powers import DAZE_SPREAD, DAZE_TURN
+import focus
+from fighter_classes import (SHIELD_RADIUS, SHIELD_HALF_ANGLE, SHIELD_TURN, SHIELD_LOCKOUT, SNIPER_SPREAD,
+                             SNIPER_DRIFT_SPREAD, SNIPER_KNOCK, SNIPER_TURN, SNIPER_CLOSE, LONG_SHOT, GRENADE_FUSE,
+                             GRENADE_SAFE, BLAST_RADIUS)
 
 BULLET_SPEED = 1050
 # Rifle defaults; per-class weapons live in fighter_classes.WEAPONS and on each fighter.
@@ -19,6 +23,8 @@ class Bullet:
     vel: V
     owner: object
     life: float = .9
+    slug: bool = False      # v0.42: a Slinger's slug (pries fighters off anchors; see sling.py)
+    knockout: bool = False  # v0.70: a Slinger's knockout slug (powers.py)
 
 
 def segment_circle(start, end, center, radius):
@@ -69,8 +75,10 @@ def clear_line(world, start, end):
 def aim_direction(shooter, target):
     # Solve interception in the shooter's inertial frame; rounds inherit velocity.
     offset = target.pos-shooter.pos
+    if shooter.weapon == 'Arc':     # v0.41: an arc is instant, so no lead
+        return offset.normalize() if offset.length_squared() else V(1, 0)
     relative = target.vel-shooter.vel
-    a = relative.length_squared()-BULLET_SPEED**2
+    a = relative.length_squared()-shooter.bullet_speed**2
     b = 2*offset.dot(relative)
     c = offset.length_squared()
     disc = b*b-4*a*c
@@ -112,6 +120,33 @@ def aware_of(world, f, enemy):
     return report is not None and world.time-report[1] <= 2
 
 
+CONTACT = 3.0          # v0.64: seconds a hit counts as a teammate being in a fight
+
+
+def fight_point(world, f):
+    """v0.64: where the fight is, as far as this fighter can know: its own fresh threat reports, else the
+    enemies a teammate in contact sees (or that teammate, if it was hit by someone it cannot see).
+    None when nobody on the team is fighting."""
+    own = [pos for pos, seen in f.threat_memory.values() if world.time-seen <= 2]
+    if own: return min(own, key=lambda p: (p-f.pos).length_squared())
+    best, gap = None, None
+    for p in world.fighters:
+        if p is f or not p.alive or p.team != f.team: continue
+        seen = [e.pos for e in p.known_threats if e.alive]
+        if not seen and world.time-p.last_hit_time > CONTACT: continue
+        spot = min(seen, key=lambda q: (q-p.pos).length_squared()) if seen else p.pos
+        d = (spot-f.pos).length_squared()
+        if gap is None or d < gap: best, gap = spot, d
+    return best
+
+
+def idle_facing(world, f):
+    """v0.64: with nothing to shoot, look toward the fight, else toward the enemy side (not at the wall)."""
+    spot = fight_point(world, f)
+    if spot is not None and (spot-f.pos).length_squared() > 1: return (spot-f.pos).normalize()
+    return V(1 if f.team == 0 else -1, 0)
+
+
 def clamp_aim(f, direction):
     forward = facing(f)
     offset = (forward.angle_to(direction)+180) % 360-180
@@ -122,6 +157,8 @@ def turn_toward(f, direction, dt):
     error = (facing(f).angle_to(direction)+180) % 360-180
     rate = (80+80*f.precision)*(1.2 if f.state == 'anchored' else 1)
     if f.shield_raise > 0: rate *= SHIELD_TURN  # the shield is heavy to swing
+    if f.fighter_class == 'Sniper': rate *= SNIPER_TURN
+    if f.daze > 0: rate *= DAZE_TURN     # v0.70: dazed by a concussion grenade
     f.angle = (f.angle+max(-rate*dt, min(rate*dt, error))) % 360
     # Attitude control damps a tumble without altering linear momentum.
     f.spin *= math.exp(-2*dt)
@@ -141,11 +178,20 @@ def update_rifles(world, dt):
                    and clear_line(world, f.pos, p.pos)] if world.settings.shooting else []
         if not f.human and f.intention == 'Cover teammate' and f.support_target and f.support_target.alive:
             visible.sort(key=lambda p: (p.pos-f.support_target.pos).length_squared())
+        if not f.human and f.weapon == 'Arc':
+            import shock      # v0.41: a Shock arcs first at whoever it can jolt and who matters most
+            visible.sort(key=lambda p: shock.target_key(world, f, p))
+        if not f.human and f.weapon == 'Sling':
+            import sling      # v0.42: a Slinger fires first at whoever is most worth prying loose
+            visible.sort(key=lambda p: sling.target_key(world, f, p))
+        if not f.human and f.fighter_class in COUNTERS: counter_first(world, f, visible)
+        focus.prefer(world, f, visible)      # v1.13: the team's focus first, when it is near enough
         # Prefer an available forward shot over turning our back on one.
         target = next((p for p in visible if front_arc(f, aim_direction(f, p))),
                       visible[0] if visible else None)
         direction = aim_direction(f, target) if target else (
-            f.vel.normalize() if f.vel.length_squared() > 1 else facing(f))
+            f.vel.normalize() if f.vel.length_squared() > 1 else
+            facing(f) if f.human else idle_facing(world, f))
         if f.human:
             delta = f.aim_point-f.pos
             direction = delta.normalize() if delta.length_squared() else facing(f)
@@ -157,6 +203,9 @@ def update_rifles(world, dt):
             direction = shield_facing(world, f, visible) or direction
         turn_toward(f, direction, dt)
         f.aim = clamp_aim(f, direction)
+        if f.weapon == 'Blade':        # v0.40 Melee: no gun; it only turns to face (strikes are in melee.py)
+            f.reload_requested = False
+            continue
         if f.reload_requested and f.ammo < f.magazine and f.reload <= 0:
             begin_reload(world, f)
         f.reload_requested = False
@@ -164,6 +213,11 @@ def update_rifles(world, dt):
             f.reload = max(0, f.reload-dt)
             if f.reload == 0:
                 f.ammo = f.magazine
+            continue
+        if f.jolt > 0 or f.shorted > 0:
+            # v0.41: jolted by a Shock; a reload goes on, the trigger does not. v0.70: a Shock caught by a
+            # Sniper's mine cannot arc for a while (shorted is only ever set on a Shock).
+            f.burst = 0
             continue
         if f.beam_wanted or f.shield_raise > 0:
             # No firing while beaming or while the shield is up (or still moving).
@@ -191,11 +245,40 @@ def update_rifles(world, dt):
         if not f.human and any(p is not f and p.alive and p.team == f.team and
                segment_circle(f.pos, end, p.pos, 15) is not None for p in world.fighters):
             continue
-        spread = .6+(1-f.accuracy)*5+(1.6 if f.state == 'drifting' else 0)
+        grenadier = f.fighter_class == 'Grenadier'
+        if grenadier and not f.human and not grenade_safe(world, f, target): continue
+        if grenadier:
+            spread = (.6+(1-f.accuracy)*5)*.8+(2.0 if f.state == 'drifting' else 0)
+        elif f.fighter_class == 'Sniper':
+            close = target is not None and (target.pos-f.pos).length() < SNIPER_CLOSE
+            # v0.38: the AI only fires the long rifle from an anchor, or as a snap shot at a close enemy.
+            if not f.human and f.state == 'drifting' and not close: continue
+            spread = (.6+(1-f.accuracy)*5)*SNIPER_SPREAD+(SNIPER_DRIFT_SPREAD if f.state == 'drifting' else 0)
+        elif f.weapon == 'Arc':
+            spread = .5+(1-f.accuracy)*3+(1.2 if f.state == 'drifting' else 0)
+        elif f.weapon == 'Sling':
+            spread = .5+(1-f.accuracy)*4+(2.0 if f.state == 'drifting' else 0)
+        else:
+            spread = .6+(1-f.accuracy)*5+(1.6 if f.state == 'drifting' else 0)
+        if f.daze > 0: spread += DAZE_SPREAD     # v0.70: dazed by a concussion grenade
         direction = clamp_aim(f, direction.rotate(world.combat_rng.uniform(-spread, spread)))
         f.aim = direction
         # Spawn at the body center so muzzle offsets cannot bypass nearby cover.
-        world.bullets.append(Bullet(f.pos.copy(), direction*BULLET_SPEED+f.vel, f))
+        speed = f.bullet_speed
+        if f.weapon == 'Arc':
+            import shock
+            shock.fire_arc(world, f, direction)
+        elif grenadier:
+            from grenades import Grenade
+            # The fuse is set for the grenade to arrive at the target (or the aim point for a player).
+            reach = (target.pos-f.pos).length() if target is not None and not f.human else (f.aim_point-f.pos).length()
+            fuse = max(GRENADE_FUSE[0], min(GRENADE_FUSE[1], reach/speed+.05))
+            world.grenades.append(Grenade(f.pos.copy(), direction*speed+f.vel, f, fuse))
+        else:
+            life = .9 if speed == BULLET_SPEED else f.weapon_range*1.3/speed
+            slug = f.weapon == 'Sling'
+            world.bullets.append(Bullet(f.pos.copy(), direction*speed+f.vel, f, life, slug))
+            if slug: f.slugs += 1
         f.ammo -= 1
         f.shots += 1
         if target is not None and not f.human: f.shot_target, f.shot_time = target, world.time
@@ -207,6 +290,31 @@ def update_rifles(world, dt):
         if f.state == 'drifting':
             f.vel -= direction*6/f.mass
             f.spin += world.combat_rng.uniform(-8, 8)
+
+
+def grenade_safe(world, f, target):
+    """v0.39: the AI lobs a grenade only at an enemy far enough away, with no teammate near it."""
+    if target is None or (target.pos-f.pos).length() < GRENADE_SAFE: return False
+    return not any(p is not f and p.alive and p.team == f.team and (p.pos-target.pos).length() < BLAST_RADIUS*.9
+                   for p in world.fighters)
+
+
+COUNTERS = {'Sniper': 'Shock', 'Grenadier': 'Melee'}     # v1.15 (the user): who an AI of this class aims at first
+
+
+def counter_first(world, f, visible):
+    """v1.15: put the enemy class this fighter is good against first in its list of targets.
+    A Sniper picks the nearest Shock, unless another enemy is already too close to ignore (SNIPER_CLOSE).
+    A Grenadier picks the nearest Melee it can lob at safely. Without one, the usual order stays."""
+    marks = [p for p in visible if p.fighter_class == COUNTERS[f.fighter_class]]
+    if f.fighter_class == 'Grenadier': marks = [p for p in marks if grenade_safe(world, f, p)]
+    if not marks: return
+    target = min(marks, key=lambda p: (p.pos-f.pos).length_squared())
+    if f.fighter_class == 'Sniper':
+        nearest = min(visible, key=lambda p: (p.pos-f.pos).length_squared())
+        if nearest is not target and (nearest.pos-f.pos).length() < SNIPER_CLOSE: return
+    visible.remove(target)
+    visible.insert(0, target)
 
 
 def shield_facing(world, f, visible):
@@ -258,6 +366,9 @@ def update_bullets(world, dt, previous_positions):
                     terrain_index = None
         if hit_t <= 1 and shield is not None:
             absorb_shot(world, shield, bullet, start+(end-start)*hit_t)
+            if bullet.knockout:
+                import powers
+                powers.knockout_shield(world, shield, bullet)
             continue
         if hit_t <= 1:
             impact = start+(end-start)*hit_t
@@ -266,8 +377,23 @@ def update_bullets(world, dt, previous_positions):
                 victim.hits_taken += 1
                 bullet.owner.hits += 1
                 world.rifle_hits += 1
+                sniper = bullet.owner.fighter_class == 'Sniper'
+                if sniper and (victim.pos-bullet.owner.pos).length() > LONG_SHOT: bullet.owner.long_hits += 1
+                if bullet.slug:
+                    # v0.42: damage first, then the pry (or a shove for a drifting victim)
+                    import sling
+                    bullet.owner.slug_hits += 1
+                    world.emit('hit', impact, 1.0)
+                    if bullet.knockout:     # v0.70: the Slinger's power
+                        import powers
+                        world.damage_fighter(victim, bullet.owner, powers.KO_DAMAGE, slug=True)
+                        powers.knockout_hit(world, bullet, victim)
+                        continue
+                    world.damage_fighter(victim, bullet.owner, bullet.owner.hit_damage, slug=True)
+                    sling.slug_hit(world, bullet, victim)
+                    continue
                 if victim.state == 'drifting':
-                    victim.vel += bullet.vel.normalize()*9/victim.mass
+                    victim.vel += bullet.vel.normalize()*(SNIPER_KNOCK if sniper else 9)/victim.mass
                 world.emit('hit', impact, .8)
                 world.damage_fighter(victim, bullet.owner, bullet.owner.hit_damage)
             else:

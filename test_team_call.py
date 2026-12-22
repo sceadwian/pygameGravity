@@ -21,7 +21,7 @@ ROLES = ['Advance', 'Flank', 'Escort', 'Support', 'Hold']
 
 
 def matchup(seed, roles_a=None, roles_b=None):
-    ids = [c.character_id for c in random.Random(seed).sample(load_roster(), 10)]
+    ids = [c.character_id for c in random.Random(seed).sample(load_roster(extra_path=False), 10)]
     a = dict(id='A', name='A', members=ids[:5], classes=CLASSES, revision=1)
     b = dict(id='B', name='B', members=ids[5:], classes=CLASSES, revision=1)
     if roles_a: a['roles'] = roles_a
@@ -102,11 +102,11 @@ class CallMatchTests(unittest.TestCase):
         self.assertFalse(R.in_zone(w, hold, forward))
         C.set_call(w, 0, 'Push', 'test')
         self.assertTrue(R.in_zone(w, hold, forward))
-        far = pg.Vector2(w.width*.7, adv.pos.y)
-        pushed = role_position(w, adv, far, None, 'Advance')
+        far, middle = pg.Vector2(w.width*.7, adv.pos.y), pg.Vector2(w.width*.5, adv.pos.y)
+        gain = lambda: role_position(w, adv, far, None, 'Advance')-role_position(w, adv, middle, None, 'Advance')
+        self.assertGreater(gain(), 50)                         # Push: ground past the middle counts
         C.set_call(w, 0, 'Fall back', 'test')
-        self.assertLess(role_position(w, adv, far, None, 'Advance'), pushed)
-        self.assertAlmostEqual(role_position(w, adv, far, None, 'Advance'), 120)   # capped at the middle
+        self.assertAlmostEqual(gain(), 0)                      # Fall back: nothing to gain past the middle
         x0, _, x1, _ = R.lane_rect(w, flank)
         self.assertAlmostEqual(x0, w.width*(R.FLANK_NEAR-.1))
 

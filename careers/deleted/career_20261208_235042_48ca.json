@@ -1,0 +1,10472 @@
+{
+ "schema": 2,
+ "id": "6df4084b6076b279dfe6da3b39fe928f",
+ "name": "Career 2026-12-08 23:50",
+ "created": "2026-12-08 23:50",
+ "seed": 791842,
+ "settings": {
+  "clubs": 16,
+  "double": true,
+  "mode": "elimination",
+  "format": "three",
+  "bench": 3,
+  "tiers": 2,
+  "injuries": true
+ },
+ "control": "0fd4c6865bb04b31bc087100de54c7c2",
+ "season": 1,
+ "matchday": 2,
+ "clubs": [
+  {
+   "id": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "name": "Meme Nigz",
+   "color": "Coral",
+   "trim": "White",
+   "pattern": "stripe",
+   "members": [
+    "CHR0013",
+    "CHR0005",
+    "CHR0002",
+    "CHR0003",
+    "CHR0021"
+   ],
+   "classes": [
+    "Assault",
+    "Assault",
+    "Tank",
+    "Assault",
+    "Healer"
+   ],
+   "bench": [
+    "GAX067",
+    "GAX029",
+    "GAX119"
+   ],
+   "bench_classes": [
+    "Assault",
+    "Shock",
+    "Grenadier"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 1,
+   "cash": 700300
+  },
+  {
+   "id": "0fd4c6865bb04b31bc087100de54c7c2",
+   "name": "Konforme",
+   "color": "Teal",
+   "trim": "Dark",
+   "pattern": "dots",
+   "members": [
+    "CHR0008",
+    "GAX076",
+    "CHR0101",
+    "CHR0006",
+    "CHR0011"
+   ],
+   "classes": [
+    "Assault",
+    "Healer",
+    "Assault",
+    "Tank",
+    "Assault"
+   ],
+   "bench": [
+    "GAX098",
+    "GAX101",
+    "CHR0010"
+   ],
+   "bench_classes": [
+    "Healer",
+    "Tank",
+    "Healer"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 1,
+   "cash": 722900
+  },
+  {
+   "id": "a813417bfec24a788e4bba0afb91d8d1",
+   "name": "Greeks",
+   "color": "Sky",
+   "trim": "Ice",
+   "pattern": "stripe",
+   "members": [
+    "CHR0043",
+    "CHR0042",
+    "CHR0045",
+    "CHR0041",
+    "CHR0044"
+   ],
+   "classes": [
+    "Assault",
+    "Tank",
+    "Assault",
+    "Healer",
+    "Assault"
+   ],
+   "bench": [
+    "GAX035",
+    "GAX005",
+    "GAX055"
+   ],
+   "bench_classes": [
+    "Tank",
+    "Healer",
+    "Assault"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 1,
+   "cash": 802200
+  },
+  {
+   "id": "7c2caa77fff349ec9eee587ede3928d4",
+   "name": "Poop",
+   "color": "Lime",
+   "trim": "White",
+   "pattern": "split",
+   "members": [
+    "CHR0086",
+    "CHR0075",
+    "CHR0096",
+    "CHR0087",
+    "CHR0097"
+   ],
+   "classes": [
+    "Tank",
+    "Assault",
+    "Assault",
+    "Healer",
+    "Assault"
+   ],
+   "bench": [
+    "CHR0113",
+    "GAX024",
+    "GAX023"
+   ],
+   "bench_classes": [
+    "Melee",
+    "Tank",
+    "Tank"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 0,
+   "cash": 726100
+  },
+  {
+   "id": "8a449c1f57bc4ad1be065958c02c2843",
+   "name": "Urine",
+   "color": "Gold",
+   "trim": "Dark",
+   "pattern": "band",
+   "members": [
+    "CHR0054",
+    "CHR0107",
+    "CHR0050",
+    "CHR0052",
+    "CHR0055"
+   ],
+   "classes": [
+    "Assault",
+    "Healer",
+    "Assault",
+    "Tank",
+    "Assault"
+   ],
+   "bench": [
+    "GAX071",
+    "GAX123",
+    "GAX109"
+   ],
+   "bench_classes": [
+    "Grenadier",
+    "Sniper",
+    "Tank"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 1,
+   "cash": 702500
+  },
+  {
+   "id": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "name": "Simonpere",
+   "color": "Ice",
+   "trim": "Black",
+   "pattern": "stripe",
+   "members": [
+    "CHR0090",
+    "CHR0065",
+    "CHR0099",
+    "CHR0080",
+    "CHR0094"
+   ],
+   "classes": [
+    "Assault",
+    "Healer",
+    "Assault",
+    "Assault",
+    "Tank"
+   ],
+   "bench": [
+    "GAX008",
+    "GAX091",
+    "GAX012"
+   ],
+   "bench_classes": [
+    "Slinger",
+    "Grenadier",
+    "Melee"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 0,
+   "cash": 696200
+  },
+  {
+   "id": "ded476396d02453fb82d8469c2c110a0",
+   "name": "Orbit Wolves",
+   "color": "Sky",
+   "trim": "White",
+   "pattern": "chevron",
+   "members": [
+    "CHR0023",
+    "CHR0031",
+    "CHR0117",
+    "CHR0061",
+    "CHR0093"
+   ],
+   "classes": [
+    "Tank",
+    "Shock",
+    "Grenadier",
+    "Healer",
+    "Melee"
+   ],
+   "bench": [
+    "CHR0062",
+    "CHR0051",
+    "CHR0116"
+   ],
+   "bench_classes": [
+    "Melee",
+    "Sniper",
+    "Shock"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 0,
+   "cash": 801800
+  },
+  {
+   "id": "fdac282f034a46a0883a0d0e2d268e25",
+   "name": "Nova Rangers",
+   "color": "Gold",
+   "trim": "Black",
+   "pattern": "stripe",
+   "members": [
+    "CHR0009",
+    "CHR0066",
+    "CHR0059",
+    "CHR0025",
+    "CHR0109"
+   ],
+   "classes": [
+    "Melee",
+    "Healer",
+    "Tank",
+    "Grenadier",
+    "Sniper"
+   ],
+   "bench": [
+    "CHR0115",
+    "CHR0015",
+    "CHR0120"
+   ],
+   "bench_classes": [
+    "Sniper",
+    "Sniper",
+    "Assault"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 1,
+   "cash": 712100
+  },
+  {
+   "id": "b6cc0aa06c694c71a0ad5551c353d957",
+   "name": "Comet United",
+   "color": "Red",
+   "trim": "White",
+   "pattern": "split",
+   "members": [
+    "CHR0067",
+    "CHR0123",
+    "CHR0106",
+    "CHR0091",
+    "CHR0092"
+   ],
+   "classes": [
+    "Tank",
+    "Assault",
+    "Assault",
+    "Melee",
+    "Healer"
+   ],
+   "bench": [
+    "CHR0095",
+    "CHR0007",
+    "CHR0114"
+   ],
+   "bench_classes": [
+    "Grenadier",
+    "Tank",
+    "Shock"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 1,
+   "cash": 787200
+  },
+  {
+   "id": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "name": "Drift Kings",
+   "color": "Magenta",
+   "trim": "Dark",
+   "pattern": "band",
+   "members": [
+    "CHR0111",
+    "CHR0048",
+    "CHR0030",
+    "CHR0077",
+    "CHR0070"
+   ],
+   "classes": [
+    "Grenadier",
+    "Assault",
+    "Slinger",
+    "Tank",
+    "Healer"
+   ],
+   "bench": [
+    "CHR0057",
+    "CHR0029",
+    "CHR0063"
+   ],
+   "bench_classes": [
+    "Sniper",
+    "Grenadier",
+    "Grenadier"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 0,
+   "cash": 682200
+  },
+  {
+   "id": "67b9355a0eb140969c67491493a2386f",
+   "name": "Halo Harriers",
+   "color": "Ice",
+   "trim": "Black",
+   "pattern": "dots",
+   "members": [
+    "CHR0078",
+    "CHR0017",
+    "CHR0016",
+    "CHR0110",
+    "CHR0036"
+   ],
+   "classes": [
+    "Grenadier",
+    "Assault",
+    "Healer",
+    "Slinger",
+    "Tank"
+   ],
+   "bench": [
+    "CHR0027",
+    "CHR0046",
+    "CHR0040"
+   ],
+   "bench_classes": [
+    "Sniper",
+    "Healer",
+    "Sniper"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 1,
+   "cash": 727200
+  },
+  {
+   "id": "17046e75d39b4e0084fcda6fd130ff21",
+   "name": "Vacuum Vipers",
+   "color": "Lime",
+   "trim": "Black",
+   "pattern": "chevron",
+   "members": [
+    "CHR0083",
+    "CHR0026",
+    "CHR0012",
+    "CHR0064",
+    "CHR0100"
+   ],
+   "classes": [
+    "Healer",
+    "Melee",
+    "Tank",
+    "Grenadier",
+    "Slinger"
+   ],
+   "bench": [
+    "CHR0001",
+    "CHR0071",
+    "CHR0108"
+   ],
+   "bench_classes": [
+    "Tank",
+    "Tank",
+    "Tank"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 1,
+   "cash": 698400
+  },
+  {
+   "id": "6a093dd7e9694d8387f66a3c59687aa2",
+   "name": "Zenith Athletic",
+   "color": "Teal",
+   "trim": "White",
+   "pattern": "band",
+   "members": [
+    "CHR0038",
+    "CHR0118",
+    "CHR0103",
+    "CHR0056",
+    "CHR0073"
+   ],
+   "classes": [
+    "Sniper",
+    "Slinger",
+    "Healer",
+    "Tank",
+    "Melee"
+   ],
+   "bench": [
+    "CHR0082",
+    "CHR0037",
+    "CHR0098"
+   ],
+   "bench_classes": [
+    "Sniper",
+    "Sniper",
+    "Grenadier"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 0,
+   "cash": 826800
+  },
+  {
+   "id": "3bbe92d1446f4633b92733b4ffd661c5",
+   "name": "Ion Storm",
+   "color": "Cyan",
+   "trim": "Black",
+   "pattern": "split",
+   "members": [
+    "CHR0039",
+    "CHR0018",
+    "CHR0121",
+    "CHR0088",
+    "CHR0004"
+   ],
+   "classes": [
+    "Tank",
+    "Sniper",
+    "Melee",
+    "Slinger",
+    "Healer"
+   ],
+   "bench": [
+    "CHR0068",
+    "CHR0105",
+    "CHR0035"
+   ],
+   "bench_classes": [
+    "Tank",
+    "Healer",
+    "Assault"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 0,
+   "cash": 715500
+  },
+  {
+   "id": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "name": "Gravity Wells",
+   "color": "Coral",
+   "trim": "White",
+   "pattern": "dots",
+   "members": [
+    "CHR0074",
+    "CHR0122",
+    "CHR0089",
+    "CHR0069",
+    "CHR0104"
+   ],
+   "classes": [
+    "Grenadier",
+    "Sniper",
+    "Tank",
+    "Healer",
+    "Shock"
+   ],
+   "bench": [
+    "CHR0033",
+    "CHR0079",
+    "CHR0085"
+   ],
+   "bench_classes": [
+    "Grenadier",
+    "Grenadier",
+    "Melee"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 0,
+   "cash": 690800
+  },
+  {
+   "id": "0f362eddd83c46a9b068cffedf0ec248",
+   "name": "Meteor Mavericks",
+   "color": "Rose",
+   "trim": "Black",
+   "pattern": "stripe",
+   "members": [
+    "CHR0022",
+    "CHR0014",
+    "CHR0019",
+    "CHR0020",
+    "CHR0119"
+   ],
+   "classes": [
+    "Melee",
+    "Healer",
+    "Shock",
+    "Grenadier",
+    "Tank"
+   ],
+   "bench": [
+    "CHR0034",
+    "CHR0058",
+    "CHR0112"
+   ],
+   "bench_classes": [
+    "Assault",
+    "Melee",
+    "Healer"
+   ],
+   "source": "preset",
+   "roles": null,
+   "partners": null,
+   "tier": 0,
+   "cash": 716400
+  }
+ ],
+ "free_agents": [
+  "GAX095",
+  "GAX122",
+  "GAX020",
+  "GAX125",
+  "CHR0049",
+  "GAX129",
+  "CHR0032",
+  "GAX059",
+  "GAX124",
+  "GAX085",
+  "GAX113",
+  "GAX078",
+  "GAX110",
+  "GAX146",
+  "GAX090",
+  "GAX072",
+  "GAX036",
+  "GAX040",
+  "GAX108",
+  "GAX107",
+  "GAX028",
+  "GAX007",
+  "GAX131",
+  "GAX021",
+  "GAX117",
+  "GAX136",
+  "GAX073",
+  "GAX058",
+  "GAX009",
+  "GAX056",
+  "GAX048",
+  "GAX047",
+  "GAX104",
+  "CHR0072",
+  "GAX086",
+  "GAX096",
+  "GAX015",
+  "GAX062",
+  "GAX057",
+  "GAX069",
+  "GAX140",
+  "CHR0024",
+  "GAX126",
+  "GAX037",
+  "GAX027",
+  "GAX100",
+  "GAX147",
+  "GAX010",
+  "GAX082",
+  "GAX137",
+  "GAX133",
+  "CHR0084",
+  "GAX148",
+  "GAX034",
+  "GAX006",
+  "GAX092",
+  "GAX080",
+  "GAX061",
+  "CHR0081",
+  "GAX139",
+  "GAX013",
+  "GAX099",
+  "GAX066",
+  "GAX114",
+  "GAX144",
+  "GAX150",
+  "GAX116",
+  "CHR0102",
+  "GAX038",
+  "GAX017",
+  "GAX064",
+  "GAX014",
+  "GAX019",
+  "GAX074",
+  "GAX065",
+  "GAX089",
+  "GAX026",
+  "GAX060",
+  "GAX102",
+  "GAX025",
+  "GAX132",
+  "GAX127",
+  "GAX044",
+  "GAX030",
+  "GAX118",
+  "GAX081",
+  "GAX046",
+  "GAX106",
+  "GAX120",
+  "GAX043",
+  "GAX033",
+  "CHR0028",
+  "GAX135",
+  "GAX145",
+  "GAX052",
+  "GAX149",
+  "GAX070",
+  "GAX130",
+  "GAX018",
+  "GAX054",
+  "CHR0076",
+  "GAX079",
+  "GAX031",
+  "GAX112",
+  "GAX063",
+  "GAX141",
+  "GAX075",
+  "GAX022",
+  "GAX016",
+  "GAX068",
+  "GAX077",
+  "GAX051",
+  "GAX087",
+  "GAX094",
+  "GAX121",
+  "GAX003",
+  "GAX083",
+  "GAX004",
+  "GAX115",
+  "GAX084",
+  "GAX049",
+  "GAX142",
+  "GAX138",
+  "CHR0053",
+  "GAX111",
+  "GAX032",
+  "GAX088",
+  "GAX001",
+  "GAX097",
+  "GAX041",
+  "GAX103",
+  "GAX143",
+  "GAX050",
+  "GAX011",
+  "GAX128",
+  "CHR0060",
+  "GAX053",
+  "GAX093",
+  "GAX002",
+  "GAX045",
+  "GAX134",
+  "GAX105",
+  "CHR0047",
+  "GAX042",
+  "GAX039"
+ ],
+ "fixtures": [
+  {
+   "matchday": 0,
+   "left": "6a093dd7e9694d8387f66a3c59687aa2",
+   "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "seed": 204781409,
+   "arena": 0,
+   "result": {
+    "winner": null,
+    "points": [
+     4,
+     4
+    ],
+    "survivors": [
+     4,
+     4
+    ],
+    "kills": [
+     11,
+     11
+    ],
+    "damage": [
+     3759.0,
+     3592.1
+    ],
+    "time": 200.79,
+    "map_name": "Crossroads",
+    "played": [
+     [
+      "CHR0038",
+      "CHR0118",
+      "CHR0103",
+      "CHR0056",
+      "CHR0073"
+     ],
+     [
+      "CHR0090",
+      "CHR0065",
+      "CHR0099",
+      "CHR0080",
+      "CHR0094"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 1049.8,
+       "taken": 612,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 37,
+       "hits": 23,
+       "saves": 0,
+       "seconds": 162.4,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0038",
+       "classes": {
+        "Sniper": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 744.9,
+       "taken": 732.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 62,
+       "hits": 31,
+       "saves": 0,
+       "seconds": 141.7,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0118",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 355.2,
+       "taken": 732.5,
+       "healing": 619.9,
+       "blocked": 0,
+       "shots": 91,
+       "hits": 51,
+       "saves": 3,
+       "seconds": 128.6,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0103",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 5,
+       "deaths": 2,
+       "damage": 845.9,
+       "taken": 818.2,
+       "healing": 0,
+       "blocked": 594.5,
+       "shots": 169,
+       "hits": 73,
+       "saves": 0,
+       "seconds": 189.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0056",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 763.2,
+       "taken": 696.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 14,
+       "saves": 0,
+       "seconds": 93.7,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0073",
+       "classes": {
+        "Melee": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 782.8,
+       "taken": 724.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 137,
+       "hits": 76,
+       "saves": 0,
+       "seconds": 144.1,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0090",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 434.2,
+       "taken": 738.7,
+       "healing": 677.3,
+       "blocked": 0,
+       "shots": 108,
+       "hits": 67,
+       "saves": 5,
+       "seconds": 121.4,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0065",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 604.1,
+       "taken": 779.4,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 123,
+       "hits": 54,
+       "saves": 0,
+       "seconds": 115.4,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0099",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 752.5,
+       "taken": 798.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 149,
+       "hits": 69,
+       "saves": 0,
+       "seconds": 173.5,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0080",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 2,
+       "damage": 1018.5,
+       "taken": 717.9,
+       "healing": 0,
+       "blocked": 224.0,
+       "shots": 209,
+       "hits": 92,
+       "saves": 0,
+       "seconds": 181.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0094",
+       "classes": {
+        "Tank": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "draw": 6400,
+     "charisma": 15000
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "draw": 6400,
+     "charisma": 14500
+    }
+   ]
+  },
+  {
+   "matchday": 0,
+   "left": "3bbe92d1446f4633b92733b4ffd661c5",
+   "right": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "seed": 390651075,
+   "arena": 1,
+   "result": {
+    "winner": 0,
+    "points": [
+     6,
+     4
+    ],
+    "survivors": [
+     6,
+     4
+    ],
+    "kills": [
+     11,
+     9
+    ],
+    "damage": [
+     3540.4,
+     4073.2
+    ],
+    "time": 223.75,
+    "map_name": "Twin Moons",
+    "played": [
+     [
+      "CHR0039",
+      "CHR0018",
+      "CHR0121",
+      "CHR0088",
+      "CHR0004"
+     ],
+     [
+      "CHR0111",
+      "CHR0048",
+      "CHR0030",
+      "CHR0077",
+      "CHR0070"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 2,
+       "deaths": 1,
+       "damage": 740.6,
+       "taken": 656.4,
+       "healing": 0,
+       "blocked": 148.1,
+       "shots": 171,
+       "hits": 62,
+       "saves": 0,
+       "seconds": 215.1,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0039",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 698.1,
+       "taken": 822.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 28,
+       "hits": 16,
+       "saves": 0,
+       "seconds": 127.9,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0018",
+       "classes": {
+        "Sniper": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 795.7,
+       "taken": 861.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 16,
+       "saves": 0,
+       "seconds": 144.6,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0121",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 6,
+       "deaths": 1,
+       "damage": 987.5,
+       "taken": 920.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 74,
+       "hits": 37,
+       "saves": 0,
+       "seconds": 223.8,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0088",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 318.5,
+       "taken": 812.4,
+       "healing": 1110.7,
+       "blocked": 0,
+       "shots": 90,
+       "hits": 46,
+       "saves": 8,
+       "seconds": 163.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0004",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 798.2,
+       "taken": 681.8,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 24,
+       "hits": 14,
+       "saves": 0,
+       "seconds": 93.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0111",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 3,
+       "damage": 881.4,
+       "taken": 870.8,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 137,
+       "hits": 85,
+       "saves": 0,
+       "seconds": 113.9,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0048",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 804.4,
+       "taken": 695.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 65,
+       "hits": 33,
+       "saves": 0,
+       "seconds": 116.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0030",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 1221.4,
+       "taken": 549.3,
+       "healing": 0,
+       "blocked": 193.2,
+       "shots": 222,
+       "hits": 111,
+       "saves": 0,
+       "seconds": 223.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0077",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 367.8,
+       "taken": 761.4,
+       "healing": 678.6,
+       "blocked": 0,
+       "shots": 88,
+       "hits": 60,
+       "saves": 5,
+       "seconds": 162.2,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0070",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 18800
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 10700
+    }
+   ]
+  },
+  {
+   "matchday": 0,
+   "left": "0f362eddd83c46a9b068cffedf0ec248",
+   "right": "ded476396d02453fb82d8469c2c110a0",
+   "seed": 12954427,
+   "arena": 2,
+   "result": {
+    "winner": 0,
+    "points": [
+     9,
+     2
+    ],
+    "survivors": [
+     9,
+     2
+    ],
+    "kills": [
+     13,
+     6
+    ],
+    "damage": [
+     4097.4,
+     3850.5
+    ],
+    "time": 206.76,
+    "map_name": "Slalom",
+    "played": [
+     [
+      "CHR0022",
+      "CHR0014",
+      "CHR0019",
+      "CHR0020",
+      "CHR0119"
+     ],
+     [
+      "CHR0023",
+      "CHR0031",
+      "CHR0117",
+      "CHR0061",
+      "CHR0093"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 1084.8,
+       "taken": 829.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 22,
+       "saves": 0,
+       "seconds": 110.5,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0022",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 1,
+       "damage": 419.3,
+       "taken": 872.6,
+       "healing": 1047.9,
+       "blocked": 0,
+       "shots": 112,
+       "hits": 68,
+       "saves": 9,
+       "seconds": 205.8,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0014",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 1,
+       "damage": 901.1,
+       "taken": 848.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 58,
+       "hits": 56,
+       "saves": 0,
+       "seconds": 157.6,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0019",
+       "classes": {
+        "Shock": 3
+       }
+      },
+      {
+       "kills": 5,
+       "deaths": 1,
+       "damage": 865.8,
+       "taken": 729.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 41,
+       "hits": 20,
+       "saves": 0,
+       "seconds": 183.4,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0020",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 1,
+       "damage": 826.4,
+       "taken": 610.4,
+       "healing": 0,
+       "blocked": 173.0,
+       "shots": 169,
+       "hits": 76,
+       "saves": 0,
+       "seconds": 155.5,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0119",
+       "classes": {
+        "Tank": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 940.2,
+       "taken": 977.0,
+       "healing": 0,
+       "blocked": 183.7,
+       "shots": 188,
+       "hits": 88,
+       "saves": 0,
+       "seconds": 185.4,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0023",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 3,
+       "damage": 666.3,
+       "taken": 779.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 43,
+       "hits": 40,
+       "saves": 0,
+       "seconds": 97.5,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0031",
+       "classes": {
+        "Shock": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 1057.0,
+       "taken": 709.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 35,
+       "hits": 21,
+       "saves": 0,
+       "seconds": 151.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0117",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 393.4,
+       "taken": 826.6,
+       "healing": 925.0,
+       "blocked": 0,
+       "shots": 102,
+       "hits": 58,
+       "saves": 5,
+       "seconds": 144.9,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0061",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 793.6,
+       "taken": 881.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 16,
+       "saves": 0,
+       "seconds": 69.6,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0093",
+       "classes": {
+        "Melee": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 10700
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 14500
+    }
+   ]
+  },
+  {
+   "matchday": 0,
+   "left": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "right": "7c2caa77fff349ec9eee587ede3928d4",
+   "seed": 534759049,
+   "arena": 3,
+   "result": {
+    "winner": null,
+    "points": [
+     0,
+     0
+    ],
+    "survivors": [
+     7,
+     7
+    ],
+    "kills": [
+     8,
+     8
+    ],
+    "damage": [
+     4538.6,
+     4672.2
+    ],
+    "time": 360.0,
+    "map_name": "Debris Field",
+    "played": [
+     [
+      "CHR0074",
+      "CHR0122",
+      "CHR0089",
+      "CHR0069",
+      "CHR0104"
+     ],
+     [
+      "CHR0086",
+      "CHR0075",
+      "CHR0096",
+      "CHR0087",
+      "CHR0097"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 894.3,
+       "taken": 1026.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 40,
+       "hits": 19,
+       "saves": 0,
+       "seconds": 198.0,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0074",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 1189.8,
+       "taken": 799.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 59,
+       "hits": 27,
+       "saves": 0,
+       "seconds": 309.4,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0122",
+       "classes": {
+        "Sniper": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 1,
+       "damage": 1078.6,
+       "taken": 1084.9,
+       "healing": 0,
+       "blocked": 687,
+       "shots": 189,
+       "hits": 90,
+       "saves": 0,
+       "seconds": 267.0,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0089",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 0,
+       "damage": 490,
+       "taken": 924.2,
+       "healing": 1339.4,
+       "blocked": 0,
+       "shots": 174,
+       "hits": 70,
+       "saves": 19,
+       "seconds": 360.0,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0069",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 3,
+       "damage": 885.9,
+       "taken": 910.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 55,
+       "hits": 48,
+       "saves": 0,
+       "seconds": 186.1,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0104",
+       "classes": {
+        "Shock": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 1423.6,
+       "taken": 1205.1,
+       "healing": 0,
+       "blocked": 572.7,
+       "shots": 293,
+       "hits": 120,
+       "saves": 0,
+       "seconds": 310.6,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0086",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 1017.7,
+       "taken": 932.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 225,
+       "hits": 85,
+       "saves": 0,
+       "seconds": 228.4,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0075",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 600,
+       "taken": 671.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 108,
+       "hits": 50,
+       "saves": 0,
+       "seconds": 101.2,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0096",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 0,
+       "damage": 579.0,
+       "taken": 968.4,
+       "healing": 1256.4,
+       "blocked": 0,
+       "shots": 176,
+       "hits": 83,
+       "saves": 14,
+       "seconds": 360.0,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0087",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 1051.9,
+       "taken": 761.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 286,
+       "hits": 89,
+       "saves": 0,
+       "seconds": 307.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0097",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "draw": 6400,
+     "charisma": 11800
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "draw": 6400,
+     "charisma": 20900
+    }
+   ]
+  },
+  {
+   "matchday": 0,
+   "left": "17046e75d39b4e0084fcda6fd130ff21",
+   "right": "8a449c1f57bc4ad1be065958c02c2843",
+   "seed": 843503219,
+   "arena": 5,
+   "result": {
+    "winner": 1,
+    "points": [
+     0,
+     6
+    ],
+    "survivors": [
+     0,
+     6
+    ],
+    "kills": [
+     9,
+     15
+    ],
+    "damage": [
+     3144.7,
+     3478.1
+    ],
+    "time": 199.92,
+    "map_name": "Bastion",
+    "played": [
+     [
+      "CHR0083",
+      "CHR0026",
+      "CHR0012",
+      "CHR0064",
+      "CHR0100"
+     ],
+     [
+      "CHR0054",
+      "CHR0107",
+      "CHR0050",
+      "CHR0052",
+      "CHR0055"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 254.0,
+       "taken": 781.4,
+       "healing": 114.8,
+       "blocked": 0,
+       "shots": 46,
+       "hits": 37,
+       "saves": 1,
+       "seconds": 38.8,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0083",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 519.6,
+       "taken": 630.4,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 10,
+       "saves": 0,
+       "seconds": 101.1,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0026",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 648,
+       "taken": 774.1,
+       "healing": 0,
+       "blocked": 400,
+       "shots": 156,
+       "hits": 54,
+       "saves": 0,
+       "seconds": 162.2,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0012",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 3,
+       "damage": 1143.9,
+       "taken": 627,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 36,
+       "hits": 21,
+       "saves": 0,
+       "seconds": 178.6,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0064",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 3,
+       "damage": 579.2,
+       "taken": 693.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 58,
+       "hits": 26,
+       "saves": 0,
+       "seconds": 143.7,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0100",
+       "classes": {
+        "Slinger": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 375.4,
+       "taken": 634.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 63,
+       "hits": 35,
+       "saves": 0,
+       "seconds": 51.8,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0054",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 294.7,
+       "taken": 677.9,
+       "healing": 477.8,
+       "blocked": 0,
+       "shots": 66,
+       "hits": 49,
+       "saves": 2,
+       "seconds": 70.6,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0107",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 1,
+       "damage": 882.4,
+       "taken": 530.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 169,
+       "hits": 78,
+       "saves": 0,
+       "seconds": 179.6,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0050",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 8,
+       "deaths": 1,
+       "damage": 942.7,
+       "taken": 806.4,
+       "healing": 0,
+       "blocked": 233.0,
+       "shots": 163,
+       "hits": 90,
+       "saves": 0,
+       "seconds": 199.3,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0052",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 982.9,
+       "taken": 495.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 187,
+       "hits": 88,
+       "saves": 0,
+       "seconds": 173.7,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0055",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 18800
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 12300
+    }
+   ]
+  },
+  {
+   "matchday": 0,
+   "left": "a813417bfec24a788e4bba0afb91d8d1",
+   "right": "67b9355a0eb140969c67491493a2386f",
+   "seed": 609422401,
+   "arena": 6,
+   "result": {
+    "winner": 1,
+    "points": [
+     3,
+     6
+    ],
+    "survivors": [
+     3,
+     6
+    ],
+    "kills": [
+     9,
+     12
+    ],
+    "damage": [
+     3955.5,
+     3976.3
+    ],
+    "time": 256.12,
+    "map_name": "Switchback",
+    "played": [
+     [
+      "CHR0043",
+      "CHR0042",
+      "CHR0045",
+      "CHR0041",
+      "CHR0044"
+     ],
+     [
+      "CHR0078",
+      "CHR0017",
+      "CHR0016",
+      "CHR0110",
+      "CHR0036"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 4,
+       "deaths": 2,
+       "damage": 1329.1,
+       "taken": 972.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 206,
+       "hits": 113,
+       "saves": 0,
+       "seconds": 224.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0043",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 731.2,
+       "taken": 903.1,
+       "healing": 0,
+       "blocked": 392.7,
+       "shots": 150,
+       "hits": 61,
+       "saves": 0,
+       "seconds": 191.8,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0042",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 2,
+       "damage": 760.2,
+       "taken": 629.8,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 148,
+       "hits": 65,
+       "saves": 0,
+       "seconds": 184.4,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0045",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 427,
+       "taken": 574.0,
+       "healing": 1146.8,
+       "blocked": 0,
+       "shots": 98,
+       "hits": 61,
+       "saves": 10,
+       "seconds": 198.7,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0041",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 708,
+       "taken": 897.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 114,
+       "hits": 59,
+       "saves": 0,
+       "seconds": 120.1,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0044",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 1095.4,
+       "taken": 867.7,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 37,
+       "hits": 23,
+       "saves": 0,
+       "seconds": 166.9,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0078",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 915.9,
+       "taken": 629.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 171,
+       "hits": 78,
+       "saves": 0,
+       "seconds": 184.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0017",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 1,
+       "damage": 406,
+       "taken": 693.6,
+       "healing": 1074.6,
+       "blocked": 0,
+       "shots": 100,
+       "hits": 58,
+       "saves": 5,
+       "seconds": 222.1,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0016",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 7,
+       "deaths": 1,
+       "damage": 1070.0,
+       "taken": 1115,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 84,
+       "hits": 48,
+       "saves": 0,
+       "seconds": 254.4,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0110",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 489.0,
+       "taken": 675.2,
+       "healing": 0,
+       "blocked": 158,
+       "shots": 94,
+       "hits": 41,
+       "saves": 0,
+       "seconds": 106.5,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0036",
+       "classes": {
+        "Tank": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 18200
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 16100
+    }
+   ]
+  },
+  {
+   "matchday": 0,
+   "left": "b6cc0aa06c694c71a0ad5551c353d957",
+   "right": "fdac282f034a46a0883a0d0e2d268e25",
+   "seed": 244900241,
+   "arena": 7,
+   "result": {
+    "winner": 0,
+    "points": [
+     12,
+     0
+    ],
+    "survivors": [
+     12,
+     0
+    ],
+    "kills": [
+     15,
+     3
+    ],
+    "damage": [
+     3842.3,
+     3026.7
+    ],
+    "time": 207.94,
+    "map_name": "Harbour",
+    "played": [
+     [
+      "CHR0067",
+      "CHR0123",
+      "CHR0106",
+      "CHR0091",
+      "CHR0092"
+     ],
+     [
+      "CHR0009",
+      "CHR0066",
+      "CHR0059",
+      "CHR0025",
+      "CHR0109"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 4,
+       "deaths": 0,
+       "damage": 893.5,
+       "taken": 595.7,
+       "healing": 0,
+       "blocked": 195.5,
+       "shots": 209,
+       "hits": 84,
+       "saves": 0,
+       "seconds": 207.9,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0067",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 996.9,
+       "taken": 767.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 164,
+       "hits": 93,
+       "saves": 0,
+       "seconds": 139.6,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0123",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 1,
+       "damage": 858.4,
+       "taken": 544.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 183,
+       "hits": 80,
+       "saves": 0,
+       "seconds": 180.4,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0106",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 741.7,
+       "taken": 622.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 16,
+       "saves": 0,
+       "seconds": 185.6,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0091",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 0,
+       "damage": 351.8,
+       "taken": 496.9,
+       "healing": 949.9,
+       "blocked": 0,
+       "shots": 112,
+       "hits": 53,
+       "saves": 7,
+       "seconds": 207.9,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0092",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 710.4,
+       "taken": 894.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 12,
+       "saves": 0,
+       "seconds": 130.3,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0009",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 320.5,
+       "taken": 768.5,
+       "healing": 565.7,
+       "blocked": 0,
+       "shots": 94,
+       "hits": 51,
+       "saves": 5,
+       "seconds": 115.4,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0066",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 590.4,
+       "taken": 690.9,
+       "healing": 0,
+       "blocked": 321,
+       "shots": 121,
+       "hits": 54,
+       "saves": 0,
+       "seconds": 127.3,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0059",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 3,
+       "damage": 671.4,
+       "taken": 763.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 32,
+       "hits": 16,
+       "saves": 0,
+       "seconds": 149.2,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0025",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 734.0,
+       "taken": 763.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 29,
+       "hits": 16,
+       "saves": 0,
+       "seconds": 140.8,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0109",
+       "classes": {
+        "Sniper": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 7500
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 17100
+    }
+   ]
+  },
+  {
+   "matchday": 0,
+   "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "right": "0fd4c6865bb04b31bc087100de54c7c2",
+   "seed": 572472446,
+   "arena": 8,
+   "result": {
+    "winner": 1,
+    "points": [
+     1,
+     7
+    ],
+    "survivors": [
+     1,
+     7
+    ],
+    "kills": [
+     8,
+     14
+    ],
+    "damage": [
+     3611.3,
+     3999.0
+    ],
+    "time": 217.53,
+    "map_name": "Crossfire",
+    "played": [
+     [
+      "CHR0013",
+      "CHR0005",
+      "CHR0002",
+      "CHR0003",
+      "CHR0021"
+     ],
+     [
+      "CHR0008",
+      "CHR0010",
+      "CHR0101",
+      "CHR0006",
+      "CHR0011"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 746,
+       "taken": 742.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 127,
+       "hits": 63,
+       "saves": 0,
+       "seconds": 106.1,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0013",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 552,
+       "taken": 737.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 70,
+       "hits": 46,
+       "saves": 0,
+       "seconds": 67.9,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0005",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 1044.5,
+       "taken": 800.6,
+       "healing": 0,
+       "blocked": 388,
+       "shots": 222,
+       "hits": 88,
+       "saves": 0,
+       "seconds": 206.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0002",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 5,
+       "deaths": 3,
+       "damage": 967.8,
+       "taken": 845.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 162,
+       "hits": 84,
+       "saves": 0,
+       "seconds": 169.0,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0003",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 301,
+       "taken": 872.7,
+       "healing": 700.6,
+       "blocked": 0,
+       "shots": 75,
+       "hits": 43,
+       "saves": 3,
+       "seconds": 108.2,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0021",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 5,
+       "deaths": 1,
+       "damage": 1099.2,
+       "taken": 772.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 178,
+       "hits": 95,
+       "saves": 0,
+       "seconds": 164.8,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0008",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 467.3,
+       "taken": 804.1,
+       "healing": 905.7,
+       "blocked": 0,
+       "shots": 117,
+       "hits": 68,
+       "saves": 3,
+       "seconds": 176.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0010",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 756,
+       "taken": 607,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 102,
+       "hits": 63,
+       "saves": 0,
+       "seconds": 92.6,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0101",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 1051.0,
+       "taken": 783.7,
+       "healing": 0,
+       "blocked": 417,
+       "shots": 205,
+       "hits": 90,
+       "saves": 0,
+       "seconds": 217.4,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0006",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 625.5,
+       "taken": 644,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 97,
+       "hits": 53,
+       "saves": 0,
+       "seconds": 73.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0011",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 11200
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 15000
+    }
+   ]
+  },
+  {
+   "matchday": 1,
+   "left": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "right": "6a093dd7e9694d8387f66a3c59687aa2",
+   "seed": 741134287,
+   "arena": 1,
+   "result": {
+    "winner": 1,
+    "points": [
+     0,
+     13
+    ],
+    "survivors": [
+     0,
+     13
+    ],
+    "kills": [
+     2,
+     15
+    ],
+    "damage": [
+     2421.4,
+     3394.6
+    ],
+    "time": 138.85,
+    "map_name": "Twin Moons",
+    "played": [
+     [
+      "CHR0111",
+      "CHR0048",
+      "CHR0030",
+      "CHR0077",
+      "CHR0070"
+     ],
+     [
+      "CHR0038",
+      "CHR0118",
+      "CHR0103",
+      "CHR0098",
+      "CHR0073"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 486.2,
+       "taken": 676.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 18,
+       "hits": 12,
+       "saves": 0,
+       "seconds": 80.5,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0111",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 658.2,
+       "taken": 648.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 112,
+       "hits": 64,
+       "saves": 0,
+       "seconds": 79.2,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0048",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 493.2,
+       "taken": 666.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 33,
+       "hits": 20,
+       "saves": 0,
+       "seconds": 64.6,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0030",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 613.7,
+       "taken": 715.8,
+       "healing": 0,
+       "blocked": 390.1,
+       "shots": 118,
+       "hits": 56,
+       "saves": 0,
+       "seconds": 125.5,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0077",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 170.1,
+       "taken": 770.0,
+       "healing": 48.0,
+       "blocked": 0,
+       "shots": 40,
+       "hits": 27,
+       "saves": 0,
+       "seconds": 35.4,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0070",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 4,
+       "deaths": 0,
+       "damage": 629.9,
+       "taken": 387.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 24,
+       "hits": 14,
+       "saves": 0,
+       "seconds": 138.8,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0038",
+       "classes": {
+        "Sniper": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 1,
+       "damage": 616.0,
+       "taken": 542.4,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 56,
+       "hits": 27,
+       "saves": 0,
+       "seconds": 127.5,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0118",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 1,
+       "damage": 254.2,
+       "taken": 456.6,
+       "healing": 816.8,
+       "blocked": 0,
+       "shots": 74,
+       "hits": 37,
+       "saves": 4,
+       "seconds": 112.6,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0103",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 0,
+       "damage": 795.9,
+       "taken": 434.2,
+       "healing": 0,
+       "blocked": 31.1,
+       "shots": 125,
+       "hits": 69,
+       "saves": 0,
+       "seconds": 138.8,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0098",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 6,
+       "deaths": 0,
+       "damage": 1098.6,
+       "taken": 600.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 22,
+       "saves": 0,
+       "seconds": 138.8,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0073",
+       "classes": {
+        "Melee": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 10700
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 15000
+    }
+   ]
+  },
+  {
+   "matchday": 1,
+   "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "right": "ded476396d02453fb82d8469c2c110a0",
+   "seed": 872405376,
+   "arena": 2,
+   "result": {
+    "winner": 1,
+    "points": [
+     3,
+     4
+    ],
+    "survivors": [
+     3,
+     4
+    ],
+    "kills": [
+     11,
+     12
+    ],
+    "damage": [
+     3193.6,
+     3328.5
+    ],
+    "time": 228.74,
+    "map_name": "Slalom",
+    "played": [
+     [
+      "CHR0090",
+      "CHR0065",
+      "CHR0099",
+      "CHR0080",
+      "CHR0094"
+     ],
+     [
+      "CHR0023",
+      "CHR0031",
+      "CHR0117",
+      "CHR0061",
+      "CHR0093"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 4,
+       "deaths": 2,
+       "damage": 639.3,
+       "taken": 454.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 147,
+       "hits": 60,
+       "saves": 0,
+       "seconds": 129.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0090",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 235.9,
+       "taken": 721.8,
+       "healing": 281.3,
+       "blocked": 0,
+       "shots": 53,
+       "hits": 37,
+       "saves": 0,
+       "seconds": 68.0,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0065",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 2,
+       "damage": 656.5,
+       "taken": 689.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 101,
+       "hits": 60,
+       "saves": 0,
+       "seconds": 121.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0099",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 3,
+       "damage": 849.3,
+       "taken": 813.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 148,
+       "hits": 75,
+       "saves": 0,
+       "seconds": 133.0,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0080",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 812.6,
+       "taken": 649.8,
+       "healing": 0,
+       "blocked": 138.3,
+       "shots": 167,
+       "hits": 77,
+       "saves": 0,
+       "seconds": 141.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0094",
+       "classes": {
+        "Tank": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 744,
+       "taken": 656.7,
+       "healing": 0,
+       "blocked": 300,
+       "shots": 147,
+       "hits": 62,
+       "saves": 0,
+       "seconds": 148.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0023",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 5,
+       "deaths": 2,
+       "damage": 682.9,
+       "taken": 683.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 44,
+       "hits": 39,
+       "saves": 0,
+       "seconds": 167.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0031",
+       "classes": {
+        "Shock": 3
+       }
+      },
+      {
+       "kills": 5,
+       "deaths": 2,
+       "damage": 1031.0,
+       "taken": 646.4,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 39,
+       "hits": 18,
+       "saves": 0,
+       "seconds": 194.8,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0117",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 168,
+       "taken": 641.4,
+       "healing": 157.3,
+       "blocked": 0,
+       "shots": 38,
+       "hits": 24,
+       "saves": 0,
+       "seconds": 32.1,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0061",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 702.6,
+       "taken": 618.4,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 13,
+       "saves": 0,
+       "seconds": 158.8,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0093",
+       "classes": {
+        "Melee": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 14500
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 14500
+    }
+   ]
+  },
+  {
+   "matchday": 1,
+   "left": "3bbe92d1446f4633b92733b4ffd661c5",
+   "right": "7c2caa77fff349ec9eee587ede3928d4",
+   "seed": 216694309,
+   "arena": 3,
+   "result": {
+    "winner": 1,
+    "points": [
+     3,
+     4
+    ],
+    "survivors": [
+     3,
+     4
+    ],
+    "kills": [
+     11,
+     12
+    ],
+    "damage": [
+     3810.6,
+     4277.7
+    ],
+    "time": 285.04,
+    "map_name": "Debris Field",
+    "played": [
+     [
+      "CHR0039",
+      "CHR0018",
+      "CHR0121",
+      "CHR0088",
+      "CHR0004"
+     ],
+     [
+      "CHR0086",
+      "CHR0075",
+      "CHR0113",
+      "CHR0087",
+      "CHR0097"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 899.9,
+       "taken": 908.3,
+       "healing": 0,
+       "blocked": 127,
+       "shots": 196,
+       "hits": 76,
+       "saves": 0,
+       "seconds": 196.8,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0039",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 943.2,
+       "taken": 934.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 40,
+       "hits": 22,
+       "saves": 0,
+       "seconds": 191.2,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0018",
+       "classes": {
+        "Sniper": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 687.2,
+       "taken": 732.4,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 13,
+       "saves": 0,
+       "seconds": 90.4,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0121",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 3,
+       "damage": 804.5,
+       "taken": 920.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 73,
+       "hits": 30,
+       "saves": 0,
+       "seconds": 215.0,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0088",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 475.8,
+       "taken": 781.6,
+       "healing": 1141.3,
+       "blocked": 0,
+       "shots": 135,
+       "hits": 69,
+       "saves": 4,
+       "seconds": 225.2,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0004",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 865.3,
+       "taken": 831.9,
+       "healing": 0,
+       "blocked": 178.3,
+       "shots": 198,
+       "hits": 80,
+       "saves": 0,
+       "seconds": 206.4,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0086",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 843.2,
+       "taken": 674.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 151,
+       "hits": 76,
+       "saves": 0,
+       "seconds": 121.8,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0075",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 3,
+       "damage": 955.4,
+       "taken": 705.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 145,
+       "hits": 86,
+       "saves": 0,
+       "seconds": 135.4,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0113",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 320.1,
+       "taken": 886.6,
+       "healing": 417.6,
+       "blocked": 0,
+       "shots": 84,
+       "hits": 50,
+       "saves": 2,
+       "seconds": 108.7,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0087",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 1293.7,
+       "taken": 712.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 268,
+       "hits": 117,
+       "saves": 0,
+       "seconds": 284.6,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0097",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 18800
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 20900
+    }
+   ]
+  },
+  {
+   "matchday": 1,
+   "left": "0f362eddd83c46a9b068cffedf0ec248",
+   "right": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "seed": 770098469,
+   "arena": 5,
+   "result": {
+    "winner": 0,
+    "points": [
+     9,
+     3
+    ],
+    "survivors": [
+     9,
+     3
+    ],
+    "kills": [
+     12,
+     6
+    ],
+    "damage": [
+     3507.5,
+     2773.9
+    ],
+    "time": 153.26,
+    "map_name": "Bastion",
+    "played": [
+     [
+      "CHR0022",
+      "CHR0014",
+      "CHR0019",
+      "CHR0020",
+      "CHR0119"
+     ],
+     [
+      "CHR0079",
+      "CHR0122",
+      "CHR0089",
+      "CHR0069",
+      "CHR0104"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 5,
+       "deaths": 1,
+       "damage": 853.6,
+       "taken": 689.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 18,
+       "saves": 0,
+       "seconds": 112.9,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0022",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 1,
+       "damage": 252,
+       "taken": 566.7,
+       "healing": 599.5,
+       "blocked": 0,
+       "shots": 61,
+       "hits": 36,
+       "saves": 2,
+       "seconds": 109.2,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0014",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 638.6,
+       "taken": 531.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 40,
+       "hits": 36,
+       "saves": 0,
+       "seconds": 71.6,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0019",
+       "classes": {
+        "Shock": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 1,
+       "damage": 1009.1,
+       "taken": 562.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 33,
+       "hits": 20,
+       "saves": 0,
+       "seconds": 152.6,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0020",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 6,
+       "deaths": 1,
+       "damage": 754.2,
+       "taken": 474.7,
+       "healing": 0,
+       "blocked": 138.2,
+       "shots": 139,
+       "hits": 66,
+       "saves": 0,
+       "seconds": 141.5,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0119",
+       "classes": {
+        "Tank": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 385.5,
+       "taken": 767.7,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 20,
+       "hits": 9,
+       "saves": 0,
+       "seconds": 70.5,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0079",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 710.6,
+       "taken": 642.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 31,
+       "hits": 18,
+       "saves": 0,
+       "seconds": 127.8,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0122",
+       "classes": {
+        "Sniper": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 718.2,
+       "taken": 604.4,
+       "healing": 0,
+       "blocked": 105.2,
+       "shots": 155,
+       "hits": 64,
+       "saves": 0,
+       "seconds": 143.5,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0089",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 290.5,
+       "taken": 639.6,
+       "healing": 638.8,
+       "blocked": 0,
+       "shots": 82,
+       "hits": 46,
+       "saves": 2,
+       "seconds": 125.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0069",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 3,
+       "damage": 669.1,
+       "taken": 888.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 41,
+       "hits": 40,
+       "saves": 0,
+       "seconds": 87.4,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0104",
+       "classes": {
+        "Shock": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 10700
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 11800
+    }
+   ]
+  },
+  {
+   "matchday": 1,
+   "left": "67b9355a0eb140969c67491493a2386f",
+   "right": "17046e75d39b4e0084fcda6fd130ff21",
+   "seed": 527649896,
+   "arena": 6,
+   "result": {
+    "winner": 0,
+    "points": [
+     5,
+     3
+    ],
+    "survivors": [
+     7,
+     4
+    ],
+    "kills": [
+     11,
+     8
+    ],
+    "damage": [
+     4315.2,
+     3786.8
+    ],
+    "time": 286.85,
+    "map_name": "Switchback",
+    "played": [
+     [
+      "CHR0078",
+      "CHR0017",
+      "CHR0016",
+      "CHR0110",
+      "CHR0036"
+     ],
+     [
+      "CHR0083",
+      "CHR0026",
+      "CHR0012",
+      "CHR0064",
+      "CHR0100"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 2,
+       "deaths": 1,
+       "damage": 1103.8,
+       "taken": 789.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 41,
+       "hits": 22,
+       "saves": 0,
+       "seconds": 237.5,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0078",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 563.4,
+       "taken": 708.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 126,
+       "hits": 54,
+       "saves": 0,
+       "seconds": 162.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0017",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 1,
+       "damage": 327.3,
+       "taken": 727.5,
+       "healing": 1154.2,
+       "blocked": 0,
+       "shots": 89,
+       "hits": 51,
+       "saves": 8,
+       "seconds": 249.4,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0016",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 1262.5,
+       "taken": 833.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 83,
+       "hits": 49,
+       "saves": 0,
+       "seconds": 231.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0110",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 1058.2,
+       "taken": 759.2,
+       "healing": 0,
+       "blocked": 211.7,
+       "shots": 204,
+       "hits": 94,
+       "saves": 0,
+       "seconds": 274.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0036",
+       "classes": {
+        "Tank": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 489.7,
+       "taken": 771.1,
+       "healing": 1139.6,
+       "blocked": 0,
+       "shots": 118,
+       "hits": 70,
+       "saves": 8,
+       "seconds": 206.8,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0083",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 237.3,
+       "taken": 741.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 5,
+       "saves": 0,
+       "seconds": 48.1,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0026",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 1046.4,
+       "taken": 1059.2,
+       "healing": 0,
+       "blocked": 296.0,
+       "shots": 197,
+       "hits": 89,
+       "saves": 0,
+       "seconds": 235.2,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0012",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 1161.1,
+       "taken": 685.4,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 42,
+       "hits": 22,
+       "saves": 0,
+       "seconds": 199.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0064",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 852.3,
+       "taken": 1110.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 64,
+       "hits": 30,
+       "saves": 0,
+       "seconds": 193.1,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0100",
+       "classes": {
+        "Slinger": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 16100
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 18800
+    }
+   ]
+  },
+  {
+   "matchday": 1,
+   "left": "8a449c1f57bc4ad1be065958c02c2843",
+   "right": "fdac282f034a46a0883a0d0e2d268e25",
+   "seed": 114046018,
+   "arena": 7,
+   "result": {
+    "winner": 1,
+    "points": [
+     0,
+     12
+    ],
+    "survivors": [
+     0,
+     12
+    ],
+    "kills": [
+     3,
+     15
+    ],
+    "damage": [
+     2646.6,
+     3737.3
+    ],
+    "time": 201.4,
+    "map_name": "Harbour",
+    "played": [
+     [
+      "CHR0054",
+      "CHR0107",
+      "CHR0050",
+      "CHR0052",
+      "CHR0055"
+     ],
+     [
+      "CHR0009",
+      "CHR0066",
+      "CHR0059",
+      "CHR0025",
+      "CHR0109"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 387.6,
+       "taken": 659.7,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 83,
+       "hits": 38,
+       "saves": 0,
+       "seconds": 64.6,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0054",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 272.1,
+       "taken": 759.3,
+       "healing": 473.2,
+       "blocked": 0,
+       "shots": 69,
+       "hits": 44,
+       "saves": 1,
+       "seconds": 101.6,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0107",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 846.4,
+       "taken": 818.7,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 171,
+       "hits": 77,
+       "saves": 0,
+       "seconds": 164.6,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0050",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 575.3,
+       "taken": 737.3,
+       "healing": 0,
+       "blocked": 353.5,
+       "shots": 122,
+       "hits": 54,
+       "saves": 0,
+       "seconds": 122.9,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0052",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 565.2,
+       "taken": 762.5,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 92,
+       "hits": 54,
+       "saves": 0,
+       "seconds": 109.2,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0055",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 852.3,
+       "taken": 755.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 15,
+       "saves": 0,
+       "seconds": 149.6,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0009",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 1,
+       "damage": 252.8,
+       "taken": 366,
+       "healing": 773.4,
+       "blocked": 0,
+       "shots": 64,
+       "hits": 38,
+       "saves": 1,
+       "seconds": 140.3,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0066",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 6,
+       "deaths": 0,
+       "damage": 701.7,
+       "taken": 496,
+       "healing": 0,
+       "blocked": 91,
+       "shots": 149,
+       "hits": 61,
+       "saves": 0,
+       "seconds": 201.4,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0059",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 0,
+       "damage": 974.9,
+       "taken": 537.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 34,
+       "hits": 22,
+       "saves": 0,
+       "seconds": 201.4,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0025",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 0,
+       "damage": 955.6,
+       "taken": 512,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 35,
+       "hits": 21,
+       "saves": 0,
+       "seconds": 201.4,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0109",
+       "classes": {
+        "Sniper": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 12300
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 17100
+    }
+   ]
+  },
+  {
+   "matchday": 1,
+   "left": "a813417bfec24a788e4bba0afb91d8d1",
+   "right": "0fd4c6865bb04b31bc087100de54c7c2",
+   "seed": 252542009,
+   "arena": 8,
+   "result": {
+    "winner": 1,
+    "points": [
+     3,
+     8
+    ],
+    "survivors": [
+     3,
+     8
+    ],
+    "kills": [
+     7,
+     12
+    ],
+    "damage": [
+     3500.3,
+     4126.0
+    ],
+    "time": 206.67,
+    "map_name": "Crossfire",
+    "played": [
+     [
+      "CHR0043",
+      "CHR0042",
+      "CHR0045",
+      "CHR0041",
+      "CHR0044"
+     ],
+     [
+      "CHR0008",
+      "GAX076",
+      "CHR0101",
+      "CHR0006",
+      "CHR0011"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 4,
+       "deaths": 2,
+       "damage": 855.6,
+       "taken": 1001.4,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 143,
+       "hits": 73,
+       "saves": 0,
+       "seconds": 115.5,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0043",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 735,
+       "taken": 831.8,
+       "healing": 0,
+       "blocked": 462,
+       "shots": 170,
+       "hits": 62,
+       "saves": 0,
+       "seconds": 195.7,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0042",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 629,
+       "taken": 685.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 100,
+       "hits": 53,
+       "saves": 0,
+       "seconds": 80.1,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0045",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 500.7,
+       "taken": 836.0,
+       "healing": 958.0,
+       "blocked": 0,
+       "shots": 127,
+       "hits": 72,
+       "saves": 7,
+       "seconds": 187.2,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0041",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 780,
+       "taken": 771.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 151,
+       "hits": 65,
+       "saves": 0,
+       "seconds": 185.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0044",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 3,
+       "deaths": 1,
+       "damage": 1192.8,
+       "taken": 767.7,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 205,
+       "hits": 102,
+       "saves": 0,
+       "seconds": 203.1,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0008",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 422.6,
+       "taken": 845.0,
+       "healing": 663.6,
+       "blocked": 0,
+       "shots": 102,
+       "hits": 61,
+       "saves": 4,
+       "seconds": 144.5,
+       "rounds": 3,
+       "survived": 1,
+       "id": "GAX076",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 710.2,
+       "taken": 685.6,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 155,
+       "hits": 60,
+       "saves": 0,
+       "seconds": 152.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0101",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 702.9,
+       "taken": 570,
+       "healing": 0,
+       "blocked": 186,
+       "shots": 161,
+       "hits": 61,
+       "saves": 0,
+       "seconds": 174.3,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0006",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 1,
+       "damage": 1097.5,
+       "taken": 632,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 215,
+       "hits": 93,
+       "saves": 0,
+       "seconds": 206.2,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0011",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 18200
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 12900
+    }
+   ]
+  },
+  {
+   "matchday": 1,
+   "left": "b6cc0aa06c694c71a0ad5551c353d957",
+   "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "seed": 786360215,
+   "arena": 9,
+   "result": {
+    "winner": 1,
+    "points": [
+     0,
+     11
+    ],
+    "survivors": [
+     0,
+     11
+    ],
+    "kills": [
+     4,
+     15
+    ],
+    "damage": [
+     3351.7,
+     3964.5
+    ],
+    "time": 218.33,
+    "map_name": "Shatterbelt",
+    "played": [
+     [
+      "CHR0067",
+      "CHR0123",
+      "CHR0106",
+      "CHR0091",
+      "CHR0092"
+     ],
+     [
+      "CHR0013",
+      "CHR0005",
+      "CHR0002",
+      "CHR0003",
+      "CHR0021"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 653.1,
+       "taken": 954.3,
+       "healing": 0,
+       "blocked": 472,
+       "shots": 97,
+       "hits": 55,
+       "saves": 0,
+       "seconds": 158.0,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0067",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 3,
+       "damage": 931.3,
+       "taken": 737.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 138,
+       "hits": 78,
+       "saves": 0,
+       "seconds": 164.8,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0123",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 3,
+       "damage": 882.1,
+       "taken": 686.8,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 131,
+       "hits": 74,
+       "saves": 0,
+       "seconds": 130.8,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0106",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 647.2,
+       "taken": 829.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 14,
+       "saves": 0,
+       "seconds": 116.9,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0091",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 238,
+       "taken": 755.7,
+       "healing": 607.9,
+       "blocked": 0,
+       "shots": 56,
+       "hits": 34,
+       "saves": 6,
+       "seconds": 69.6,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0092",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 4,
+       "deaths": 0,
+       "damage": 1081.1,
+       "taken": 804.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 204,
+       "hits": 101,
+       "saves": 0,
+       "seconds": 218.3,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0013",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 691.2,
+       "taken": 877.7,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 102,
+       "hits": 60,
+       "saves": 0,
+       "seconds": 108.2,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0005",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 1,
+       "damage": 839.3,
+       "taken": 545.8,
+       "healing": 0,
+       "blocked": 74,
+       "shots": 167,
+       "hits": 80,
+       "saves": 0,
+       "seconds": 195.0,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0002",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 1,
+       "damage": 1012.9,
+       "taken": 711.7,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 181,
+       "hits": 96,
+       "saves": 0,
+       "seconds": 172.7,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0003",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 0,
+       "damage": 340.0,
+       "taken": 412.3,
+       "healing": 1286.9,
+       "blocked": 0,
+       "shots": 111,
+       "hits": 56,
+       "saves": 6,
+       "seconds": 218.3,
+       "rounds": 3,
+       "survived": 3,
+       "id": "CHR0021",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 7500
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 11200
+    }
+   ]
+  },
+  {
+   "matchday": 2,
+   "left": "6a093dd7e9694d8387f66a3c59687aa2",
+   "right": "ded476396d02453fb82d8469c2c110a0",
+   "seed": 250400361,
+   "arena": 2,
+   "result": {
+    "winner": 0,
+    "points": [
+     9,
+     5
+    ],
+    "survivors": [
+     9,
+     5
+    ],
+    "kills": [
+     10,
+     6
+    ],
+    "damage": [
+     3467.1,
+     3176.6
+    ],
+    "time": 142.29,
+    "map_name": "Slalom",
+    "played": [
+     [
+      "CHR0038",
+      "CHR0118",
+      "CHR0103",
+      "CHR0098",
+      "CHR0073"
+     ],
+     [
+      "CHR0023",
+      "CHR0031",
+      "CHR0117",
+      "CHR0061",
+      "CHR0093"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 3,
+       "deaths": 1,
+       "damage": 553.8,
+       "taken": 466.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 27,
+       "hits": 14,
+       "saves": 0,
+       "seconds": 121.0,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0038",
+       "classes": {
+        "Sniper": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 1,
+       "damage": 589.0,
+       "taken": 835.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 45,
+       "hits": 26,
+       "saves": 0,
+       "seconds": 102.3,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0118",
+       "classes": {
+        "Slinger": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 2,
+       "damage": 277.9,
+       "taken": 571.7,
+       "healing": 763.7,
+       "blocked": 0,
+       "shots": 65,
+       "hits": 43,
+       "saves": 4,
+       "seconds": 100.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0103",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 1,
+       "damage": 960.6,
+       "taken": 636.7,
+       "healing": 0,
+       "blocked": 186.4,
+       "shots": 165,
+       "hits": 85,
+       "saves": 0,
+       "seconds": 138.7,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0098",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 3,
+       "deaths": 1,
+       "damage": 1085.8,
+       "taken": 666.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 20,
+       "saves": 0,
+       "seconds": 141.8,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0073",
+       "classes": {
+        "Melee": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 883.9,
+       "taken": 752.4,
+       "healing": 0,
+       "blocked": 297.7,
+       "shots": 157,
+       "hits": 81,
+       "saves": 0,
+       "seconds": 138.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0023",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 481.5,
+       "taken": 725.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 27,
+       "hits": 27,
+       "saves": 0,
+       "seconds": 84.0,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0031",
+       "classes": {
+        "Shock": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 609.4,
+       "taken": 647.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 32,
+       "hits": 14,
+       "saves": 0,
+       "seconds": 140.1,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0117",
+       "classes": {
+        "Grenadier": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 335.1,
+       "taken": 713.0,
+       "healing": 448.7,
+       "blocked": 0,
+       "shots": 77,
+       "hits": 52,
+       "saves": 4,
+       "seconds": 99.9,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0061",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 866.7,
+       "taken": 679.9,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 15,
+       "saves": 0,
+       "seconds": 99.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0093",
+       "classes": {
+        "Melee": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 0,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "win": 17100,
+     "charisma": 15000
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "charisma": 14500
+    }
+   ]
+  },
+  {
+   "matchday": 2,
+   "left": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "right": "7c2caa77fff349ec9eee587ede3928d4",
+   "seed": 521123521,
+   "arena": 3,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 2,
+   "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "right": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "seed": 224421879,
+   "arena": 5,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 2,
+   "left": "3bbe92d1446f4633b92733b4ffd661c5",
+   "right": "0f362eddd83c46a9b068cffedf0ec248",
+   "seed": 785403390,
+   "arena": 6,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 2,
+   "left": "17046e75d39b4e0084fcda6fd130ff21",
+   "right": "fdac282f034a46a0883a0d0e2d268e25",
+   "seed": 808207290,
+   "arena": 7,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 2,
+   "left": "67b9355a0eb140969c67491493a2386f",
+   "right": "0fd4c6865bb04b31bc087100de54c7c2",
+   "seed": 256559304,
+   "arena": 8,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 2,
+   "left": "8a449c1f57bc4ad1be065958c02c2843",
+   "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "seed": 391691164,
+   "arena": 9,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 2,
+   "left": "a813417bfec24a788e4bba0afb91d8d1",
+   "right": "b6cc0aa06c694c71a0ad5551c353d957",
+   "seed": 514046952,
+   "arena": 0,
+   "result": {
+    "winner": null,
+    "points": [
+     4,
+     4
+    ],
+    "survivors": [
+     7,
+     6
+    ],
+    "kills": [
+     9,
+     8
+    ],
+    "damage": [
+     4056.7,
+     3751.8
+    ],
+    "time": 276.99,
+    "map_name": "Crossroads",
+    "played": [
+     [
+      "CHR0043",
+      "CHR0042",
+      "CHR0045",
+      "CHR0041",
+      "CHR0044"
+     ],
+     [
+      "CHR0067",
+      "CHR0123",
+      "CHR0106",
+      "CHR0091",
+      "CHR0092"
+     ]
+    ],
+    "stats": [
+     [
+      {
+       "kills": 0,
+       "deaths": 3,
+       "damage": 919.2,
+       "taken": 1010.2,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 169,
+       "hits": 85,
+       "saves": 0,
+       "seconds": 165.2,
+       "rounds": 3,
+       "survived": 0,
+       "id": "CHR0043",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 1,
+       "damage": 745.2,
+       "taken": 530.9,
+       "healing": 0,
+       "blocked": 224.1,
+       "shots": 208,
+       "hits": 71,
+       "saves": 0,
+       "seconds": 251.7,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0042",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 4,
+       "deaths": 2,
+       "damage": 971.3,
+       "taken": 641.7,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 205,
+       "hits": 91,
+       "saves": 0,
+       "seconds": 222.7,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0045",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 1,
+       "damage": 449.4,
+       "taken": 823.8,
+       "healing": 1162.2,
+       "blocked": 0,
+       "shots": 114,
+       "hits": 69,
+       "saves": 7,
+       "seconds": 237.2,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0041",
+       "classes": {
+        "Healer": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 1,
+       "damage": 971.6,
+       "taken": 745.3,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 233,
+       "hits": 93,
+       "saves": 0,
+       "seconds": 231.4,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0044",
+       "classes": {
+        "Assault": 3
+       }
+      }
+     ],
+     [
+      {
+       "kills": 3,
+       "deaths": 2,
+       "damage": 937.4,
+       "taken": 889.2,
+       "healing": 0,
+       "blocked": 401,
+       "shots": 196,
+       "hits": 80,
+       "saves": 0,
+       "seconds": 169.5,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0067",
+       "classes": {
+        "Tank": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 917.0,
+       "taken": 762.1,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 167,
+       "hits": 77,
+       "saves": 0,
+       "seconds": 160.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0123",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 2,
+       "deaths": 2,
+       "damage": 666,
+       "taken": 603,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 103,
+       "hits": 57,
+       "saves": 0,
+       "seconds": 88.8,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0106",
+       "classes": {
+        "Assault": 3
+       }
+      },
+      {
+       "kills": 1,
+       "deaths": 2,
+       "damage": 713.4,
+       "taken": 1033.0,
+       "healing": 0,
+       "blocked": 0,
+       "shots": 0,
+       "hits": 15,
+       "saves": 0,
+       "seconds": 131.3,
+       "rounds": 3,
+       "survived": 1,
+       "id": "CHR0091",
+       "classes": {
+        "Melee": 3
+       }
+      },
+      {
+       "kills": 0,
+       "deaths": 1,
+       "damage": 518,
+       "taken": 769.5,
+       "healing": 1175.2,
+       "blocked": 0,
+       "shots": 167,
+       "hits": 74,
+       "saves": 5,
+       "seconds": 277.0,
+       "rounds": 3,
+       "survived": 2,
+       "id": "CHR0092",
+       "classes": {
+        "Healer": 3
+       }
+      }
+     ]
+    ]
+   },
+   "tier": 1,
+   "income": [
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "draw": 6400,
+     "charisma": 18200
+    },
+    {
+     "share": 64300,
+     "tickets": 16100,
+     "draw": 6400,
+     "charisma": 7500
+    }
+   ]
+  },
+  {
+   "matchday": 3,
+   "left": "7c2caa77fff349ec9eee587ede3928d4",
+   "right": "6a093dd7e9694d8387f66a3c59687aa2",
+   "seed": 727303959,
+   "arena": 3,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 3,
+   "left": "ded476396d02453fb82d8469c2c110a0",
+   "right": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "seed": 152273479,
+   "arena": 5,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 3,
+   "left": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "right": "0f362eddd83c46a9b068cffedf0ec248",
+   "seed": 986431853,
+   "arena": 6,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 3,
+   "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "right": "3bbe92d1446f4633b92733b4ffd661c5",
+   "seed": 17347714,
+   "arena": 7,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 3,
+   "left": "0fd4c6865bb04b31bc087100de54c7c2",
+   "right": "17046e75d39b4e0084fcda6fd130ff21",
+   "seed": 323978253,
+   "arena": 8,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 3,
+   "left": "fdac282f034a46a0883a0d0e2d268e25",
+   "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "seed": 229304472,
+   "arena": 9,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 3,
+   "left": "67b9355a0eb140969c67491493a2386f",
+   "right": "b6cc0aa06c694c71a0ad5551c353d957",
+   "seed": 8006021,
+   "arena": 0,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 3,
+   "left": "8a449c1f57bc4ad1be065958c02c2843",
+   "right": "a813417bfec24a788e4bba0afb91d8d1",
+   "seed": 152457868,
+   "arena": 1,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 4,
+   "left": "6a093dd7e9694d8387f66a3c59687aa2",
+   "right": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "seed": 383747989,
+   "arena": 5,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 4,
+   "left": "7c2caa77fff349ec9eee587ede3928d4",
+   "right": "0f362eddd83c46a9b068cffedf0ec248",
+   "seed": 884090300,
+   "arena": 6,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 4,
+   "left": "ded476396d02453fb82d8469c2c110a0",
+   "right": "3bbe92d1446f4633b92733b4ffd661c5",
+   "seed": 232251554,
+   "arena": 7,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 4,
+   "left": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "seed": 453831647,
+   "arena": 8,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 4,
+   "left": "17046e75d39b4e0084fcda6fd130ff21",
+   "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "seed": 698749393,
+   "arena": 9,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 4,
+   "left": "0fd4c6865bb04b31bc087100de54c7c2",
+   "right": "b6cc0aa06c694c71a0ad5551c353d957",
+   "seed": 642191117,
+   "arena": 0,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 4,
+   "left": "fdac282f034a46a0883a0d0e2d268e25",
+   "right": "a813417bfec24a788e4bba0afb91d8d1",
+   "seed": 657949528,
+   "arena": 1,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 4,
+   "left": "67b9355a0eb140969c67491493a2386f",
+   "right": "8a449c1f57bc4ad1be065958c02c2843",
+   "seed": 276760438,
+   "arena": 2,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 5,
+   "left": "0f362eddd83c46a9b068cffedf0ec248",
+   "right": "6a093dd7e9694d8387f66a3c59687aa2",
+   "seed": 431158779,
+   "arena": 6,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 5,
+   "left": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "right": "3bbe92d1446f4633b92733b4ffd661c5",
+   "seed": 748075117,
+   "arena": 7,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 5,
+   "left": "7c2caa77fff349ec9eee587ede3928d4",
+   "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "seed": 395890336,
+   "arena": 8,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 5,
+   "left": "ded476396d02453fb82d8469c2c110a0",
+   "right": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "seed": 955458749,
+   "arena": 9,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 5,
+   "left": "b6cc0aa06c694c71a0ad5551c353d957",
+   "right": "17046e75d39b4e0084fcda6fd130ff21",
+   "seed": 55851439,
+   "arena": 0,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 5,
+   "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "right": "a813417bfec24a788e4bba0afb91d8d1",
+   "seed": 43577204,
+   "arena": 1,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 5,
+   "left": "0fd4c6865bb04b31bc087100de54c7c2",
+   "right": "8a449c1f57bc4ad1be065958c02c2843",
+   "seed": 815469049,
+   "arena": 2,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 5,
+   "left": "fdac282f034a46a0883a0d0e2d268e25",
+   "right": "67b9355a0eb140969c67491493a2386f",
+   "seed": 141216662,
+   "arena": 3,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 6,
+   "left": "6a093dd7e9694d8387f66a3c59687aa2",
+   "right": "3bbe92d1446f4633b92733b4ffd661c5",
+   "seed": 972925717,
+   "arena": 7,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 6,
+   "left": "0f362eddd83c46a9b068cffedf0ec248",
+   "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "seed": 318287061,
+   "arena": 8,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 6,
+   "left": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "right": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "seed": 517105138,
+   "arena": 9,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 6,
+   "left": "7c2caa77fff349ec9eee587ede3928d4",
+   "right": "ded476396d02453fb82d8469c2c110a0",
+   "seed": 961400696,
+   "arena": 0,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 6,
+   "left": "17046e75d39b4e0084fcda6fd130ff21",
+   "right": "a813417bfec24a788e4bba0afb91d8d1",
+   "seed": 413705,
+   "arena": 1,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 6,
+   "left": "b6cc0aa06c694c71a0ad5551c353d957",
+   "right": "8a449c1f57bc4ad1be065958c02c2843",
+   "seed": 905298137,
+   "arena": 2,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 6,
+   "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "right": "67b9355a0eb140969c67491493a2386f",
+   "seed": 99085434,
+   "arena": 3,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 6,
+   "left": "0fd4c6865bb04b31bc087100de54c7c2",
+   "right": "fdac282f034a46a0883a0d0e2d268e25",
+   "seed": 513384080,
+   "arena": 5,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 7,
+   "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "right": "6a093dd7e9694d8387f66a3c59687aa2",
+   "seed": 4587161,
+   "arena": 8,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 7,
+   "left": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "right": "3bbe92d1446f4633b92733b4ffd661c5",
+   "seed": 695307072,
+   "arena": 9,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 7,
+   "left": "ded476396d02453fb82d8469c2c110a0",
+   "right": "0f362eddd83c46a9b068cffedf0ec248",
+   "seed": 88920423,
+   "arena": 0,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 7,
+   "left": "7c2caa77fff349ec9eee587ede3928d4",
+   "right": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "seed": 20485178,
+   "arena": 1,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 7,
+   "left": "8a449c1f57bc4ad1be065958c02c2843",
+   "right": "17046e75d39b4e0084fcda6fd130ff21",
+   "seed": 932659953,
+   "arena": 2,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 7,
+   "left": "67b9355a0eb140969c67491493a2386f",
+   "right": "a813417bfec24a788e4bba0afb91d8d1",
+   "seed": 354862303,
+   "arena": 3,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 7,
+   "left": "fdac282f034a46a0883a0d0e2d268e25",
+   "right": "b6cc0aa06c694c71a0ad5551c353d957",
+   "seed": 474688421,
+   "arena": 5,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 7,
+   "left": "0fd4c6865bb04b31bc087100de54c7c2",
+   "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "seed": 787840551,
+   "arena": 6,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 8,
+   "left": "6a093dd7e9694d8387f66a3c59687aa2",
+   "right": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "seed": 297418556,
+   "arena": 9,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 8,
+   "left": "ded476396d02453fb82d8469c2c110a0",
+   "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "seed": 505234277,
+   "arena": 0,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 8,
+   "left": "7c2caa77fff349ec9eee587ede3928d4",
+   "right": "3bbe92d1446f4633b92733b4ffd661c5",
+   "seed": 689884735,
+   "arena": 1,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 8,
+   "left": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "right": "0f362eddd83c46a9b068cffedf0ec248",
+   "seed": 743045773,
+   "arena": 2,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 8,
+   "left": "17046e75d39b4e0084fcda6fd130ff21",
+   "right": "67b9355a0eb140969c67491493a2386f",
+   "seed": 78908212,
+   "arena": 3,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 8,
+   "left": "fdac282f034a46a0883a0d0e2d268e25",
+   "right": "8a449c1f57bc4ad1be065958c02c2843",
+   "seed": 878190600,
+   "arena": 5,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 8,
+   "left": "0fd4c6865bb04b31bc087100de54c7c2",
+   "right": "a813417bfec24a788e4bba0afb91d8d1",
+   "seed": 566627167,
+   "arena": 6,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 8,
+   "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "right": "b6cc0aa06c694c71a0ad5551c353d957",
+   "seed": 27270152,
+   "arena": 7,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 9,
+   "left": "ded476396d02453fb82d8469c2c110a0",
+   "right": "6a093dd7e9694d8387f66a3c59687aa2",
+   "seed": 868804281,
+   "arena": 0,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 9,
+   "left": "7c2caa77fff349ec9eee587ede3928d4",
+   "right": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "seed": 418074765,
+   "arena": 1,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 9,
+   "left": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "seed": 950127720,
+   "arena": 2,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 9,
+   "left": "0f362eddd83c46a9b068cffedf0ec248",
+   "right": "3bbe92d1446f4633b92733b4ffd661c5",
+   "seed": 839021473,
+   "arena": 3,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 9,
+   "left": "fdac282f034a46a0883a0d0e2d268e25",
+   "right": "17046e75d39b4e0084fcda6fd130ff21",
+   "seed": 243013612,
+   "arena": 5,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 9,
+   "left": "0fd4c6865bb04b31bc087100de54c7c2",
+   "right": "67b9355a0eb140969c67491493a2386f",
+   "seed": 9315003,
+   "arena": 6,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 9,
+   "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "right": "8a449c1f57bc4ad1be065958c02c2843",
+   "seed": 391661440,
+   "arena": 7,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 9,
+   "left": "b6cc0aa06c694c71a0ad5551c353d957",
+   "right": "a813417bfec24a788e4bba0afb91d8d1",
+   "seed": 473602941,
+   "arena": 8,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 10,
+   "left": "6a093dd7e9694d8387f66a3c59687aa2",
+   "right": "7c2caa77fff349ec9eee587ede3928d4",
+   "seed": 238162537,
+   "arena": 1,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 10,
+   "left": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "right": "ded476396d02453fb82d8469c2c110a0",
+   "seed": 307810555,
+   "arena": 2,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 10,
+   "left": "0f362eddd83c46a9b068cffedf0ec248",
+   "right": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "seed": 653870517,
+   "arena": 3,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 10,
+   "left": "3bbe92d1446f4633b92733b4ffd661c5",
+   "right": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "seed": 824698543,
+   "arena": 5,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 10,
+   "left": "17046e75d39b4e0084fcda6fd130ff21",
+   "right": "0fd4c6865bb04b31bc087100de54c7c2",
+   "seed": 568788023,
+   "arena": 6,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 10,
+   "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "right": "fdac282f034a46a0883a0d0e2d268e25",
+   "seed": 898701660,
+   "arena": 7,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 10,
+   "left": "b6cc0aa06c694c71a0ad5551c353d957",
+   "right": "67b9355a0eb140969c67491493a2386f",
+   "seed": 151290045,
+   "arena": 8,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 10,
+   "left": "a813417bfec24a788e4bba0afb91d8d1",
+   "right": "8a449c1f57bc4ad1be065958c02c2843",
+   "seed": 331678142,
+   "arena": 9,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 11,
+   "left": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "right": "6a093dd7e9694d8387f66a3c59687aa2",
+   "seed": 304281795,
+   "arena": 2,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 11,
+   "left": "0f362eddd83c46a9b068cffedf0ec248",
+   "right": "7c2caa77fff349ec9eee587ede3928d4",
+   "seed": 361941377,
+   "arena": 3,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 11,
+   "left": "3bbe92d1446f4633b92733b4ffd661c5",
+   "right": "ded476396d02453fb82d8469c2c110a0",
+   "seed": 821218758,
+   "arena": 5,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 11,
+   "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "right": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "seed": 619571877,
+   "arena": 6,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 11,
+   "left": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "right": "17046e75d39b4e0084fcda6fd130ff21",
+   "seed": 465798747,
+   "arena": 7,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 11,
+   "left": "b6cc0aa06c694c71a0ad5551c353d957",
+   "right": "0fd4c6865bb04b31bc087100de54c7c2",
+   "seed": 102095300,
+   "arena": 8,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 11,
+   "left": "a813417bfec24a788e4bba0afb91d8d1",
+   "right": "fdac282f034a46a0883a0d0e2d268e25",
+   "seed": 545955000,
+   "arena": 9,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 11,
+   "left": "8a449c1f57bc4ad1be065958c02c2843",
+   "right": "67b9355a0eb140969c67491493a2386f",
+   "seed": 482257769,
+   "arena": 0,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 12,
+   "left": "6a093dd7e9694d8387f66a3c59687aa2",
+   "right": "0f362eddd83c46a9b068cffedf0ec248",
+   "seed": 943887265,
+   "arena": 3,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 12,
+   "left": "3bbe92d1446f4633b92733b4ffd661c5",
+   "right": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "seed": 332088447,
+   "arena": 5,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 12,
+   "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "right": "7c2caa77fff349ec9eee587ede3928d4",
+   "seed": 11965179,
+   "arena": 6,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 12,
+   "left": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "right": "ded476396d02453fb82d8469c2c110a0",
+   "seed": 917044902,
+   "arena": 7,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 12,
+   "left": "17046e75d39b4e0084fcda6fd130ff21",
+   "right": "b6cc0aa06c694c71a0ad5551c353d957",
+   "seed": 992558254,
+   "arena": 8,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 12,
+   "left": "a813417bfec24a788e4bba0afb91d8d1",
+   "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "seed": 306628742,
+   "arena": 9,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 12,
+   "left": "8a449c1f57bc4ad1be065958c02c2843",
+   "right": "0fd4c6865bb04b31bc087100de54c7c2",
+   "seed": 262761083,
+   "arena": 0,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 12,
+   "left": "67b9355a0eb140969c67491493a2386f",
+   "right": "fdac282f034a46a0883a0d0e2d268e25",
+   "seed": 763350850,
+   "arena": 1,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 13,
+   "left": "3bbe92d1446f4633b92733b4ffd661c5",
+   "right": "6a093dd7e9694d8387f66a3c59687aa2",
+   "seed": 370467650,
+   "arena": 5,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 13,
+   "left": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "right": "0f362eddd83c46a9b068cffedf0ec248",
+   "seed": 387132306,
+   "arena": 6,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 13,
+   "left": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "right": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "seed": 933624451,
+   "arena": 7,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 13,
+   "left": "ded476396d02453fb82d8469c2c110a0",
+   "right": "7c2caa77fff349ec9eee587ede3928d4",
+   "seed": 525924189,
+   "arena": 8,
+   "result": null,
+   "tier": 0
+  },
+  {
+   "matchday": 13,
+   "left": "a813417bfec24a788e4bba0afb91d8d1",
+   "right": "17046e75d39b4e0084fcda6fd130ff21",
+   "seed": 977502207,
+   "arena": 9,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 13,
+   "left": "8a449c1f57bc4ad1be065958c02c2843",
+   "right": "b6cc0aa06c694c71a0ad5551c353d957",
+   "seed": 434895735,
+   "arena": 0,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 13,
+   "left": "67b9355a0eb140969c67491493a2386f",
+   "right": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "seed": 633190654,
+   "arena": 1,
+   "result": null,
+   "tier": 1
+  },
+  {
+   "matchday": 13,
+   "left": "fdac282f034a46a0883a0d0e2d268e25",
+   "right": "0fd4c6865bb04b31bc087100de54c7c2",
+   "seed": 366506973,
+   "arena": 2,
+   "result": null,
+   "tier": 1
+  }
+ ],
+ "history": [],
+ "phase": "season",
+ "contracts": {
+  "CHR0013": {
+   "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "until": 1,
+   "fee": 66000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0005": {
+   "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "until": 3,
+   "fee": 54000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0002": {
+   "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "until": 3,
+   "fee": 63000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0003": {
+   "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "until": 4,
+   "fee": 58000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0021": {
+   "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "until": 3,
+   "fee": 80000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "GAX067": {
+   "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "until": 3,
+   "fee": 71000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "GAX029": {
+   "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "until": 2,
+   "fee": 153000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "GAX119": {
+   "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+   "until": 2,
+   "fee": 289000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0008": {
+   "club": "0fd4c6865bb04b31bc087100de54c7c2",
+   "until": 1,
+   "fee": 102000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0010": {
+   "club": "0fd4c6865bb04b31bc087100de54c7c2",
+   "until": 1,
+   "fee": 191000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0101": {
+   "club": "0fd4c6865bb04b31bc087100de54c7c2",
+   "until": 4,
+   "fee": 61000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0006": {
+   "club": "0fd4c6865bb04b31bc087100de54c7c2",
+   "until": 2,
+   "fee": 291000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0011": {
+   "club": "0fd4c6865bb04b31bc087100de54c7c2",
+   "until": 3,
+   "fee": 107000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "GAX098": {
+   "club": "0fd4c6865bb04b31bc087100de54c7c2",
+   "until": 4,
+   "fee": 89000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "GAX101": {
+   "club": "0fd4c6865bb04b31bc087100de54c7c2",
+   "until": 3,
+   "fee": 67000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "GAX076": {
+   "club": "0fd4c6865bb04b31bc087100de54c7c2",
+   "until": 1,
+   "fee": 199000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0043": {
+   "club": "a813417bfec24a788e4bba0afb91d8d1",
+   "until": 2,
+   "fee": 189000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0042": {
+   "club": "a813417bfec24a788e4bba0afb91d8d1",
+   "until": 4,
+   "fee": 12000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0045": {
+   "club": "a813417bfec24a788e4bba0afb91d8d1",
+   "until": 3,
+   "fee": 93000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0041": {
+   "club": "a813417bfec24a788e4bba0afb91d8d1",
+   "until": 1,
+   "fee": 202000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0044": {
+   "club": "a813417bfec24a788e4bba0afb91d8d1",
+   "until": 2,
+   "fee": 155000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "GAX035": {
+   "club": "a813417bfec24a788e4bba0afb91d8d1",
+   "until": 3,
+   "fee": 131000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "GAX005": {
+   "club": "a813417bfec24a788e4bba0afb91d8d1",
+   "until": 4,
+   "fee": 39000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "GAX055": {
+   "club": "a813417bfec24a788e4bba0afb91d8d1",
+   "until": 1,
+   "fee": 91000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0086": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "until": 4,
+   "fee": 155000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0075": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "until": 3,
+   "fee": 154000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0096": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "until": 3,
+   "fee": 106000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0087": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "until": 4,
+   "fee": 170000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0097": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "until": 2,
+   "fee": 141000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0113": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "until": 3,
+   "fee": 204000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "GAX024": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "until": 4,
+   "fee": 63000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "GAX023": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "until": 3,
+   "fee": 110000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0054": {
+   "club": "8a449c1f57bc4ad1be065958c02c2843",
+   "until": 1,
+   "fee": 49000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0107": {
+   "club": "8a449c1f57bc4ad1be065958c02c2843",
+   "until": 3,
+   "fee": 83000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0050": {
+   "club": "8a449c1f57bc4ad1be065958c02c2843",
+   "until": 2,
+   "fee": 108000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0052": {
+   "club": "8a449c1f57bc4ad1be065958c02c2843",
+   "until": 2,
+   "fee": 260000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0055": {
+   "club": "8a449c1f57bc4ad1be065958c02c2843",
+   "until": 1,
+   "fee": 73000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "GAX071": {
+   "club": "8a449c1f57bc4ad1be065958c02c2843",
+   "until": 2,
+   "fee": 65000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "GAX123": {
+   "club": "8a449c1f57bc4ad1be065958c02c2843",
+   "until": 4,
+   "fee": 89000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "GAX109": {
+   "club": "8a449c1f57bc4ad1be065958c02c2843",
+   "until": 1,
+   "fee": 114000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0090": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "until": 1,
+   "fee": 63000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0065": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "until": 2,
+   "fee": 199000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0099": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "until": 3,
+   "fee": 89000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0080": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "until": 4,
+   "fee": 119000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0094": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "until": 1,
+   "fee": 149000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "GAX008": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "until": 4,
+   "fee": 75000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "GAX091": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "until": 4,
+   "fee": 113000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "GAX012": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "until": 1,
+   "fee": 98000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0023": {
+   "club": "ded476396d02453fb82d8469c2c110a0",
+   "until": 2,
+   "fee": 137000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0031": {
+   "club": "ded476396d02453fb82d8469c2c110a0",
+   "until": 3,
+   "fee": 111000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0117": {
+   "club": "ded476396d02453fb82d8469c2c110a0",
+   "until": 1,
+   "fee": 242000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0061": {
+   "club": "ded476396d02453fb82d8469c2c110a0",
+   "until": 3,
+   "fee": 99000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0093": {
+   "club": "ded476396d02453fb82d8469c2c110a0",
+   "until": 1,
+   "fee": 172000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0062": {
+   "club": "ded476396d02453fb82d8469c2c110a0",
+   "until": 1,
+   "fee": 126000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0051": {
+   "club": "ded476396d02453fb82d8469c2c110a0",
+   "until": 3,
+   "fee": 76000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0116": {
+   "club": "ded476396d02453fb82d8469c2c110a0",
+   "until": 4,
+   "fee": 143000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0009": {
+   "club": "fdac282f034a46a0883a0d0e2d268e25",
+   "until": 2,
+   "fee": 109000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0066": {
+   "club": "fdac282f034a46a0883a0d0e2d268e25",
+   "until": 2,
+   "fee": 65000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0059": {
+   "club": "fdac282f034a46a0883a0d0e2d268e25",
+   "until": 2,
+   "fee": 168000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0025": {
+   "club": "fdac282f034a46a0883a0d0e2d268e25",
+   "until": 1,
+   "fee": 107000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0109": {
+   "club": "fdac282f034a46a0883a0d0e2d268e25",
+   "until": 3,
+   "fee": 92000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0115": {
+   "club": "fdac282f034a46a0883a0d0e2d268e25",
+   "until": 1,
+   "fee": 223000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0015": {
+   "club": "fdac282f034a46a0883a0d0e2d268e25",
+   "until": 3,
+   "fee": 68000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0120": {
+   "club": "fdac282f034a46a0883a0d0e2d268e25",
+   "until": 2,
+   "fee": 224000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0067": {
+   "club": "b6cc0aa06c694c71a0ad5551c353d957",
+   "until": 4,
+   "fee": 191000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0123": {
+   "club": "b6cc0aa06c694c71a0ad5551c353d957",
+   "until": 1,
+   "fee": 99000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0106": {
+   "club": "b6cc0aa06c694c71a0ad5551c353d957",
+   "until": 4,
+   "fee": 73000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0091": {
+   "club": "b6cc0aa06c694c71a0ad5551c353d957",
+   "until": 1,
+   "fee": 46000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0092": {
+   "club": "b6cc0aa06c694c71a0ad5551c353d957",
+   "until": 4,
+   "fee": 146000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0095": {
+   "club": "b6cc0aa06c694c71a0ad5551c353d957",
+   "until": 2,
+   "fee": 244000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0007": {
+   "club": "b6cc0aa06c694c71a0ad5551c353d957",
+   "until": 2,
+   "fee": 121000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0114": {
+   "club": "b6cc0aa06c694c71a0ad5551c353d957",
+   "until": 3,
+   "fee": 101000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0111": {
+   "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "until": 2,
+   "fee": 121000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0048": {
+   "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "until": 2,
+   "fee": 64000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0030": {
+   "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "until": 1,
+   "fee": 57000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0077": {
+   "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "until": 2,
+   "fee": 217000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0070": {
+   "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "until": 4,
+   "fee": 94000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0057": {
+   "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "until": 3,
+   "fee": 114000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0029": {
+   "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "until": 3,
+   "fee": 96000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0063": {
+   "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+   "until": 1,
+   "fee": 121000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0078": {
+   "club": "67b9355a0eb140969c67491493a2386f",
+   "until": 3,
+   "fee": 185000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0017": {
+   "club": "67b9355a0eb140969c67491493a2386f",
+   "until": 2,
+   "fee": 60000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0016": {
+   "club": "67b9355a0eb140969c67491493a2386f",
+   "until": 2,
+   "fee": 72000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0110": {
+   "club": "67b9355a0eb140969c67491493a2386f",
+   "until": 1,
+   "fee": 133000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0036": {
+   "club": "67b9355a0eb140969c67491493a2386f",
+   "until": 1,
+   "fee": 85000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0027": {
+   "club": "67b9355a0eb140969c67491493a2386f",
+   "until": 2,
+   "fee": 183000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0046": {
+   "club": "67b9355a0eb140969c67491493a2386f",
+   "until": 3,
+   "fee": 76000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0040": {
+   "club": "67b9355a0eb140969c67491493a2386f",
+   "until": 3,
+   "fee": 107000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0083": {
+   "club": "17046e75d39b4e0084fcda6fd130ff21",
+   "until": 1,
+   "fee": 115000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0026": {
+   "club": "17046e75d39b4e0084fcda6fd130ff21",
+   "until": 3,
+   "fee": 81000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0012": {
+   "club": "17046e75d39b4e0084fcda6fd130ff21",
+   "until": 4,
+   "fee": 186000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0064": {
+   "club": "17046e75d39b4e0084fcda6fd130ff21",
+   "until": 3,
+   "fee": 97000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0100": {
+   "club": "17046e75d39b4e0084fcda6fd130ff21",
+   "until": 2,
+   "fee": 133000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0001": {
+   "club": "17046e75d39b4e0084fcda6fd130ff21",
+   "until": 1,
+   "fee": 250000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0071": {
+   "club": "17046e75d39b4e0084fcda6fd130ff21",
+   "until": 2,
+   "fee": 79000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0108": {
+   "club": "17046e75d39b4e0084fcda6fd130ff21",
+   "until": 4,
+   "fee": 93000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0038": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "until": 2,
+   "fee": 83000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0118": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "until": 1,
+   "fee": 256000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0103": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "until": 3,
+   "fee": 53000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0056": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "until": 4,
+   "fee": 141000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0073": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "until": 2,
+   "fee": 169000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0082": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "until": 1,
+   "fee": 142000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0037": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "until": 3,
+   "fee": 126000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0098": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "until": 4,
+   "fee": 156000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0039": {
+   "club": "3bbe92d1446f4633b92733b4ffd661c5",
+   "until": 2,
+   "fee": 139000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0018": {
+   "club": "3bbe92d1446f4633b92733b4ffd661c5",
+   "until": 1,
+   "fee": 64000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0121": {
+   "club": "3bbe92d1446f4633b92733b4ffd661c5",
+   "until": 1,
+   "fee": 132000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0088": {
+   "club": "3bbe92d1446f4633b92733b4ffd661c5",
+   "until": 3,
+   "fee": 220000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0004": {
+   "club": "3bbe92d1446f4633b92733b4ffd661c5",
+   "until": 3,
+   "fee": 189000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0068": {
+   "club": "3bbe92d1446f4633b92733b4ffd661c5",
+   "until": 4,
+   "fee": 135000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0105": {
+   "club": "3bbe92d1446f4633b92733b4ffd661c5",
+   "until": 4,
+   "fee": 110000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0035": {
+   "club": "3bbe92d1446f4633b92733b4ffd661c5",
+   "until": 2,
+   "fee": 54000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0074": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "until": 3,
+   "fee": 167000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0122": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "until": 2,
+   "fee": 173000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0089": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "until": 1,
+   "fee": 52000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0069": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "until": 1,
+   "fee": 115000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0104": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "until": 1,
+   "fee": 169000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0033": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "until": 4,
+   "fee": 107000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0079": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "until": 1,
+   "fee": 231000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0085": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "until": 2,
+   "fee": 150000,
+   "paid": 1,
+   "seasons": 2
+  },
+  "CHR0022": {
+   "club": "0f362eddd83c46a9b068cffedf0ec248",
+   "until": 1,
+   "fee": 54000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0014": {
+   "club": "0f362eddd83c46a9b068cffedf0ec248",
+   "until": 4,
+   "fee": 118000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0019": {
+   "club": "0f362eddd83c46a9b068cffedf0ec248",
+   "until": 3,
+   "fee": 36000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0020": {
+   "club": "0f362eddd83c46a9b068cffedf0ec248",
+   "until": 3,
+   "fee": 141000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0119": {
+   "club": "0f362eddd83c46a9b068cffedf0ec248",
+   "until": 3,
+   "fee": 90000,
+   "paid": 1,
+   "seasons": 3
+  },
+  "CHR0034": {
+   "club": "0f362eddd83c46a9b068cffedf0ec248",
+   "until": 1,
+   "fee": 172000,
+   "paid": 1,
+   "seasons": 1
+  },
+  "CHR0058": {
+   "club": "0f362eddd83c46a9b068cffedf0ec248",
+   "until": 4,
+   "fee": 83000,
+   "paid": 1,
+   "seasons": 4
+  },
+  "CHR0112": {
+   "club": "0f362eddd83c46a9b068cffedf0ec248",
+   "until": 2,
+   "fee": 175000,
+   "paid": 1,
+   "seasons": 2
+  }
+ },
+ "ledger": [
+  {
+   "season": 1,
+   "matchday": 0,
+   "kind": "match",
+   "amount": 112500,
+   "note": "vs Meme Nigz",
+   "parts": {
+    "share": 64300,
+    "tickets": 16100,
+    "win": 17100,
+    "charisma": 15000
+   }
+  },
+  {
+   "season": 1,
+   "matchday": 1,
+   "kind": "match",
+   "amount": 110400,
+   "note": "vs Greeks",
+   "parts": {
+    "share": 64300,
+    "tickets": 16100,
+    "win": 17100,
+    "charisma": 12900
+   }
+  }
+ ],
+ "stats": {
+  "1": {
+   "CHR0039": {
+    "kills": 4,
+    "deaths": 3,
+    "damage": 1640.5,
+    "taken": 1564.7,
+    "healing": 0,
+    "blocked": 275.1,
+    "shots": 367,
+    "hits": 138,
+    "saves": 0,
+    "seconds": 411.9,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "3bbe92d1446f4633b92733b4ffd661c5"
+   },
+   "CHR0018": {
+    "kills": 4,
+    "deaths": 5,
+    "damage": 1641.3,
+    "taken": 1757.0,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 68,
+    "hits": 38,
+    "saves": 0,
+    "seconds": 319.1,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Sniper": 6
+    },
+    "club": "3bbe92d1446f4633b92733b4ffd661c5"
+   },
+   "CHR0121": {
+    "kills": 2,
+    "deaths": 5,
+    "damage": 1482.9,
+    "taken": 1594.0,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 0,
+    "hits": 29,
+    "saves": 0,
+    "seconds": 235.0,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Melee": 6
+    },
+    "club": "3bbe92d1446f4633b92733b4ffd661c5"
+   },
+   "CHR0088": {
+    "kills": 9,
+    "deaths": 4,
+    "damage": 1792.0,
+    "taken": 1841.1,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 147,
+    "hits": 67,
+    "saves": 0,
+    "seconds": 438.8,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Slinger": 6
+    },
+    "club": "3bbe92d1446f4633b92733b4ffd661c5"
+   },
+   "CHR0004": {
+    "kills": 3,
+    "deaths": 4,
+    "damage": 794.3,
+    "taken": 1594.0,
+    "healing": 2252.0,
+    "blocked": 0,
+    "shots": 225,
+    "hits": 115,
+    "saves": 12,
+    "seconds": 389.1,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "3bbe92d1446f4633b92733b4ffd661c5"
+   },
+   "CHR0111": {
+    "kills": 1,
+    "deaths": 5,
+    "damage": 1284.4,
+    "taken": 1358.0,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 42,
+    "hits": 26,
+    "saves": 0,
+    "seconds": 173.5,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Grenadier": 6
+    },
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7"
+   },
+   "CHR0048": {
+    "kills": 4,
+    "deaths": 6,
+    "damage": 1539.6,
+    "taken": 1518.8,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 249,
+    "hits": 149,
+    "saves": 0,
+    "seconds": 193.1,
+    "rounds": 6,
+    "survived": 0,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7"
+   },
+   "CHR0030": {
+    "kills": 1,
+    "deaths": 5,
+    "damage": 1297.6,
+    "taken": 1361.9,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 98,
+    "hits": 53,
+    "saves": 0,
+    "seconds": 181.5,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Slinger": 6
+    },
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7"
+   },
+   "CHR0077": {
+    "kills": 3,
+    "deaths": 5,
+    "damage": 1835.1,
+    "taken": 1265.1,
+    "healing": 0,
+    "blocked": 583.3,
+    "shots": 340,
+    "hits": 167,
+    "saves": 0,
+    "seconds": 348.8,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7"
+   },
+   "CHR0070": {
+    "kills": 2,
+    "deaths": 5,
+    "damage": 537.9,
+    "taken": 1531.4,
+    "healing": 726.6,
+    "blocked": 0,
+    "shots": 128,
+    "hits": 87,
+    "saves": 5,
+    "seconds": 197.6,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7"
+   },
+   "CHR0022": {
+    "kills": 7,
+    "deaths": 3,
+    "damage": 1938.4,
+    "taken": 1518.7,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 0,
+    "hits": 40,
+    "saves": 0,
+    "seconds": 223.4,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Melee": 6
+    },
+    "club": "0f362eddd83c46a9b068cffedf0ec248"
+   },
+   "CHR0014": {
+    "kills": 3,
+    "deaths": 2,
+    "damage": 671.3,
+    "taken": 1439.3,
+    "healing": 1647.4,
+    "blocked": 0,
+    "shots": 173,
+    "hits": 104,
+    "saves": 11,
+    "seconds": 315.0,
+    "rounds": 6,
+    "survived": 4,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "0f362eddd83c46a9b068cffedf0ec248"
+   },
+   "CHR0019": {
+    "kills": 2,
+    "deaths": 3,
+    "damage": 1539.7,
+    "taken": 1380.1,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 98,
+    "hits": 92,
+    "saves": 0,
+    "seconds": 229.2,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Shock": 6
+    },
+    "club": "0f362eddd83c46a9b068cffedf0ec248"
+   },
+   "CHR0020": {
+    "kills": 6,
+    "deaths": 2,
+    "damage": 1874.9,
+    "taken": 1291.8,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 74,
+    "hits": 40,
+    "saves": 0,
+    "seconds": 336.0,
+    "rounds": 6,
+    "survived": 4,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Grenadier": 6
+    },
+    "club": "0f362eddd83c46a9b068cffedf0ec248"
+   },
+   "CHR0119": {
+    "kills": 7,
+    "deaths": 2,
+    "damage": 1580.6,
+    "taken": 1085.1,
+    "healing": 0,
+    "blocked": 311.2,
+    "shots": 308,
+    "hits": 142,
+    "saves": 0,
+    "seconds": 297.0,
+    "rounds": 6,
+    "survived": 4,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "0f362eddd83c46a9b068cffedf0ec248"
+   },
+   "CHR0023": {
+    "kills": 4,
+    "deaths": 6,
+    "damage": 2568.1,
+    "taken": 2386.1,
+    "healing": 0,
+    "blocked": 781.4,
+    "shots": 492,
+    "hits": 231,
+    "saves": 0,
+    "seconds": 472.3,
+    "rounds": 9,
+    "survived": 3,
+    "matches": 3,
+    "won": 1,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Tank": 9
+    },
+    "club": "ded476396d02453fb82d8469c2c110a0"
+   },
+   "CHR0031": {
+    "kills": 8,
+    "deaths": 7,
+    "damage": 1830.7,
+    "taken": 2188.3,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 114,
+    "hits": 106,
+    "saves": 0,
+    "seconds": 348.5,
+    "rounds": 9,
+    "survived": 2,
+    "matches": 3,
+    "won": 1,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Shock": 9
+    },
+    "club": "ded476396d02453fb82d8469c2c110a0"
+   },
+   "CHR0117": {
+    "kills": 6,
+    "deaths": 6,
+    "damage": 2697.4,
+    "taken": 2003.3,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 106,
+    "hits": 53,
+    "saves": 0,
+    "seconds": 485.9,
+    "rounds": 9,
+    "survived": 3,
+    "matches": 3,
+    "won": 1,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Grenadier": 9
+    },
+    "club": "ded476396d02453fb82d8469c2c110a0"
+   },
+   "CHR0061": {
+    "kills": 1,
+    "deaths": 8,
+    "damage": 896.5,
+    "taken": 2181.0,
+    "healing": 1531.0,
+    "blocked": 0,
+    "shots": 217,
+    "hits": 134,
+    "saves": 9,
+    "seconds": 276.9,
+    "rounds": 9,
+    "survived": 1,
+    "matches": 3,
+    "won": 1,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Healer": 9
+    },
+    "club": "ded476396d02453fb82d8469c2c110a0"
+   },
+   "CHR0093": {
+    "kills": 5,
+    "deaths": 7,
+    "damage": 2362.9,
+    "taken": 2180.2,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 0,
+    "hits": 44,
+    "saves": 0,
+    "seconds": 327.7,
+    "rounds": 9,
+    "survived": 2,
+    "matches": 3,
+    "won": 1,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Melee": 9
+    },
+    "club": "ded476396d02453fb82d8469c2c110a0"
+   },
+   "CHR0038": {
+    "kills": 10,
+    "deaths": 3,
+    "damage": 2233.5,
+    "taken": 1465.7,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 88,
+    "hits": 51,
+    "saves": 0,
+    "seconds": 422.2,
+    "rounds": 9,
+    "survived": 6,
+    "matches": 3,
+    "won": 2,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Sniper": 9
+    },
+    "club": "6a093dd7e9694d8387f66a3c59687aa2"
+   },
+   "CHR0118": {
+    "kills": 3,
+    "deaths": 4,
+    "damage": 1949.9,
+    "taken": 2110.3,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 163,
+    "hits": 84,
+    "saves": 0,
+    "seconds": 371.5,
+    "rounds": 9,
+    "survived": 5,
+    "matches": 3,
+    "won": 2,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Slinger": 9
+    },
+    "club": "6a093dd7e9694d8387f66a3c59687aa2"
+   },
+   "CHR0103": {
+    "kills": 2,
+    "deaths": 5,
+    "damage": 887.3,
+    "taken": 1760.8,
+    "healing": 2200.4,
+    "blocked": 0,
+    "shots": 230,
+    "hits": 131,
+    "saves": 11,
+    "seconds": 341.5,
+    "rounds": 9,
+    "survived": 4,
+    "matches": 3,
+    "won": 2,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Healer": 9
+    },
+    "club": "6a093dd7e9694d8387f66a3c59687aa2"
+   },
+   "CHR0056": {
+    "kills": 5,
+    "deaths": 2,
+    "damage": 845.9,
+    "taken": 818.2,
+    "healing": 0,
+    "blocked": 594.5,
+    "shots": 169,
+    "hits": 73,
+    "saves": 0,
+    "seconds": 189.0,
+    "rounds": 3,
+    "survived": 1,
+    "matches": 1,
+    "won": 0,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Tank": 3
+    },
+    "club": "6a093dd7e9694d8387f66a3c59687aa2"
+   },
+   "CHR0073": {
+    "kills": 10,
+    "deaths": 4,
+    "damage": 2947.6,
+    "taken": 1963.9,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 0,
+    "hits": 56,
+    "saves": 0,
+    "seconds": 374.3,
+    "rounds": 9,
+    "survived": 5,
+    "matches": 3,
+    "won": 2,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Melee": 9
+    },
+    "club": "6a093dd7e9694d8387f66a3c59687aa2"
+   },
+   "CHR0090": {
+    "kills": 6,
+    "deaths": 4,
+    "damage": 1422.1,
+    "taken": 1178.9,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 284,
+    "hits": 136,
+    "saves": 0,
+    "seconds": 273.1,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff"
+   },
+   "CHR0065": {
+    "kills": 1,
+    "deaths": 6,
+    "damage": 670.1,
+    "taken": 1460.5,
+    "healing": 958.6,
+    "blocked": 0,
+    "shots": 161,
+    "hits": 104,
+    "saves": 5,
+    "seconds": 189.4,
+    "rounds": 6,
+    "survived": 0,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff"
+   },
+   "CHR0099": {
+    "kills": 6,
+    "deaths": 4,
+    "damage": 1260.6,
+    "taken": 1468.7,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 224,
+    "hits": 114,
+    "saves": 0,
+    "seconds": 237.3,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff"
+   },
+   "CHR0080": {
+    "kills": 4,
+    "deaths": 5,
+    "damage": 1601.8,
+    "taken": 1611.7,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 297,
+    "hits": 144,
+    "saves": 0,
+    "seconds": 306.5,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff"
+   },
+   "CHR0094": {
+    "kills": 5,
+    "deaths": 4,
+    "damage": 1831.1,
+    "taken": 1367.7,
+    "healing": 0,
+    "blocked": 362.3,
+    "shots": 376,
+    "hits": 169,
+    "saves": 0,
+    "seconds": 322.3,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff"
+   },
+   "CHR0074": {
+    "kills": 1,
+    "deaths": 3,
+    "damage": 894.3,
+    "taken": 1026.1,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 40,
+    "hits": 19,
+    "saves": 0,
+    "seconds": 198.0,
+    "rounds": 3,
+    "survived": 0,
+    "matches": 1,
+    "won": 0,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Grenadier": 3
+    },
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c"
+   },
+   "CHR0122": {
+    "kills": 6,
+    "deaths": 3,
+    "damage": 1900.4,
+    "taken": 1441.4,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 90,
+    "hits": 45,
+    "saves": 0,
+    "seconds": 437.2,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Sniper": 6
+    },
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c"
+   },
+   "CHR0089": {
+    "kills": 3,
+    "deaths": 3,
+    "damage": 1796.8,
+    "taken": 1689.3,
+    "healing": 0,
+    "blocked": 792.2,
+    "shots": 344,
+    "hits": 154,
+    "saves": 0,
+    "seconds": 410.5,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c"
+   },
+   "CHR0069": {
+    "kills": 0,
+    "deaths": 2,
+    "damage": 780.5,
+    "taken": 1563.8,
+    "healing": 1978.2,
+    "blocked": 0,
+    "shots": 256,
+    "hits": 116,
+    "saves": 21,
+    "seconds": 485.0,
+    "rounds": 6,
+    "survived": 4,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c"
+   },
+   "CHR0104": {
+    "kills": 4,
+    "deaths": 6,
+    "damage": 1555.0,
+    "taken": 1799.5,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 96,
+    "hits": 88,
+    "saves": 0,
+    "seconds": 273.5,
+    "rounds": 6,
+    "survived": 0,
+    "matches": 2,
+    "won": 0,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Shock": 6
+    },
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c"
+   },
+   "CHR0086": {
+    "kills": 7,
+    "deaths": 3,
+    "damage": 2288.9,
+    "taken": 2037.0,
+    "healing": 0,
+    "blocked": 751.0,
+    "shots": 491,
+    "hits": 200,
+    "saves": 0,
+    "seconds": 517.0,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "7c2caa77fff349ec9eee587ede3928d4"
+   },
+   "CHR0075": {
+    "kills": 2,
+    "deaths": 4,
+    "damage": 1860.9,
+    "taken": 1606.3,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 376,
+    "hits": 161,
+    "saves": 0,
+    "seconds": 350.2,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 1,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "7c2caa77fff349ec9eee587ede3928d4"
+   },
+   "CHR0096": {
+    "kills": 0,
+    "deaths": 3,
+    "damage": 600,
+    "taken": 671.6,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 108,
+    "hits": 50,
+    "saves": 0,
+    "seconds": 101.2,
+    "rounds": 3,
+    "survived": 0,
+    "matches": 1,
+    "won": 0,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Assault": 3
+    },
+    "club": "7c2caa77fff349ec9eee587ede3928d4"
+   },
+   "CHR0087": {
+    "kills": 2,
+    "deaths": 3,
+    "damage": 899.1,
+    "taken": 1855.0,
+    "healing": 1674.0,
+    "blocked": 0,
+    "shots": 260,
+    "hits": 133,
+    "saves": 16,
+    "seconds": 468.7,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "7c2caa77fff349ec9eee587ede3928d4"
+   },
+   "CHR0097": {
+    "kills": 6,
+    "deaths": 3,
+    "damage": 2345.6,
+    "taken": 1474.1,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 554,
+    "hits": 206,
+    "saves": 0,
+    "seconds": 592.5,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 1,
+    "lost": 0,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "7c2caa77fff349ec9eee587ede3928d4"
+   },
+   "CHR0083": {
+    "kills": 2,
+    "deaths": 5,
+    "damage": 743.7,
+    "taken": 1552.5,
+    "healing": 1254.4,
+    "blocked": 0,
+    "shots": 164,
+    "hits": 107,
+    "saves": 9,
+    "seconds": 245.6,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "17046e75d39b4e0084fcda6fd130ff21"
+   },
+   "CHR0026": {
+    "kills": 1,
+    "deaths": 6,
+    "damage": 756.9,
+    "taken": 1371.7,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 0,
+    "hits": 15,
+    "saves": 0,
+    "seconds": 149.2,
+    "rounds": 6,
+    "survived": 0,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Melee": 6
+    },
+    "club": "17046e75d39b4e0084fcda6fd130ff21"
+   },
+   "CHR0012": {
+    "kills": 2,
+    "deaths": 5,
+    "damage": 1694.4,
+    "taken": 1833.3,
+    "healing": 0,
+    "blocked": 696.0,
+    "shots": 353,
+    "hits": 143,
+    "saves": 0,
+    "seconds": 397.4,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "17046e75d39b4e0084fcda6fd130ff21"
+   },
+   "CHR0064": {
+    "kills": 7,
+    "deaths": 5,
+    "damage": 2305.0,
+    "taken": 1312.4,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 78,
+    "hits": 43,
+    "saves": 0,
+    "seconds": 377.9,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Grenadier": 6
+    },
+    "club": "17046e75d39b4e0084fcda6fd130ff21"
+   },
+   "CHR0100": {
+    "kills": 5,
+    "deaths": 5,
+    "damage": 1431.5,
+    "taken": 1803.3,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 122,
+    "hits": 56,
+    "saves": 0,
+    "seconds": 336.8,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 0,
+    "drawn": 0,
+    "lost": 2,
+    "classes": {
+     "Slinger": 6
+    },
+    "club": "17046e75d39b4e0084fcda6fd130ff21"
+   },
+   "CHR0054": {
+    "kills": 1,
+    "deaths": 6,
+    "damage": 763.0,
+    "taken": 1293.8,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 146,
+    "hits": 73,
+    "saves": 0,
+    "seconds": 116.4,
+    "rounds": 6,
+    "survived": 0,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "8a449c1f57bc4ad1be065958c02c2843"
+   },
+   "CHR0107": {
+    "kills": 1,
+    "deaths": 6,
+    "damage": 566.8,
+    "taken": 1437.2,
+    "healing": 951.0,
+    "blocked": 0,
+    "shots": 135,
+    "hits": 93,
+    "saves": 3,
+    "seconds": 172.2,
+    "rounds": 6,
+    "survived": 0,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "8a449c1f57bc4ad1be065958c02c2843"
+   },
+   "CHR0050": {
+    "kills": 3,
+    "deaths": 4,
+    "damage": 1728.8,
+    "taken": 1349.6,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 340,
+    "hits": 155,
+    "saves": 0,
+    "seconds": 344.2,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "8a449c1f57bc4ad1be065958c02c2843"
+   },
+   "CHR0052": {
+    "kills": 9,
+    "deaths": 4,
+    "damage": 1518.0,
+    "taken": 1543.7,
+    "healing": 0,
+    "blocked": 586.5,
+    "shots": 285,
+    "hits": 144,
+    "saves": 0,
+    "seconds": 322.2,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "8a449c1f57bc4ad1be065958c02c2843"
+   },
+   "CHR0055": {
+    "kills": 4,
+    "deaths": 4,
+    "damage": 1548.1,
+    "taken": 1258.0,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 279,
+    "hits": 142,
+    "saves": 0,
+    "seconds": 282.9,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "8a449c1f57bc4ad1be065958c02c2843"
+   },
+   "CHR0067": {
+    "kills": 8,
+    "deaths": 5,
+    "damage": 2484.0,
+    "taken": 2439.2,
+    "healing": 0,
+    "blocked": 1068.5,
+    "shots": 502,
+    "hits": 219,
+    "saves": 0,
+    "seconds": 535.4,
+    "rounds": 9,
+    "survived": 4,
+    "matches": 3,
+    "won": 1,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Tank": 9
+    },
+    "club": "b6cc0aa06c694c71a0ad5551c353d957"
+   },
+   "CHR0123": {
+    "kills": 8,
+    "deaths": 6,
+    "damage": 2845.2,
+    "taken": 2267.5,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 469,
+    "hits": 248,
+    "saves": 0,
+    "seconds": 464.7,
+    "rounds": 9,
+    "survived": 3,
+    "matches": 3,
+    "won": 1,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Assault": 9
+    },
+    "club": "b6cc0aa06c694c71a0ad5551c353d957"
+   },
+   "CHR0106": {
+    "kills": 5,
+    "deaths": 6,
+    "damage": 2406.5,
+    "taken": 1833.9,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 417,
+    "hits": 211,
+    "saves": 0,
+    "seconds": 400.0,
+    "rounds": 9,
+    "survived": 3,
+    "matches": 3,
+    "won": 1,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Assault": 9
+    },
+    "club": "b6cc0aa06c694c71a0ad5551c353d957"
+   },
+   "CHR0091": {
+    "kills": 5,
+    "deaths": 6,
+    "damage": 2102.3,
+    "taken": 2485.4,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 0,
+    "hits": 45,
+    "saves": 0,
+    "seconds": 433.8,
+    "rounds": 9,
+    "survived": 3,
+    "matches": 3,
+    "won": 1,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Melee": 9
+    },
+    "club": "b6cc0aa06c694c71a0ad5551c353d957"
+   },
+   "CHR0092": {
+    "kills": 1,
+    "deaths": 4,
+    "damage": 1107.8,
+    "taken": 2022.1,
+    "healing": 2733.0,
+    "blocked": 0,
+    "shots": 335,
+    "hits": 161,
+    "saves": 18,
+    "seconds": 554.5,
+    "rounds": 9,
+    "survived": 5,
+    "matches": 3,
+    "won": 1,
+    "drawn": 1,
+    "lost": 1,
+    "classes": {
+     "Healer": 9
+    },
+    "club": "b6cc0aa06c694c71a0ad5551c353d957"
+   },
+   "CHR0009": {
+    "kills": 3,
+    "deaths": 5,
+    "damage": 1562.7,
+    "taken": 1650.0,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 0,
+    "hits": 27,
+    "saves": 0,
+    "seconds": 279.9,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Melee": 6
+    },
+    "club": "fdac282f034a46a0883a0d0e2d268e25"
+   },
+   "CHR0066": {
+    "kills": 4,
+    "deaths": 4,
+    "damage": 573.3,
+    "taken": 1134.5,
+    "healing": 1339.1,
+    "blocked": 0,
+    "shots": 158,
+    "hits": 89,
+    "saves": 6,
+    "seconds": 255.7,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "fdac282f034a46a0883a0d0e2d268e25"
+   },
+   "CHR0059": {
+    "kills": 6,
+    "deaths": 3,
+    "damage": 1292.1,
+    "taken": 1186.9,
+    "healing": 0,
+    "blocked": 412,
+    "shots": 270,
+    "hits": 115,
+    "saves": 0,
+    "seconds": 328.7,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "fdac282f034a46a0883a0d0e2d268e25"
+   },
+   "CHR0025": {
+    "kills": 3,
+    "deaths": 3,
+    "damage": 1646.3,
+    "taken": 1301.1,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 66,
+    "hits": 38,
+    "saves": 0,
+    "seconds": 350.6,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Grenadier": 6
+    },
+    "club": "fdac282f034a46a0883a0d0e2d268e25"
+   },
+   "CHR0109": {
+    "kills": 2,
+    "deaths": 3,
+    "damage": 1689.6,
+    "taken": 1275.1,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 64,
+    "hits": 37,
+    "saves": 0,
+    "seconds": 342.2,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Sniper": 6
+    },
+    "club": "fdac282f034a46a0883a0d0e2d268e25"
+   },
+   "CHR0043": {
+    "kills": 8,
+    "deaths": 7,
+    "damage": 3103.9,
+    "taken": 2983.8,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 518,
+    "hits": 271,
+    "saves": 0,
+    "seconds": 505.6,
+    "rounds": 9,
+    "survived": 2,
+    "matches": 3,
+    "won": 0,
+    "drawn": 1,
+    "lost": 2,
+    "classes": {
+     "Assault": 9
+    },
+    "club": "a813417bfec24a788e4bba0afb91d8d1"
+   },
+   "CHR0042": {
+    "kills": 4,
+    "deaths": 6,
+    "damage": 2211.4,
+    "taken": 2265.8,
+    "healing": 0,
+    "blocked": 1078.8,
+    "shots": 528,
+    "hits": 194,
+    "saves": 0,
+    "seconds": 639.2,
+    "rounds": 9,
+    "survived": 3,
+    "matches": 3,
+    "won": 0,
+    "drawn": 1,
+    "lost": 2,
+    "classes": {
+     "Tank": 9
+    },
+    "club": "a813417bfec24a788e4bba0afb91d8d1"
+   },
+   "CHR0045": {
+    "kills": 9,
+    "deaths": 7,
+    "damage": 2360.5,
+    "taken": 1957.1,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 453,
+    "hits": 209,
+    "saves": 0,
+    "seconds": 487.2,
+    "rounds": 9,
+    "survived": 2,
+    "matches": 3,
+    "won": 0,
+    "drawn": 1,
+    "lost": 2,
+    "classes": {
+     "Assault": 9
+    },
+    "club": "a813417bfec24a788e4bba0afb91d8d1"
+   },
+   "CHR0041": {
+    "kills": 2,
+    "deaths": 6,
+    "damage": 1377.1,
+    "taken": 2233.8,
+    "healing": 3267.0,
+    "blocked": 0,
+    "shots": 339,
+    "hits": 202,
+    "saves": 24,
+    "seconds": 623.1,
+    "rounds": 9,
+    "survived": 3,
+    "matches": 3,
+    "won": 0,
+    "drawn": 1,
+    "lost": 2,
+    "classes": {
+     "Healer": 9
+    },
+    "club": "a813417bfec24a788e4bba0afb91d8d1"
+   },
+   "CHR0044": {
+    "kills": 2,
+    "deaths": 6,
+    "damage": 2459.6,
+    "taken": 2413.8,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 498,
+    "hits": 217,
+    "saves": 0,
+    "seconds": 536.8,
+    "rounds": 9,
+    "survived": 3,
+    "matches": 3,
+    "won": 0,
+    "drawn": 1,
+    "lost": 2,
+    "classes": {
+     "Assault": 9
+    },
+    "club": "a813417bfec24a788e4bba0afb91d8d1"
+   },
+   "CHR0078": {
+    "kills": 3,
+    "deaths": 4,
+    "damage": 2199.2,
+    "taken": 1657.0,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 78,
+    "hits": 45,
+    "saves": 0,
+    "seconds": 404.4,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Grenadier": 6
+    },
+    "club": "67b9355a0eb140969c67491493a2386f"
+   },
+   "CHR0017": {
+    "kills": 5,
+    "deaths": 4,
+    "damage": 1479.3,
+    "taken": 1337.5,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 297,
+    "hits": 132,
+    "saves": 0,
+    "seconds": 346.3,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "67b9355a0eb140969c67491493a2386f"
+   },
+   "CHR0016": {
+    "kills": 3,
+    "deaths": 2,
+    "damage": 733.3,
+    "taken": 1421.1,
+    "healing": 2228.8,
+    "blocked": 0,
+    "shots": 189,
+    "hits": 109,
+    "saves": 13,
+    "seconds": 471.5,
+    "rounds": 6,
+    "survived": 4,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "67b9355a0eb140969c67491493a2386f"
+   },
+   "CHR0110": {
+    "kills": 9,
+    "deaths": 3,
+    "damage": 2332.5,
+    "taken": 1948.2,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 167,
+    "hits": 97,
+    "saves": 0,
+    "seconds": 485.7,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Slinger": 6
+    },
+    "club": "67b9355a0eb140969c67491493a2386f"
+   },
+   "CHR0036": {
+    "kills": 3,
+    "deaths": 4,
+    "damage": 1547.2,
+    "taken": 1434.4,
+    "healing": 0,
+    "blocked": 369.7,
+    "shots": 298,
+    "hits": 135,
+    "saves": 0,
+    "seconds": 381.4,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "67b9355a0eb140969c67491493a2386f"
+   },
+   "CHR0013": {
+    "kills": 5,
+    "deaths": 3,
+    "damage": 1827.1,
+    "taken": 1547.1,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 331,
+    "hits": 164,
+    "saves": 0,
+    "seconds": 324.4,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7"
+   },
+   "CHR0005": {
+    "kills": 0,
+    "deaths": 5,
+    "damage": 1243.2,
+    "taken": 1615.2,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 172,
+    "hits": 106,
+    "saves": 0,
+    "seconds": 176.1,
+    "rounds": 6,
+    "survived": 1,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7"
+   },
+   "CHR0002": {
+    "kills": 5,
+    "deaths": 3,
+    "damage": 1883.8,
+    "taken": 1346.4,
+    "healing": 0,
+    "blocked": 462,
+    "shots": 389,
+    "hits": 168,
+    "saves": 0,
+    "seconds": 401.0,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7"
+   },
+   "CHR0003": {
+    "kills": 9,
+    "deaths": 4,
+    "damage": 1980.7,
+    "taken": 1557.2,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 343,
+    "hits": 180,
+    "saves": 0,
+    "seconds": 341.7,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7"
+   },
+   "CHR0021": {
+    "kills": 4,
+    "deaths": 3,
+    "damage": 641.0,
+    "taken": 1285.0,
+    "healing": 1987.5,
+    "blocked": 0,
+    "shots": 186,
+    "hits": 99,
+    "saves": 9,
+    "seconds": 326.5,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 1,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Healer": 6
+    },
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7"
+   },
+   "CHR0008": {
+    "kills": 8,
+    "deaths": 2,
+    "damage": 2292.0,
+    "taken": 1540.2,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 383,
+    "hits": 197,
+    "saves": 0,
+    "seconds": 367.9,
+    "rounds": 6,
+    "survived": 4,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "0fd4c6865bb04b31bc087100de54c7c2"
+   },
+   "CHR0010": {
+    "kills": 2,
+    "deaths": 2,
+    "damage": 467.3,
+    "taken": 804.1,
+    "healing": 905.7,
+    "blocked": 0,
+    "shots": 117,
+    "hits": 68,
+    "saves": 3,
+    "seconds": 176.9,
+    "rounds": 3,
+    "survived": 1,
+    "matches": 1,
+    "won": 1,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Healer": 3
+    },
+    "club": "0fd4c6865bb04b31bc087100de54c7c2"
+   },
+   "CHR0101": {
+    "kills": 2,
+    "deaths": 4,
+    "damage": 1466.2,
+    "taken": 1292.6,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 257,
+    "hits": 123,
+    "saves": 0,
+    "seconds": 245.5,
+    "rounds": 6,
+    "survived": 2,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "0fd4c6865bb04b31bc087100de54c7c2"
+   },
+   "CHR0006": {
+    "kills": 8,
+    "deaths": 2,
+    "damage": 1753.9,
+    "taken": 1353.7,
+    "healing": 0,
+    "blocked": 603,
+    "shots": 366,
+    "hits": 151,
+    "saves": 0,
+    "seconds": 391.7,
+    "rounds": 6,
+    "survived": 4,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "0fd4c6865bb04b31bc087100de54c7c2"
+   },
+   "CHR0011": {
+    "kills": 5,
+    "deaths": 3,
+    "damage": 1723.0,
+    "taken": 1276,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 312,
+    "hits": 146,
+    "saves": 0,
+    "seconds": 279.5,
+    "rounds": 6,
+    "survived": 3,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Assault": 6
+    },
+    "club": "0fd4c6865bb04b31bc087100de54c7c2"
+   },
+   "CHR0098": {
+    "kills": 6,
+    "deaths": 1,
+    "damage": 1756.5,
+    "taken": 1070.9,
+    "healing": 0,
+    "blocked": 217.5,
+    "shots": 290,
+    "hits": 154,
+    "saves": 0,
+    "seconds": 277.5,
+    "rounds": 6,
+    "survived": 5,
+    "matches": 2,
+    "won": 2,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Tank": 6
+    },
+    "club": "6a093dd7e9694d8387f66a3c59687aa2"
+   },
+   "CHR0113": {
+    "kills": 3,
+    "deaths": 3,
+    "damage": 955.4,
+    "taken": 705.6,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 145,
+    "hits": 86,
+    "saves": 0,
+    "seconds": 135.4,
+    "rounds": 3,
+    "survived": 0,
+    "matches": 1,
+    "won": 1,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Assault": 3
+    },
+    "club": "7c2caa77fff349ec9eee587ede3928d4"
+   },
+   "CHR0079": {
+    "kills": 0,
+    "deaths": 3,
+    "damage": 385.5,
+    "taken": 767.7,
+    "healing": 0,
+    "blocked": 0,
+    "shots": 20,
+    "hits": 9,
+    "saves": 0,
+    "seconds": 70.5,
+    "rounds": 3,
+    "survived": 0,
+    "matches": 1,
+    "won": 0,
+    "drawn": 0,
+    "lost": 1,
+    "classes": {
+     "Grenadier": 3
+    },
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c"
+   },
+   "GAX076": {
+    "kills": 1,
+    "deaths": 2,
+    "damage": 422.6,
+    "taken": 845.0,
+    "healing": 663.6,
+    "blocked": 0,
+    "shots": 102,
+    "hits": 61,
+    "saves": 4,
+    "seconds": 144.5,
+    "rounds": 3,
+    "survived": 1,
+    "matches": 1,
+    "won": 1,
+    "drawn": 0,
+    "lost": 0,
+    "classes": {
+     "Healer": 3
+    },
+    "club": "0fd4c6865bb04b31bc087100de54c7c2"
+   }
+  }
+ },
+ "contract_log": {
+  "CHR0013": [
+   {
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+    "start": 1,
+    "until": 1,
+    "fee": 66000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0005": [
+   {
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+    "start": 1,
+    "until": 3,
+    "fee": 54000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0002": [
+   {
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+    "start": 1,
+    "until": 3,
+    "fee": 63000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0003": [
+   {
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+    "start": 1,
+    "until": 4,
+    "fee": 58000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0021": [
+   {
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+    "start": 1,
+    "until": 3,
+    "fee": 80000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "GAX067": [
+   {
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+    "start": 1,
+    "until": 3,
+    "fee": 71000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "GAX029": [
+   {
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+    "start": 1,
+    "until": 2,
+    "fee": 153000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "GAX119": [
+   {
+    "club": "abba0cead81d465e8bcc5dd0579d7ef7",
+    "start": 1,
+    "until": 2,
+    "fee": 289000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0008": [
+   {
+    "club": "0fd4c6865bb04b31bc087100de54c7c2",
+    "start": 1,
+    "until": 1,
+    "fee": 102000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0010": [
+   {
+    "club": "0fd4c6865bb04b31bc087100de54c7c2",
+    "start": 1,
+    "until": 1,
+    "fee": 191000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0101": [
+   {
+    "club": "0fd4c6865bb04b31bc087100de54c7c2",
+    "start": 1,
+    "until": 4,
+    "fee": 61000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0006": [
+   {
+    "club": "0fd4c6865bb04b31bc087100de54c7c2",
+    "start": 1,
+    "until": 2,
+    "fee": 291000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0011": [
+   {
+    "club": "0fd4c6865bb04b31bc087100de54c7c2",
+    "start": 1,
+    "until": 3,
+    "fee": 107000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "GAX098": [
+   {
+    "club": "0fd4c6865bb04b31bc087100de54c7c2",
+    "start": 1,
+    "until": 4,
+    "fee": 89000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "GAX101": [
+   {
+    "club": "0fd4c6865bb04b31bc087100de54c7c2",
+    "start": 1,
+    "until": 3,
+    "fee": 67000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "GAX076": [
+   {
+    "club": "0fd4c6865bb04b31bc087100de54c7c2",
+    "start": 1,
+    "until": 1,
+    "fee": 199000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0043": [
+   {
+    "club": "a813417bfec24a788e4bba0afb91d8d1",
+    "start": 1,
+    "until": 2,
+    "fee": 189000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0042": [
+   {
+    "club": "a813417bfec24a788e4bba0afb91d8d1",
+    "start": 1,
+    "until": 4,
+    "fee": 12000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0045": [
+   {
+    "club": "a813417bfec24a788e4bba0afb91d8d1",
+    "start": 1,
+    "until": 3,
+    "fee": 93000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0041": [
+   {
+    "club": "a813417bfec24a788e4bba0afb91d8d1",
+    "start": 1,
+    "until": 1,
+    "fee": 202000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0044": [
+   {
+    "club": "a813417bfec24a788e4bba0afb91d8d1",
+    "start": 1,
+    "until": 2,
+    "fee": 155000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "GAX035": [
+   {
+    "club": "a813417bfec24a788e4bba0afb91d8d1",
+    "start": 1,
+    "until": 3,
+    "fee": 131000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "GAX005": [
+   {
+    "club": "a813417bfec24a788e4bba0afb91d8d1",
+    "start": 1,
+    "until": 4,
+    "fee": 39000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "GAX055": [
+   {
+    "club": "a813417bfec24a788e4bba0afb91d8d1",
+    "start": 1,
+    "until": 1,
+    "fee": 91000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0086": [
+   {
+    "club": "7c2caa77fff349ec9eee587ede3928d4",
+    "start": 1,
+    "until": 4,
+    "fee": 155000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0075": [
+   {
+    "club": "7c2caa77fff349ec9eee587ede3928d4",
+    "start": 1,
+    "until": 3,
+    "fee": 154000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0096": [
+   {
+    "club": "7c2caa77fff349ec9eee587ede3928d4",
+    "start": 1,
+    "until": 3,
+    "fee": 106000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0087": [
+   {
+    "club": "7c2caa77fff349ec9eee587ede3928d4",
+    "start": 1,
+    "until": 4,
+    "fee": 170000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0097": [
+   {
+    "club": "7c2caa77fff349ec9eee587ede3928d4",
+    "start": 1,
+    "until": 2,
+    "fee": 141000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0113": [
+   {
+    "club": "7c2caa77fff349ec9eee587ede3928d4",
+    "start": 1,
+    "until": 3,
+    "fee": 204000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "GAX024": [
+   {
+    "club": "7c2caa77fff349ec9eee587ede3928d4",
+    "start": 1,
+    "until": 4,
+    "fee": 63000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "GAX023": [
+   {
+    "club": "7c2caa77fff349ec9eee587ede3928d4",
+    "start": 1,
+    "until": 3,
+    "fee": 110000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0054": [
+   {
+    "club": "8a449c1f57bc4ad1be065958c02c2843",
+    "start": 1,
+    "until": 1,
+    "fee": 49000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0107": [
+   {
+    "club": "8a449c1f57bc4ad1be065958c02c2843",
+    "start": 1,
+    "until": 3,
+    "fee": 83000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0050": [
+   {
+    "club": "8a449c1f57bc4ad1be065958c02c2843",
+    "start": 1,
+    "until": 2,
+    "fee": 108000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0052": [
+   {
+    "club": "8a449c1f57bc4ad1be065958c02c2843",
+    "start": 1,
+    "until": 2,
+    "fee": 260000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0055": [
+   {
+    "club": "8a449c1f57bc4ad1be065958c02c2843",
+    "start": 1,
+    "until": 1,
+    "fee": 73000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "GAX071": [
+   {
+    "club": "8a449c1f57bc4ad1be065958c02c2843",
+    "start": 1,
+    "until": 2,
+    "fee": 65000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "GAX123": [
+   {
+    "club": "8a449c1f57bc4ad1be065958c02c2843",
+    "start": 1,
+    "until": 4,
+    "fee": 89000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "GAX109": [
+   {
+    "club": "8a449c1f57bc4ad1be065958c02c2843",
+    "start": 1,
+    "until": 1,
+    "fee": 114000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0090": [
+   {
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+    "start": 1,
+    "until": 1,
+    "fee": 63000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0065": [
+   {
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+    "start": 1,
+    "until": 2,
+    "fee": 199000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0099": [
+   {
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+    "start": 1,
+    "until": 3,
+    "fee": 89000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0080": [
+   {
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+    "start": 1,
+    "until": 4,
+    "fee": 119000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0094": [
+   {
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+    "start": 1,
+    "until": 1,
+    "fee": 149000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "GAX008": [
+   {
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+    "start": 1,
+    "until": 4,
+    "fee": 75000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "GAX091": [
+   {
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+    "start": 1,
+    "until": 4,
+    "fee": 113000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "GAX012": [
+   {
+    "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+    "start": 1,
+    "until": 1,
+    "fee": 98000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0023": [
+   {
+    "club": "ded476396d02453fb82d8469c2c110a0",
+    "start": 1,
+    "until": 2,
+    "fee": 137000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0031": [
+   {
+    "club": "ded476396d02453fb82d8469c2c110a0",
+    "start": 1,
+    "until": 3,
+    "fee": 111000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0117": [
+   {
+    "club": "ded476396d02453fb82d8469c2c110a0",
+    "start": 1,
+    "until": 1,
+    "fee": 242000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0061": [
+   {
+    "club": "ded476396d02453fb82d8469c2c110a0",
+    "start": 1,
+    "until": 3,
+    "fee": 99000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0093": [
+   {
+    "club": "ded476396d02453fb82d8469c2c110a0",
+    "start": 1,
+    "until": 1,
+    "fee": 172000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0062": [
+   {
+    "club": "ded476396d02453fb82d8469c2c110a0",
+    "start": 1,
+    "until": 1,
+    "fee": 126000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0051": [
+   {
+    "club": "ded476396d02453fb82d8469c2c110a0",
+    "start": 1,
+    "until": 3,
+    "fee": 76000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0116": [
+   {
+    "club": "ded476396d02453fb82d8469c2c110a0",
+    "start": 1,
+    "until": 4,
+    "fee": 143000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0009": [
+   {
+    "club": "fdac282f034a46a0883a0d0e2d268e25",
+    "start": 1,
+    "until": 2,
+    "fee": 109000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0066": [
+   {
+    "club": "fdac282f034a46a0883a0d0e2d268e25",
+    "start": 1,
+    "until": 2,
+    "fee": 65000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0059": [
+   {
+    "club": "fdac282f034a46a0883a0d0e2d268e25",
+    "start": 1,
+    "until": 2,
+    "fee": 168000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0025": [
+   {
+    "club": "fdac282f034a46a0883a0d0e2d268e25",
+    "start": 1,
+    "until": 1,
+    "fee": 107000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0109": [
+   {
+    "club": "fdac282f034a46a0883a0d0e2d268e25",
+    "start": 1,
+    "until": 3,
+    "fee": 92000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0115": [
+   {
+    "club": "fdac282f034a46a0883a0d0e2d268e25",
+    "start": 1,
+    "until": 1,
+    "fee": 223000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0015": [
+   {
+    "club": "fdac282f034a46a0883a0d0e2d268e25",
+    "start": 1,
+    "until": 3,
+    "fee": 68000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0120": [
+   {
+    "club": "fdac282f034a46a0883a0d0e2d268e25",
+    "start": 1,
+    "until": 2,
+    "fee": 224000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0067": [
+   {
+    "club": "b6cc0aa06c694c71a0ad5551c353d957",
+    "start": 1,
+    "until": 4,
+    "fee": 191000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0123": [
+   {
+    "club": "b6cc0aa06c694c71a0ad5551c353d957",
+    "start": 1,
+    "until": 1,
+    "fee": 99000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0106": [
+   {
+    "club": "b6cc0aa06c694c71a0ad5551c353d957",
+    "start": 1,
+    "until": 4,
+    "fee": 73000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0091": [
+   {
+    "club": "b6cc0aa06c694c71a0ad5551c353d957",
+    "start": 1,
+    "until": 1,
+    "fee": 46000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0092": [
+   {
+    "club": "b6cc0aa06c694c71a0ad5551c353d957",
+    "start": 1,
+    "until": 4,
+    "fee": 146000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0095": [
+   {
+    "club": "b6cc0aa06c694c71a0ad5551c353d957",
+    "start": 1,
+    "until": 2,
+    "fee": 244000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0007": [
+   {
+    "club": "b6cc0aa06c694c71a0ad5551c353d957",
+    "start": 1,
+    "until": 2,
+    "fee": 121000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0114": [
+   {
+    "club": "b6cc0aa06c694c71a0ad5551c353d957",
+    "start": 1,
+    "until": 3,
+    "fee": 101000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0111": [
+   {
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+    "start": 1,
+    "until": 2,
+    "fee": 121000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0048": [
+   {
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+    "start": 1,
+    "until": 2,
+    "fee": 64000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0030": [
+   {
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+    "start": 1,
+    "until": 1,
+    "fee": 57000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0077": [
+   {
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+    "start": 1,
+    "until": 2,
+    "fee": 217000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0070": [
+   {
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+    "start": 1,
+    "until": 4,
+    "fee": 94000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0057": [
+   {
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+    "start": 1,
+    "until": 3,
+    "fee": 114000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0029": [
+   {
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+    "start": 1,
+    "until": 3,
+    "fee": 96000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0063": [
+   {
+    "club": "82bc7f8b69234c6ebac1c6c8053093f7",
+    "start": 1,
+    "until": 1,
+    "fee": 121000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0078": [
+   {
+    "club": "67b9355a0eb140969c67491493a2386f",
+    "start": 1,
+    "until": 3,
+    "fee": 185000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0017": [
+   {
+    "club": "67b9355a0eb140969c67491493a2386f",
+    "start": 1,
+    "until": 2,
+    "fee": 60000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0016": [
+   {
+    "club": "67b9355a0eb140969c67491493a2386f",
+    "start": 1,
+    "until": 2,
+    "fee": 72000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0110": [
+   {
+    "club": "67b9355a0eb140969c67491493a2386f",
+    "start": 1,
+    "until": 1,
+    "fee": 133000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0036": [
+   {
+    "club": "67b9355a0eb140969c67491493a2386f",
+    "start": 1,
+    "until": 1,
+    "fee": 85000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0027": [
+   {
+    "club": "67b9355a0eb140969c67491493a2386f",
+    "start": 1,
+    "until": 2,
+    "fee": 183000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0046": [
+   {
+    "club": "67b9355a0eb140969c67491493a2386f",
+    "start": 1,
+    "until": 3,
+    "fee": 76000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0040": [
+   {
+    "club": "67b9355a0eb140969c67491493a2386f",
+    "start": 1,
+    "until": 3,
+    "fee": 107000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0083": [
+   {
+    "club": "17046e75d39b4e0084fcda6fd130ff21",
+    "start": 1,
+    "until": 1,
+    "fee": 115000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0026": [
+   {
+    "club": "17046e75d39b4e0084fcda6fd130ff21",
+    "start": 1,
+    "until": 3,
+    "fee": 81000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0012": [
+   {
+    "club": "17046e75d39b4e0084fcda6fd130ff21",
+    "start": 1,
+    "until": 4,
+    "fee": 186000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0064": [
+   {
+    "club": "17046e75d39b4e0084fcda6fd130ff21",
+    "start": 1,
+    "until": 3,
+    "fee": 97000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0100": [
+   {
+    "club": "17046e75d39b4e0084fcda6fd130ff21",
+    "start": 1,
+    "until": 2,
+    "fee": 133000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0001": [
+   {
+    "club": "17046e75d39b4e0084fcda6fd130ff21",
+    "start": 1,
+    "until": 1,
+    "fee": 250000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0071": [
+   {
+    "club": "17046e75d39b4e0084fcda6fd130ff21",
+    "start": 1,
+    "until": 2,
+    "fee": 79000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0108": [
+   {
+    "club": "17046e75d39b4e0084fcda6fd130ff21",
+    "start": 1,
+    "until": 4,
+    "fee": 93000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0038": [
+   {
+    "club": "6a093dd7e9694d8387f66a3c59687aa2",
+    "start": 1,
+    "until": 2,
+    "fee": 83000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0118": [
+   {
+    "club": "6a093dd7e9694d8387f66a3c59687aa2",
+    "start": 1,
+    "until": 1,
+    "fee": 256000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0103": [
+   {
+    "club": "6a093dd7e9694d8387f66a3c59687aa2",
+    "start": 1,
+    "until": 3,
+    "fee": 53000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0056": [
+   {
+    "club": "6a093dd7e9694d8387f66a3c59687aa2",
+    "start": 1,
+    "until": 4,
+    "fee": 141000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0073": [
+   {
+    "club": "6a093dd7e9694d8387f66a3c59687aa2",
+    "start": 1,
+    "until": 2,
+    "fee": 169000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0082": [
+   {
+    "club": "6a093dd7e9694d8387f66a3c59687aa2",
+    "start": 1,
+    "until": 1,
+    "fee": 142000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0037": [
+   {
+    "club": "6a093dd7e9694d8387f66a3c59687aa2",
+    "start": 1,
+    "until": 3,
+    "fee": 126000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0098": [
+   {
+    "club": "6a093dd7e9694d8387f66a3c59687aa2",
+    "start": 1,
+    "until": 4,
+    "fee": 156000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0039": [
+   {
+    "club": "3bbe92d1446f4633b92733b4ffd661c5",
+    "start": 1,
+    "until": 2,
+    "fee": 139000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0018": [
+   {
+    "club": "3bbe92d1446f4633b92733b4ffd661c5",
+    "start": 1,
+    "until": 1,
+    "fee": 64000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0121": [
+   {
+    "club": "3bbe92d1446f4633b92733b4ffd661c5",
+    "start": 1,
+    "until": 1,
+    "fee": 132000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0088": [
+   {
+    "club": "3bbe92d1446f4633b92733b4ffd661c5",
+    "start": 1,
+    "until": 3,
+    "fee": 220000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0004": [
+   {
+    "club": "3bbe92d1446f4633b92733b4ffd661c5",
+    "start": 1,
+    "until": 3,
+    "fee": 189000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0068": [
+   {
+    "club": "3bbe92d1446f4633b92733b4ffd661c5",
+    "start": 1,
+    "until": 4,
+    "fee": 135000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0105": [
+   {
+    "club": "3bbe92d1446f4633b92733b4ffd661c5",
+    "start": 1,
+    "until": 4,
+    "fee": 110000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0035": [
+   {
+    "club": "3bbe92d1446f4633b92733b4ffd661c5",
+    "start": 1,
+    "until": 2,
+    "fee": 54000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0074": [
+   {
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+    "start": 1,
+    "until": 3,
+    "fee": 167000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0122": [
+   {
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+    "start": 1,
+    "until": 2,
+    "fee": 173000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0089": [
+   {
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+    "start": 1,
+    "until": 1,
+    "fee": 52000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0069": [
+   {
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+    "start": 1,
+    "until": 1,
+    "fee": 115000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0104": [
+   {
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+    "start": 1,
+    "until": 1,
+    "fee": 169000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0033": [
+   {
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+    "start": 1,
+    "until": 4,
+    "fee": 107000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0079": [
+   {
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+    "start": 1,
+    "until": 1,
+    "fee": 231000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0085": [
+   {
+    "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+    "start": 1,
+    "until": 2,
+    "fee": 150000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ],
+  "CHR0022": [
+   {
+    "club": "0f362eddd83c46a9b068cffedf0ec248",
+    "start": 1,
+    "until": 1,
+    "fee": 54000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0014": [
+   {
+    "club": "0f362eddd83c46a9b068cffedf0ec248",
+    "start": 1,
+    "until": 4,
+    "fee": 118000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0019": [
+   {
+    "club": "0f362eddd83c46a9b068cffedf0ec248",
+    "start": 1,
+    "until": 3,
+    "fee": 36000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0020": [
+   {
+    "club": "0f362eddd83c46a9b068cffedf0ec248",
+    "start": 1,
+    "until": 3,
+    "fee": 141000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0119": [
+   {
+    "club": "0f362eddd83c46a9b068cffedf0ec248",
+    "start": 1,
+    "until": 3,
+    "fee": 90000,
+    "seasons": 3,
+    "fill_in": false
+   }
+  ],
+  "CHR0034": [
+   {
+    "club": "0f362eddd83c46a9b068cffedf0ec248",
+    "start": 1,
+    "until": 1,
+    "fee": 172000,
+    "seasons": 1,
+    "fill_in": false
+   }
+  ],
+  "CHR0058": [
+   {
+    "club": "0f362eddd83c46a9b068cffedf0ec248",
+    "start": 1,
+    "until": 4,
+    "fee": 83000,
+    "seasons": 4,
+    "fill_in": false
+   }
+  ],
+  "CHR0112": [
+   {
+    "club": "0f362eddd83c46a9b068cffedf0ec248",
+    "start": 1,
+    "until": 2,
+    "fee": 175000,
+    "seasons": 2,
+    "fill_in": false
+   }
+  ]
+ },
+ "camps": {},
+ "scouted": {},
+ "listed": {},
+ "offers": {},
+ "transfers": [],
+ "moved": {},
+ "growth": {},
+ "injuries": {
+  "CHR0056": {
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "season": 1,
+   "day": 0,
+   "length": 2,
+   "back": 3
+  },
+  "CHR0074": {
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "season": 1,
+   "day": 0,
+   "length": 2,
+   "back": 3
+  },
+  "CHR0096": {
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "season": 1,
+   "day": 0,
+   "length": 2,
+   "back": 3
+  },
+  "CHR0080": {
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "season": 1,
+   "day": 1,
+   "length": 2,
+   "back": 4
+  }
+ },
+ "injury_log": [
+  {
+   "season": 1,
+   "player": "CHR0056",
+   "club": "6a093dd7e9694d8387f66a3c59687aa2",
+   "day": 0,
+   "length": 2
+  },
+  {
+   "season": 1,
+   "player": "CHR0074",
+   "club": "f1e9a497a44c4f0e99cfee9e8af3776c",
+   "day": 0,
+   "length": 2
+  },
+  {
+   "season": 1,
+   "player": "CHR0096",
+   "club": "7c2caa77fff349ec9eee587ede3928d4",
+   "day": 0,
+   "length": 2
+  },
+  {
+   "season": 1,
+   "player": "CHR0080",
+   "club": "28764eef66f242e0b4fda3ff9b9b82ff",
+   "day": 1,
+   "length": 2
+  }
+ ],
+ "familiarity": {
+  "CHR0004|CHR0018": 0.1,
+  "CHR0004|CHR0039": 0.1,
+  "CHR0004|CHR0088": 0.1,
+  "CHR0004|CHR0121": 0.1,
+  "CHR0018|CHR0039": 0.1,
+  "CHR0018|CHR0088": 0.1,
+  "CHR0018|CHR0121": 0.1,
+  "CHR0039|CHR0088": 0.1,
+  "CHR0039|CHR0121": 0.1,
+  "CHR0088|CHR0121": 0.1,
+  "CHR0030|CHR0048": 0.1,
+  "CHR0030|CHR0070": 0.1,
+  "CHR0030|CHR0077": 0.1,
+  "CHR0030|CHR0111": 0.1,
+  "CHR0048|CHR0070": 0.1,
+  "CHR0048|CHR0077": 0.1,
+  "CHR0048|CHR0111": 0.1,
+  "CHR0070|CHR0077": 0.1,
+  "CHR0070|CHR0111": 0.1,
+  "CHR0077|CHR0111": 0.1,
+  "CHR0014|CHR0019": 0.1,
+  "CHR0014|CHR0020": 0.1,
+  "CHR0014|CHR0022": 0.1,
+  "CHR0014|CHR0119": 0.1,
+  "CHR0019|CHR0020": 0.1,
+  "CHR0019|CHR0022": 0.1,
+  "CHR0019|CHR0119": 0.1,
+  "CHR0020|CHR0022": 0.1,
+  "CHR0020|CHR0119": 0.1,
+  "CHR0022|CHR0119": 0.1,
+  "CHR0023|CHR0031": 0.15,
+  "CHR0023|CHR0061": 0.15,
+  "CHR0023|CHR0093": 0.15,
+  "CHR0023|CHR0117": 0.15,
+  "CHR0031|CHR0061": 0.15,
+  "CHR0031|CHR0093": 0.15,
+  "CHR0031|CHR0117": 0.15,
+  "CHR0061|CHR0093": 0.15,
+  "CHR0061|CHR0117": 0.15,
+  "CHR0093|CHR0117": 0.15,
+  "CHR0038|CHR0056": 0.05,
+  "CHR0038|CHR0073": 0.15,
+  "CHR0038|CHR0103": 0.15,
+  "CHR0038|CHR0118": 0.15,
+  "CHR0056|CHR0073": 0.05,
+  "CHR0056|CHR0103": 0.05,
+  "CHR0056|CHR0118": 0.05,
+  "CHR0073|CHR0103": 0.15,
+  "CHR0073|CHR0118": 0.15,
+  "CHR0103|CHR0118": 0.15,
+  "CHR0065|CHR0080": 0.1,
+  "CHR0065|CHR0090": 0.1,
+  "CHR0065|CHR0094": 0.1,
+  "CHR0065|CHR0099": 0.1,
+  "CHR0080|CHR0090": 0.1,
+  "CHR0080|CHR0094": 0.1,
+  "CHR0080|CHR0099": 0.1,
+  "CHR0090|CHR0094": 0.1,
+  "CHR0090|CHR0099": 0.1,
+  "CHR0094|CHR0099": 0.1,
+  "CHR0069|CHR0074": 0.05,
+  "CHR0069|CHR0089": 0.1,
+  "CHR0069|CHR0104": 0.1,
+  "CHR0069|CHR0122": 0.1,
+  "CHR0074|CHR0089": 0.05,
+  "CHR0074|CHR0104": 0.05,
+  "CHR0074|CHR0122": 0.05,
+  "CHR0089|CHR0104": 0.1,
+  "CHR0089|CHR0122": 0.1,
+  "CHR0104|CHR0122": 0.1,
+  "CHR0075|CHR0086": 0.1,
+  "CHR0075|CHR0087": 0.1,
+  "CHR0075|CHR0096": 0.05,
+  "CHR0075|CHR0097": 0.1,
+  "CHR0086|CHR0087": 0.1,
+  "CHR0086|CHR0096": 0.05,
+  "CHR0086|CHR0097": 0.1,
+  "CHR0087|CHR0096": 0.05,
+  "CHR0087|CHR0097": 0.1,
+  "CHR0096|CHR0097": 0.05,
+  "CHR0012|CHR0026": 0.1,
+  "CHR0012|CHR0064": 0.1,
+  "CHR0012|CHR0083": 0.1,
+  "CHR0012|CHR0100": 0.1,
+  "CHR0026|CHR0064": 0.1,
+  "CHR0026|CHR0083": 0.1,
+  "CHR0026|CHR0100": 0.1,
+  "CHR0064|CHR0083": 0.1,
+  "CHR0064|CHR0100": 0.1,
+  "CHR0083|CHR0100": 0.1,
+  "CHR0050|CHR0052": 0.1,
+  "CHR0050|CHR0054": 0.1,
+  "CHR0050|CHR0055": 0.1,
+  "CHR0050|CHR0107": 0.1,
+  "CHR0052|CHR0054": 0.1,
+  "CHR0052|CHR0055": 0.1,
+  "CHR0052|CHR0107": 0.1,
+  "CHR0054|CHR0055": 0.1,
+  "CHR0054|CHR0107": 0.1,
+  "CHR0055|CHR0107": 0.1,
+  "CHR0067|CHR0091": 0.15,
+  "CHR0067|CHR0092": 0.15,
+  "CHR0067|CHR0106": 0.15,
+  "CHR0067|CHR0123": 0.15,
+  "CHR0091|CHR0092": 0.15,
+  "CHR0091|CHR0106": 0.15,
+  "CHR0091|CHR0123": 0.15,
+  "CHR0092|CHR0106": 0.15,
+  "CHR0092|CHR0123": 0.15,
+  "CHR0106|CHR0123": 0.15,
+  "CHR0009|CHR0025": 0.1,
+  "CHR0009|CHR0059": 0.1,
+  "CHR0009|CHR0066": 0.1,
+  "CHR0009|CHR0109": 0.1,
+  "CHR0025|CHR0059": 0.1,
+  "CHR0025|CHR0066": 0.1,
+  "CHR0025|CHR0109": 0.1,
+  "CHR0059|CHR0066": 0.1,
+  "CHR0059|CHR0109": 0.1,
+  "CHR0066|CHR0109": 0.1,
+  "CHR0041|CHR0042": 0.15,
+  "CHR0041|CHR0043": 0.15,
+  "CHR0041|CHR0044": 0.15,
+  "CHR0041|CHR0045": 0.15,
+  "CHR0042|CHR0043": 0.15,
+  "CHR0042|CHR0044": 0.15,
+  "CHR0042|CHR0045": 0.15,
+  "CHR0043|CHR0044": 0.15,
+  "CHR0043|CHR0045": 0.15,
+  "CHR0044|CHR0045": 0.15,
+  "CHR0016|CHR0017": 0.1,
+  "CHR0016|CHR0036": 0.1,
+  "CHR0016|CHR0078": 0.1,
+  "CHR0016|CHR0110": 0.1,
+  "CHR0017|CHR0036": 0.1,
+  "CHR0017|CHR0078": 0.1,
+  "CHR0017|CHR0110": 0.1,
+  "CHR0036|CHR0078": 0.1,
+  "CHR0036|CHR0110": 0.1,
+  "CHR0078|CHR0110": 0.1,
+  "CHR0002|CHR0003": 0.1,
+  "CHR0002|CHR0005": 0.1,
+  "CHR0002|CHR0013": 0.1,
+  "CHR0002|CHR0021": 0.1,
+  "CHR0003|CHR0005": 0.1,
+  "CHR0003|CHR0013": 0.1,
+  "CHR0003|CHR0021": 0.1,
+  "CHR0005|CHR0013": 0.1,
+  "CHR0005|CHR0021": 0.1,
+  "CHR0013|CHR0021": 0.1,
+  "CHR0006|CHR0008": 0.1,
+  "CHR0006|CHR0010": 0.05,
+  "CHR0006|CHR0011": 0.1,
+  "CHR0006|CHR0101": 0.1,
+  "CHR0008|CHR0010": 0.05,
+  "CHR0008|CHR0011": 0.1,
+  "CHR0008|CHR0101": 0.1,
+  "CHR0010|CHR0011": 0.05,
+  "CHR0010|CHR0101": 0.05,
+  "CHR0011|CHR0101": 0.1,
+  "CHR0038|CHR0098": 0.1,
+  "CHR0073|CHR0098": 0.1,
+  "CHR0098|CHR0103": 0.1,
+  "CHR0098|CHR0118": 0.1,
+  "CHR0075|CHR0113": 0.05,
+  "CHR0086|CHR0113": 0.05,
+  "CHR0087|CHR0113": 0.05,
+  "CHR0097|CHR0113": 0.05,
+  "CHR0069|CHR0079": 0.05,
+  "CHR0079|CHR0089": 0.05,
+  "CHR0079|CHR0104": 0.05,
+  "CHR0079|CHR0122": 0.05,
+  "CHR0006|GAX076": 0.05,
+  "CHR0008|GAX076": 0.05,
+  "CHR0011|GAX076": 0.05,
+  "CHR0101|GAX076": 0.05
+ },
+ "together": {
+  "CHR0004|CHR0018": 1,
+  "CHR0004|CHR0039": 1,
+  "CHR0004|CHR0088": 1,
+  "CHR0004|CHR0121": 1,
+  "CHR0018|CHR0039": 1,
+  "CHR0018|CHR0088": 1,
+  "CHR0018|CHR0121": 1,
+  "CHR0039|CHR0088": 1,
+  "CHR0039|CHR0121": 1,
+  "CHR0088|CHR0121": 1,
+  "CHR0030|CHR0048": 1,
+  "CHR0030|CHR0070": 1,
+  "CHR0030|CHR0077": 1,
+  "CHR0030|CHR0111": 1,
+  "CHR0048|CHR0070": 1,
+  "CHR0048|CHR0077": 1,
+  "CHR0048|CHR0111": 1,
+  "CHR0070|CHR0077": 1,
+  "CHR0070|CHR0111": 1,
+  "CHR0077|CHR0111": 1,
+  "CHR0014|CHR0019": 1,
+  "CHR0014|CHR0020": 1,
+  "CHR0014|CHR0022": 1,
+  "CHR0014|CHR0119": 1,
+  "CHR0019|CHR0020": 1,
+  "CHR0019|CHR0022": 1,
+  "CHR0019|CHR0119": 1,
+  "CHR0020|CHR0022": 1,
+  "CHR0020|CHR0119": 1,
+  "CHR0022|CHR0119": 1,
+  "CHR0023|CHR0031": 1,
+  "CHR0023|CHR0061": 1,
+  "CHR0023|CHR0093": 1,
+  "CHR0023|CHR0117": 1,
+  "CHR0031|CHR0061": 1,
+  "CHR0031|CHR0093": 1,
+  "CHR0031|CHR0117": 1,
+  "CHR0061|CHR0093": 1,
+  "CHR0061|CHR0117": 1,
+  "CHR0093|CHR0117": 1,
+  "CHR0038|CHR0056": 1,
+  "CHR0038|CHR0073": 1,
+  "CHR0038|CHR0103": 1,
+  "CHR0038|CHR0118": 1,
+  "CHR0056|CHR0073": 1,
+  "CHR0056|CHR0103": 1,
+  "CHR0056|CHR0118": 1,
+  "CHR0073|CHR0103": 1,
+  "CHR0073|CHR0118": 1,
+  "CHR0103|CHR0118": 1,
+  "CHR0065|CHR0080": 1,
+  "CHR0065|CHR0090": 1,
+  "CHR0065|CHR0094": 1,
+  "CHR0065|CHR0099": 1,
+  "CHR0080|CHR0090": 1,
+  "CHR0080|CHR0094": 1,
+  "CHR0080|CHR0099": 1,
+  "CHR0090|CHR0094": 1,
+  "CHR0090|CHR0099": 1,
+  "CHR0094|CHR0099": 1,
+  "CHR0069|CHR0074": 1,
+  "CHR0069|CHR0089": 1,
+  "CHR0069|CHR0104": 1,
+  "CHR0069|CHR0122": 1,
+  "CHR0074|CHR0089": 1,
+  "CHR0074|CHR0104": 1,
+  "CHR0074|CHR0122": 1,
+  "CHR0089|CHR0104": 1,
+  "CHR0089|CHR0122": 1,
+  "CHR0104|CHR0122": 1,
+  "CHR0075|CHR0086": 1,
+  "CHR0075|CHR0087": 1,
+  "CHR0075|CHR0096": 1,
+  "CHR0075|CHR0097": 1,
+  "CHR0086|CHR0087": 1,
+  "CHR0086|CHR0096": 1,
+  "CHR0086|CHR0097": 1,
+  "CHR0087|CHR0096": 1,
+  "CHR0087|CHR0097": 1,
+  "CHR0096|CHR0097": 1,
+  "CHR0012|CHR0026": 1,
+  "CHR0012|CHR0064": 1,
+  "CHR0012|CHR0083": 1,
+  "CHR0012|CHR0100": 1,
+  "CHR0026|CHR0064": 1,
+  "CHR0026|CHR0083": 1,
+  "CHR0026|CHR0100": 1,
+  "CHR0064|CHR0083": 1,
+  "CHR0064|CHR0100": 1,
+  "CHR0083|CHR0100": 1,
+  "CHR0050|CHR0052": 1,
+  "CHR0050|CHR0054": 1,
+  "CHR0050|CHR0055": 1,
+  "CHR0050|CHR0107": 1,
+  "CHR0052|CHR0054": 1,
+  "CHR0052|CHR0055": 1,
+  "CHR0052|CHR0107": 1,
+  "CHR0054|CHR0055": 1,
+  "CHR0054|CHR0107": 1,
+  "CHR0055|CHR0107": 1,
+  "CHR0067|CHR0091": 1,
+  "CHR0067|CHR0092": 1,
+  "CHR0067|CHR0106": 1,
+  "CHR0067|CHR0123": 1,
+  "CHR0091|CHR0092": 1,
+  "CHR0091|CHR0106": 1,
+  "CHR0091|CHR0123": 1,
+  "CHR0092|CHR0106": 1,
+  "CHR0092|CHR0123": 1,
+  "CHR0106|CHR0123": 1,
+  "CHR0009|CHR0025": 1,
+  "CHR0009|CHR0059": 1,
+  "CHR0009|CHR0066": 1,
+  "CHR0009|CHR0109": 1,
+  "CHR0025|CHR0059": 1,
+  "CHR0025|CHR0066": 1,
+  "CHR0025|CHR0109": 1,
+  "CHR0059|CHR0066": 1,
+  "CHR0059|CHR0109": 1,
+  "CHR0066|CHR0109": 1,
+  "CHR0041|CHR0042": 1,
+  "CHR0041|CHR0043": 1,
+  "CHR0041|CHR0044": 1,
+  "CHR0041|CHR0045": 1,
+  "CHR0042|CHR0043": 1,
+  "CHR0042|CHR0044": 1,
+  "CHR0042|CHR0045": 1,
+  "CHR0043|CHR0044": 1,
+  "CHR0043|CHR0045": 1,
+  "CHR0044|CHR0045": 1,
+  "CHR0016|CHR0017": 1,
+  "CHR0016|CHR0036": 1,
+  "CHR0016|CHR0078": 1,
+  "CHR0016|CHR0110": 1,
+  "CHR0017|CHR0036": 1,
+  "CHR0017|CHR0078": 1,
+  "CHR0017|CHR0110": 1,
+  "CHR0036|CHR0078": 1,
+  "CHR0036|CHR0110": 1,
+  "CHR0078|CHR0110": 1,
+  "CHR0002|CHR0003": 1,
+  "CHR0002|CHR0005": 1,
+  "CHR0002|CHR0013": 1,
+  "CHR0002|CHR0021": 1,
+  "CHR0003|CHR0005": 1,
+  "CHR0003|CHR0013": 1,
+  "CHR0003|CHR0021": 1,
+  "CHR0005|CHR0013": 1,
+  "CHR0005|CHR0021": 1,
+  "CHR0013|CHR0021": 1,
+  "CHR0006|CHR0008": 1,
+  "CHR0006|CHR0010": 1,
+  "CHR0006|CHR0011": 1,
+  "CHR0006|CHR0101": 1,
+  "CHR0008|CHR0010": 1,
+  "CHR0008|CHR0011": 1,
+  "CHR0008|CHR0101": 1,
+  "CHR0010|CHR0011": 1,
+  "CHR0010|CHR0101": 1,
+  "CHR0011|CHR0101": 1,
+  "CHR0038|CHR0098": 1,
+  "CHR0073|CHR0098": 1,
+  "CHR0098|CHR0103": 1,
+  "CHR0098|CHR0118": 1,
+  "CHR0075|CHR0113": 1,
+  "CHR0086|CHR0113": 1,
+  "CHR0087|CHR0113": 1,
+  "CHR0097|CHR0113": 1,
+  "CHR0069|CHR0079": 1,
+  "CHR0079|CHR0089": 1,
+  "CHR0079|CHR0104": 1,
+  "CHR0079|CHR0122": 1,
+  "CHR0006|GAX076": 1,
+  "CHR0008|GAX076": 1,
+  "CHR0011|GAX076": 1,
+  "CHR0101|GAX076": 1
+ }
+}

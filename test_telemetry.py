@@ -50,3 +50,19 @@ class TelemetryTests(unittest.TestCase):
             self.assertEqual(records[0]['terrain_polygons'][0], [list(p) for p in POLYGONS[7][0]])
             snapshots = [r for r in records if r['type'] == 'snapshot']
             self.assertTrue(snapshots[-1]['terrain_cuts'][0]['cuts'])
+
+    def test_history_is_saved_now_and_then_and_at_the_end(self):
+        # v1.14.1: a snapshot every half second, but the character history only every HISTORY_SECONDS.
+        with tempfile.TemporaryDirectory() as directory:
+            world, logger = World(), Recorder(directory)
+            logger.start(world)
+            saves, save = [], logger.save_history
+            logger.save_history = lambda: (saves.append(world.time), save())
+            while world.time < 6:
+                world.step()
+                logger.record(world)
+            self.assertEqual([round(t) for t in saves], [5])
+            logger.close()
+            self.assertEqual(len(saves), 2)
+            records, _ = read_run(logger.path)
+            self.assertGreater(sum(r['type'] == 'snapshot' for r in records), 10)

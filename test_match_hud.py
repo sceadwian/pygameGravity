@@ -9,11 +9,18 @@ import unittest
 from unittest.mock import patch
 import pygame as pg
 from teams import TeamStore
+import paint
 from paint import Painter
 
 
 def click(pos):
     return pg.event.Event(pg.MOUSEBUTTONDOWN, button=1, pos=pos)
+
+
+def restart():
+    """pygame and its fonts as the tests after this one expect them."""
+    pg.init()
+    paint.reset()
 
 
 class MatchHudTests(unittest.TestCase):
@@ -25,6 +32,7 @@ class MatchHudTests(unittest.TestCase):
             with patch('team_builder.TeamStore', side_effect=lambda _, roster: store_class(path, roster)), \
                  patch('sys.argv', ['main.py', '--smoke', '--no-telemetry', '--smoke-seconds', '0.12']), \
                  patch('pygame.event.get', side_effect=lambda: next(frames, [])), patch('pygame.image.save'):
+                self.addCleanup(restart)      # main ends with pygame.quit()
                 return runpy.run_path(str(Path(__file__).with_name('main.py')))
 
     def test_tactics_pill_map_picker_and_dials(self):

@@ -7,7 +7,7 @@ before roles existed, so random drafts and older teams play and replay as they a
 v0.29.0 (step 3b) adds Flank (side-lane pressure in a top or bottom lane) and Escort (stays with a partner).
 """
 from pygame import Vector2 as V
-from team_call import shift as call_shift
+from team_call import call_of, shift as call_shift
 
 ROLES = ('Free', 'Hold', 'Advance', 'Flank', 'Escort', 'Support')
 DEFAULT_ROLE = 'Free'
@@ -32,6 +32,24 @@ FLANK_LANE = .30    # a flank lane is this share of the height along the top or 
 FLANK_NEAR = .36    # ...between this share of the width out from the team's own wall
 FLANK_FAR = .66     # ...and this one
 CROSSFIRE = 35      # degrees between a Flanker's line and its team's line that count as crossfire
+
+
+# v1.13 stronger roles: Hold, Advance and Flank have a spot, go to it, fight from it and return to it.
+STICKY = ('Hold', 'Advance', 'Flank')
+ADVANCE_AT = {'Sniper': .50, 'Grenadier': .58}   # these keep their range: how far up their Advance goes
+ADVANCE_SLACK = .10    # within this share of the width of the line counts as on it
+HEALER_BACK = 130      # an Advance Healer keeps this far behind the front teammate ...
+HEALER_BAND = 130      # ... give or take this much
+SIDES = ('Auto', 'Top', 'Bottom')     # a Flanker's lane
+
+
+def valid_sides(sides):
+    return isinstance(sides, list) and len(sides) == 5 and all(s in SIDES for s in sides)
+
+
+def preset_sides(team):
+    sides = team.get('sides') if team else None
+    return sides[:] if valid_sides(sides) else ['Auto']*5
 
 
 def valid_roles(roles):
@@ -79,21 +97,52 @@ def support_miss(world, f, point):
     return max(0, ahead(world, f.team, point)-(front-SUPPORT_GAP))
 
 
+SECOND_GRENADIER = 'Support'   # v0.43: a second Grenadier's role (measured: Support 44% / 39%, Hold 38% / 31%)
+
+
+ROLE_LUNGE = 1.5     # v1.13: a Melee on Hold, Advance or Flank waits this many times longer for its next lunge.
+                     # Those roles keep it where its lunges land; at the usual pace it was the strongest class.
+
+
+def lunge_pace(f):
+    return ROLE_LUNGE if f.role in STICKY else 1
+
+
+def lunge_wait(f):
+    """Real seconds until this Melee can lunge again."""
+    return f.lunge_timer*lunge_pace(f)
+
+
 def auto_roles(classes):
     """A starting suggestion from the classes. Healers support; the first Tank holds and a second Tank
-    escorts the Healer (or supports); some Assaults hold if no Tank does; the other Assaults take
-    Advance, Flank, then Escort for an unguarded Healer, then Advance and Flank again."""
+    escorts the Healer (or supports); a Sniper holds if no one does yet, otherwise supports from behind
+    (v0.38); a Melee goes forward, Advance then Flank (v0.40); a Shock escorts an attacker, a second
+    one advances (v0.41); a first Grenadier and every Slinger are placed like Assaults, a second Grenadier
+    takes SECOND_GRENADIER and any more Support (v0.43, measured); some Assaults hold if nobody holds; the
+    other Assaults take Advance, Flank, then Escort for an unguarded Healer, then Advance and Flank again
+    (skipping a role a Melee or Shock took)."""
     roles = [None]*len(classes)
     healer = 'Healer' in classes
     for i, cls in enumerate(classes):
         if cls == 'Healer': roles[i] = 'Support'
         elif cls == 'Tank':
             roles[i] = 'Hold' if 'Hold' not in roles else ('Escort' if healer and 'Escort' not in roles else 'Support')
-    assaults = [i for i, cls in enumerate(classes) if cls not in ('Healer', 'Tank')]
+    for i, cls in enumerate(classes):
+        if cls == 'Sniper': roles[i] = 'Hold' if 'Hold' not in roles else 'Support'
+    extra_grenadiers = [i for i, cls in enumerate(classes) if cls == 'Grenadier'][1:]
+    for n, i in enumerate(extra_grenadiers): roles[i] = SECOND_GRENADIER if n == 0 else 'Support'
+    melees = [i for i, cls in enumerate(classes) if cls == 'Melee']
+    for n, i in enumerate(melees): roles[i] = ('Advance', 'Flank')[n % 2]
+    shocks = [i for i, cls in enumerate(classes) if cls == 'Shock']
+    for n, i in enumerate(shocks): roles[i] = ('Escort', 'Advance')[n % 2]
+    assaults = [i for i, cls in enumerate(classes)
+                if cls not in ('Healer', 'Tank', 'Sniper', 'Melee', 'Shock') and i not in extra_grenadiers]
     holds_wanted = max(1, len(assaults)//2) if assaults and 'Hold' not in roles else 0
     for i in assaults[len(assaults)-holds_wanted:]: roles[i] = 'Hold'
     rest = assaults[:len(assaults)-holds_wanted]
     order = ['Advance', 'Flank'] + (['Escort'] if healer and 'Escort' not in roles else []) + ['Advance', 'Flank']
+    for i in melees+shocks:
+        if roles[i] in order: order.remove(roles[i])
     for i, role in zip(rest, order): roles[i] = role
     return roles
 
@@ -117,6 +166,18 @@ def warnings(roles, classes, partners=None):
         if cls == 'Healer' and role == 'Advance':
             out.append('A Healer on Advance heals from the front and gets shot more.')
             break
+    for role, cls in zip(roles, classes):
+        if cls == 'Sniper' and role == 'Advance':
+            out.append('A Sniper on Advance gives up its range and fights up close.')
+            break
+    for role, cls in zip(roles, classes):
+        if cls == 'Melee' and role in ('Hold', 'Support'):
+            out.append(f'A Melee on {role} waits for enemies to come close; it has no gun.')
+            break
+    for role, cls in zip(roles, classes):
+        if cls == 'Shock' and role in ('Hold', 'Support'):
+            out.append(f'A Shock on {role} stays back, and its arc reaches only 300 units.')
+            break
     slots = partners or [None]*len(roles)
     for i, j in enumerate(slots):
         if roles[i] != 'Escort' or j is None or j >= len(roles): continue
@@ -124,7 +185,7 @@ def warnings(roles, classes, partners=None):
             out.append(f'Escorts {min(i, j)+1} and {max(i, j)+1} guard each other: no one else is covered.')
             break
     for i, j in enumerate(slots):
-        if roles[i] == 'Escort' and j is not None and j < len(roles) and roles[j] == 'Advance':
+        if roles[i] == 'Escort' and j is not None and j < len(roles) and roles[j] == 'Advance' and                 (classes is None or i >= len(classes) or classes[i] != 'Shock'):
             out.append(f'Escort {i+1} follows an Advancer and gets pulled forward.')
             break
     return out
@@ -144,10 +205,12 @@ def valid_partners(roles, partners, members):
 
 def auto_partner(i, roles, classes):
     """Slot an Escort in slot i guards by default: a Healer no one escorts yet, then any Healer,
-    then a teammate who is not escorting (Advance first), then the next slot."""
+    then a teammate who is not escorting (Advance first), then the next slot. A Shock (v0.41) goes with
+    the attackers instead: an Advancer or Flanker first."""
     others = [j for j in range(len(roles)) if j != i]
     taken = {j for j in range(len(roles)) if j != i and roles[j] == 'Escort'}
-    order = ([j for j in others if classes[j] == 'Healer' and j not in taken]
+    attackers = [j for j in others if roles[j] in ('Advance', 'Flank')] if classes[i] == 'Shock' else []
+    order = (attackers+[j for j in others if classes[j] == 'Healer' and j not in taken]
              + [j for j in others if classes[j] == 'Healer']
              + [j for j in others if roles[j] == 'Advance']
              + [j for j in others if roles[j] != 'Escort'] + others)
@@ -182,14 +245,25 @@ def partner_slots(roles, partners, members):
 
 
 def flank_lanes(world, side):
-    """Lane per Flanker: -1 top, 1 bottom. The highest-spawned Flanker takes the lane nearer its spawn,
-    the next one the other lane, and so on, so Flankers spread out."""
+    """Lane per Flanker: -1 top, 1 bottom. v1.13: a lane picked in the team builder is kept. A Flanker on Auto
+    takes the lane no picked Flanker has, else the side with fewer enemies at the start (an enemy on Hold counts
+    double: it stays there), else the lane nearer its spawn. Several on Auto alternate, top first."""
     flankers = sorted((f for f in world.fighters if f.team == side and f.role == 'Flank'), key=lambda f: f.pos.y)
-    if not flankers: return
-    first = -1 if flankers[0].pos.y < world.height/2 else 1
-    if len(flankers) > 1 and first == 1: first = -1   # several Flankers: start at the top, then alternate
-    for k, f in enumerate(flankers):
-        f.lane = first if k % 2 == 0 else -first
+    for f in flankers:      # v1.13: a lane picked by the player
+        if f.side != 'Auto': f.lane = -1 if f.side == 'Top' else 1
+    taken = [f.lane for f in flankers if f.side != 'Auto']
+    free = [f for f in flankers if f.side == 'Auto']
+    if not free: return
+    if len(free) == 1:
+        f = free[0]
+        guard = sum((2 if p.role == 'Hold' else 1)*(1 if p.pos.y > world.height/2 else -1)
+                    for p in world.fighters if p.team != side and abs(p.pos.y-world.height/2) > world.height*.05)
+        if taken: f.lane = -taken[0]
+        elif guard: f.lane = -1 if guard > 0 else 1
+        else: f.lane = -1 if f.pos.y < world.height/2 else 1
+        return
+    for k, f in enumerate(free):
+        f.lane = -1 if k % 2 == 0 else 1
 
 
 def lane_rect(world, f):
@@ -223,6 +297,28 @@ def crossfire(f, point, threats, allies):
     if not mine.length_squared() or not theirs.length_squared(): return 0
     turn = abs(mine.angle_to(theirs)) % 360
     return min(90, min(turn, 360-turn))/90
+
+
+def advance_miss(world, f, point):
+    """Units by which a point falls short of where this fighter's Advance goes (0 there or past it). v1.13: a Sniper
+    and a Grenadier stop short to keep their range, and a Healer stays just behind the front teammate."""
+    if f.fighter_class == 'Healer':
+        front = team_front(world, f)
+        if front is not None: return max(0, abs(ahead(world, f.team, point)-(front-HEALER_BACK))-HEALER_BAND)
+    line = .5 if call_of(world, f.team) == 'Fall back' else ADVANCE_AT.get(f.fighter_class, ADVANCE_LINE)+call_shift(world, f.team)
+    return max(0, world.width*line-ahead(world, f.team, point))
+
+
+def spot_miss(world, f, point):
+    """Units from where the role wants this fighter (Hold, Advance, Flank); 0 on the spot."""
+    if f.role == 'Hold': return zone_miss(world, f, point)
+    if f.role == 'Flank': return lane_miss(world, f, point)
+    return advance_miss(world, f, point)
+
+
+def on_spot(world, f, point=None):
+    slack = IN_ZONE if f.role != 'Advance' or f.fighter_class == 'Healer' else world.width*ADVANCE_SLACK
+    return spot_miss(world, f, f.pos if point is None else point) <= slack
 
 
 def active_role(f):

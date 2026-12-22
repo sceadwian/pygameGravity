@@ -1,5 +1,6 @@
 """Stage 2a: fighter classes, class fit, preset storage and random-side class modes."""
 import json
+import random
 import os
 os.environ['SDL_VIDEODRIVER'] = 'dummy'
 os.environ['SDL_AUDIODRIVER'] = 'dummy'
@@ -8,7 +9,7 @@ import tempfile
 import unittest
 import pygame as pg
 from characters import load_roster
-from fighter_classes import CLASSES, fit, best_fit, mixed_classes, lineup_classes
+from fighter_classes import CLASSES, ATTACK_CLASSES, fit, best_fit, mixed_classes, lineup_classes
 from teams import TeamStore, preset_classes
 from team_builder import TeamBuilder, class_chip
 from simulation import World
@@ -56,17 +57,36 @@ class ClassTests(unittest.TestCase):
         with self.assertRaises(ValueError): self.store.set_random_classes('chaos')
         five = self.roster[:5]
         classes = mixed_classes(five)
-        self.assertEqual(sorted(classes), ['Assault', 'Assault', 'Assault', 'Healer', 'Tank'])
+        self.assertEqual((classes.count('Healer'), classes.count('Tank')), (1, 1))
         healer = classes.index('Healer')
         self.assertEqual(fit(five[healer], 'Healer'), max(fit(c, 'Healer') for c in five))
         self.assertEqual(lineup_classes(None, five, 'assault'), ['Assault']*5)
         self.assertEqual(lineup_classes(None, five, 'mixed'), classes)
 
+    def test_mixed_by_fit_uses_every_class(self):
+        # v0.43: one Healer, one Tank, the other three their best attack class, at most one of each but Assault.
+        seen = set()
+        for seed in range(200):
+            five = random.Random(seed).sample(self.roster, 5)
+            classes = mixed_classes(five)
+            self.assertEqual(mixed_classes(five), classes)                       # deterministic
+            self.assertEqual((classes.count('Healer'), classes.count('Tank')), (1, 1))
+            for cls in set(classes) - {'Assault'}: self.assertEqual(classes.count(cls), 1, classes)
+            others = [i for i, c in enumerate(classes) if c not in ('Healer', 'Tank')]
+            tank = classes.index('Tank')
+            self.assertEqual(fit(five[tank], 'Tank'), max(fit(five[i], 'Tank') for i in others+[tank]))
+            best = max(others, key=lambda i: max(fit(five[i], c) for c in ATTACK_CLASSES))
+            self.assertEqual(fit(five[best], classes[best]), max(fit(five[best], c) for c in ATTACK_CLASSES))
+            seen.update(classes)
+        self.assertEqual(seen, set(CLASSES))
+
     def test_world_applies_preset_and_random_classes(self):
         team = self.store.save('Shield wall', self.ids[:5], classes=['Tank', 'Tank', 'Healer', 'Assault', 'Assault'])
         w = World(42, teams=[team, None], random_classes='mixed')
         self.assertEqual([f.fighter_class for f in w.fighters[:5]], ['Tank', 'Tank', 'Healer', 'Assault', 'Assault'])
-        self.assertEqual(sorted(f.fighter_class for f in w.fighters[5:]), ['Assault']*3+['Healer', 'Tank'])
+        random_side = [f.fighter_class for f in w.fighters[5:]]
+        self.assertEqual((random_side.count('Healer'), random_side.count('Tank')), (1, 1))
+        self.assertTrue(set(random_side) <= set(CLASSES))                  # v0.43: any class may be drafted
         plain = World(42)
         self.assertEqual({f.fighter_class for f in plain.fighters}, {'Assault'})
 

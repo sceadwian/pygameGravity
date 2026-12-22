@@ -5,6 +5,7 @@ fighter reloading or low on ammo counts for less) and switches by thresholds set
 mentality. It never touches the RNG. Hold is the pre-v0.30 behaviour, and a team whose call is Off
 always holds, so random drafts (Off by default) play exactly as before.
 """
+import core_mode
 
 CALLS = ('Push', 'Hold', 'Fall back')
 COLORS = {'Push': (255, 150, 96), 'Hold': (120, 176, 255), 'Fall back': (160, 170, 186)}
@@ -71,7 +72,10 @@ def update(world):
         current = world.calls[team]
         if world.time-world.call_since[team] < MIN_HOLD: continue
         call = wanted(current, edge(world, team), world.mentalities[team])
-        if call != current: set_call(world, team, call, explain(world, team))
+        why = explain(world, team)
+        # v0.35 Core mode: a team behind on the Core pushes unless it is losing the fight badly.
+        if call == 'Hold' and core_mode.behind(world, team): call, why = 'Push', 'behind on the Core'
+        if call != current: set_call(world, team, call, why)
 
 
 def set_mode(world, team, mode):

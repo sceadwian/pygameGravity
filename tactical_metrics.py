@@ -4,7 +4,6 @@
 ROLE_SAMPLE = 12      # v0.31: role and crossfire checks every 12 ticks (0.1 s), weighted by that time
 SHOT_RECENT = .5      # a fighter counts as firing at its last target for this long after a shot
 WIDE = 45             # degrees between two teammates' lines onto one target that count as crossfire
-ADVANCE_SLACK = .10   # Advance is on task within this share of the width of its line, or past it
 
 
 def new_metrics():
@@ -13,7 +12,10 @@ def new_metrics():
                 regroups=0, reloads=0, covered_reloads=0,
                 # v0.31 (step 3d): roles and crossfire. Recorded only; nothing here changes play.
                 role_seconds=0., on_task_seconds=0., escort_distance_sum=0., escort_samples=0,
-                crossfire_samples=0, crossfire_wide=0, crossfire_angle_sum=0.)
+                crossfire_samples=0, crossfire_wide=0, crossfire_angle_sum=0.,
+                # v0.32 (step 4a): personality. Counted only.
+                switches=0, patient_holds=0, anchored_seconds=0., cornered_spells=0, panics=0,
+                panic_bolts=0, panic_charges=0, panic_seconds=0., longest_anchor=0.)
 
 
 def on_task(world, f, role):
@@ -21,12 +23,7 @@ def on_task(world, f, role):
     (within a tenth of the width) or past it. Flank: in its lane. Escort: within 1.5 x its spacing gap of
     its partner. Support: behind the front line with a visible ally in reach."""
     import roles as R
-    from team_call import call_of, shift
-    if role == 'Hold': return R.in_zone(world, f)
-    if role == 'Flank': return R.in_lane(world, f)
-    if role == 'Advance':
-        line = .5 if call_of(world, f.team) == 'Fall back' else R.ADVANCE_LINE+shift(world, f.team)
-        return R.ahead(world, f.team, f.pos) >= world.width*(line-ADVANCE_SLACK)
+    if role in R.STICKY: return R.on_spot(world, f)
     if role == 'Escort':
         from tactics import escort_gap
         return (f.pos-f.partner.pos).length() <= 1.5*escort_gap(world, f)
@@ -84,6 +81,10 @@ def accumulate(world, dt):
         m['isolated_seconds'] += dt*bool(f.isolated)
         m['support_seconds'] += dt*(not f.human and f.intention == 'Cover teammate' and f.support_target is not None)
         m['reload_wait_seconds'] += dt*bool(f.reload_waiting and not f.human)
+        m['anchored_seconds'] += dt*(f.state == 'anchored')
+        f.anchor_stretch = f.anchor_stretch+dt if f.state == 'anchored' else 0
+        if f.anchor_stretch > m['longest_anchor']: m['longest_anchor'] = f.anchor_stretch
+        m['panic_seconds'] += dt*bool(f.desperate)
         if f.regroup_pending:
             f.regroup_contact = f.regroup_contact+dt if not f.isolated else 0
             if f.regroup_contact >= 1:
@@ -99,7 +100,7 @@ def comparison(rows):
         if 'tactical' not in ctx or 'orders' not in ctx: continue
         side, orders = ctx['team'], ctx['orders']
         label = ('Def', 'Bal', 'Agg')[orders['mentalities'][side]+1]+'/'+('Compact', 'Balanced', 'Wide')[orders['spacing'][side]]+'/'+('Solo', 'Balanced', 'Supportive')[orders['support'][side]]
-        if any(change['t'] > 0 for change in ctx.get('order_history', [])): label = 'Mixed instructions during run'
+        if any(change['t'] > 0 and change.get('instruction') != 'focus' for change in ctx.get('order_history', [])): label = 'Mixed instructions during run'
         groups[label].append(ctx['tactical'])
     if not groups: return []
     lines = ['BY TEAM INSTRUCTIONS (samples, not controlled experiments)',
@@ -186,4 +187,55 @@ def call_table(rows):
         lines.append(f'{call:10} {pct(seconds, total):>10} {seconds/60:13.1f} {lost:18} {per:>16}')
     lines.append(f'Call changes per match: {sum(c["call_changes"] for c in auto)/len(auto):.1f}')
     lines.append('Fall back is called when already behind, so more losses under it does not mean it causes them.')
+    return lines
+
+
+# ---- v0.32 (step 4a/4c): personality tables ----
+
+TRAIT_BANDS = (('low', 1, 39), ('mid', 40, 69), ('high', 70, 99))
+PANIC_BANDS = (('under 35', 1, 34), ('35-49', 35, 49), ('50+', 50, 99))   # only under 50 can panic
+
+
+def trait_value(attributes, trait):
+    """The roster value (1-99) behind a personality trait; steadiness is discipline and composure."""
+    if trait == 'steadiness':
+        return (attributes.get('discipline', 50)+attributes.get('composure', 50))/2
+    return attributes.get(trait, 50)
+
+
+def personality_table(rows):
+    """Style by trait band, and panic by steadiness band. v0.32+ records with personality on only."""
+    measured = [r for r in rows if r['context'].get('personality') and 'switches' in r['context'].get('tactical', {})
+                and 'source_attributes' in r['context']]
+    if not measured: return ['BY PERSONALITY', 'No personality measurements in these records (available from v0.32.0).']
+    lines = ['BY PERSONALITY (roster value bands: low 1-39, mid 40-69, high 70-99; steadiness = discipline + composure)',
+             'Trait      Band   Obs  Alive min  K/min Dmg/min Death%  Engage Withdraw Anchored  Switch/min  Patient/min']
+    for trait in ('aggression', 'patience', 'steadiness'):
+        for band, low, high in TRAIT_BANDS:
+            data = [r for r in measured if low <= trait_value(r['context']['source_attributes'], trait) < high+1]
+            if not data: continue
+            t = {k: sum(r['context']['tactical'].get(k, 0) for r in data) for k in new_metrics()}
+            seconds = sum(r['seconds'] for r in data)
+            sampled = t['sampled_seconds']
+            intent = lambda name: sum(r['context'].get('intention_time', {}).get(name, 0) for r in data)
+            rate = lambda value: f'{60*value/seconds:.2f}' if seconds else '--'
+            lines.append(f'{trait.capitalize():10} {band:5} {len(data):4} {seconds/60:10.1f} {rate(sum(r["kills"] for r in data)):>6} '
+                         f'{rate(sum(r["damage"] for r in data)):>7} {pct(sum(r["died"] for r in data), len(data)):>6} '
+                         f'{pct(intent("Engage"), sampled):>7} {pct(intent("Withdraw"), sampled):>8} '
+                         f'{pct(t["anchored_seconds"], sampled):>8} {rate(t["switches"]):>11} {rate(t["patient_holds"]):>12}')
+    lines += ['Engage / Withdraw / Anchored: share of alive time. Switch/min: changes of plan. Patient/min: times a',
+              'patient fighter kept its plan when an average one would have changed it.', '',
+              'PANIC (cornered: under 20% health with an enemy within 600; one roll per cornered spell)',
+              'Steadiness  Obs  Cornered  Panics  Panic%  Bolts  Charges  Died after panic  Died, cornered calm']
+    for band, low, high in PANIC_BANDS:
+        data = [r for r in measured if low <= trait_value(r['context']['source_attributes'], 'steadiness') < high+1]
+        if not data: continue
+        t = {k: sum(r['context']['tactical'].get(k, 0) for r in data) for k in new_metrics()}
+        panicked = [r for r in data if r['context']['tactical'].get('panics')]
+        calm = [r for r in data if r['context']['tactical'].get('cornered_spells') and not r['context']['tactical'].get('panics')]
+        lines.append(f'{band:10} {len(data):4} {t["cornered_spells"]:9} {t["panics"]:7} {pct(t["panics"], t["cornered_spells"]):>7} '
+                     f'{t["panic_bolts"]:6} {t["panic_charges"]:8} {pct(sum(r["died"] for r in panicked), len(panicked)):>17} '
+                     f'{pct(sum(r["died"] for r in calm), len(calm)):>20}')
+    lines += ['Only steadiness under 50 can panic (chance up to 40% per cornered spell). Aggression 50+ charges, others bolt.',
+              'Died columns: share of those fighters who died in the match; cornered fighters die often either way.']
     return lines
